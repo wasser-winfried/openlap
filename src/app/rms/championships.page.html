@@ -8,7 +8,61 @@
 </ion-header>
 
 <ion-content>
-  <ion-list *ngIf="championships">
+  <ion-list *ngIf="preview">
+    <ion-item>
+      <ion-label class="ion-text-wrap">
+        <h2>{{preview.target.name}}</h2>
+        <p>{{preview.exportedAt | date:'medium'}}</p>
+        <p>{{'New events' | translate}}: {{preview.newEvents}} · {{'New heats' | translate}}: {{preview.newHeats}}</p>
+        <p>{{'Conflicts' | translate}}: {{preview.conflicts.length}}</p>
+        <p *ngIf="preview.older"><ion-text color="warning">{{'The file is older than local results.' | translate}}</ion-text></p>
+        <p *ngIf="preview.paused">{{'Resume the imported event manually.' | translate}}</p>
+        <p *ngIf="preview.local">{{'Local heats are kept. A backup is exported before changes.' | translate}}</p>
+      </ion-label>
+    </ion-item>
+    <ion-item *ngFor="let conflict of preview.conflicts">
+      <ion-label class="ion-text-wrap">
+        <h2>{{conflict.label | translate}} {{conflict.detail}}</h2>
+        <ng-container *ngFor="let side of ['Local', 'File']; let i = index">
+          <ng-container *ngIf="conflict.heats?.[i] as heat">
+            <h3>{{side | translate}} · {{heat.savedAt | date:'medium'}}</h3>
+            <p *ngFor="let item of heat.results">
+              {{item.position + 1}}. {{item.driver.name}} · {{item.car || '#' + (item.id + 1)}} ·
+              {{item.laps}} {{'Laps' | translate}} · {{item.time | time:'m:ss.sss'}}
+              <span *ngIf="!item.finished"> · {{'Incomplete' | translate}}</span>
+              <span *ngIf="item.incidents != null"> · {{'Incidents' | translate}}: {{item.incidents}}</span>
+            </p>
+          </ng-container>
+          <details *ngIf="conflict.heats || conflict.label == 'Race template'; else shortValue">
+            <summary>{{side | translate}} · JSON</summary>
+            <p>{{(i ? conflict.incoming : conflict.local) | json}}</p>
+          </details>
+          <ng-template #shortValue>
+            <p>{{side | translate}}: {{i ? conflict.incoming : conflict.local}}</p>
+          </ng-template>
+        </ng-container>
+        <ion-select [label]="'Use' | translate" [(ngModel)]="conflict.choice" [disabled]="busy">
+          <ion-select-option value="local">{{'Local' | translate}}</ion-select-option>
+          <ion-select-option value="file">{{'File' | translate}}</ion-select-option>
+        </ion-select>
+      </ion-label>
+    </ion-item>
+    <div class="ion-padding">
+      <ion-button [disabled]="!canImport" (click)="confirmImport()">{{'Import championship' | translate}}</ion-button>
+      <ion-button fill="clear" [disabled]="busy" (click)="cancelImport()">{{'Cancel' | translate}}</ion-button>
+    </div>
+  </ion-list>
+  <ion-list *ngIf="championships && !preview">
+    <div class="ion-padding-horizontal">
+      <input #file hidden type="file" accept=".json,application/json" (change)="readFile(file)">
+      <ion-button size="small" fill="outline" [disabled]="busy || exporting" (click)="file.click()">
+        {{'Import championship' | translate}}
+      </ion-button>
+      <ion-button *ngIf="championship && !creating" size="small" fill="outline"
+                  [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship()">
+        {{'Export championship' | translate}}
+      </ion-button>
+    </div>
     <ion-item *ngIf="championship && !creating">
       <ion-select [label]="'Championship' | translate" [value]="championship" [disabled]="busy"
                   (ionChange)="selectChampionship($event.detail.value)">

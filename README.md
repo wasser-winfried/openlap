@@ -139,6 +139,32 @@ for equal scores. Equal totals are resolved by most wins, then most
 second places and so on, using only counted events. Remaining ties share
 the position.
 
+### Moving one championship between computers
+
+1. Finish saving the evening's heats. In **Championships**, select the
+   series and choose **Export championship**. Take the `.openlap.json`
+   file to the next computer. It contains only this series, its events,
+   bonuses, scoring, template and associated races, including assignments,
+   incidents, timestamps and sectors. It does not transfer unrelated
+   history, practice, qualifying, device settings or local driver profiles.
+2. On the other computer choose **Championships → Import championship**,
+   even if there are no championships yet. Do not create a second series
+   with the same name. Review the new events and heats. Choose **Local**
+   or **File** for each conflict, then confirm. Cancel leaves storage
+   unchanged. A newly imported active event is paused: choose **Resume**
+   to continue it or start a new event at the next venue.
+3. Export again after racing. When returning to the first computer,
+   import the newer file. Identical heats are skipped. Local-only heats
+   and events stay; deletions are not synchronized. A changed heat is
+   replaced only if you choose **File** for that heat. Before updating
+   an existing series Open Lap exports a `backup-` file; keep that copy.
+   Importing a backup also merges rather than deleting newer heats.
+
+The transfer is offline, not a live synchronization service. Use the
+dedicated championship file, not Excel or the **Race history** JSON
+report. Unrelated series or events with colliding names or identifiers
+cannot be merged. Keep the files private: they contain names and results.
+
 ### Race templates
 
 Choose **Race template** to save a driver pool and a car pool (one name

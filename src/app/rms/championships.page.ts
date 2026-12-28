@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { combineLatest, Subscription } from 'rxjs';
 
-import { I18nAlertService, I18nToastService, LoggingService } from '../services';
+import { AppService, I18nAlertService, I18nToastService, LoggingService } from '../services';
 import { RaceOptions } from '../app-settings';
 import { Championship, ChampionshipEvent, defaultPoints, eventStandings, EventResult, newId, RaceTemplate, seasonStandings } from './championship';
+import type { previewImport } from './championship-transfer';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 import { RaceSettingsComponent } from './race-settings.component';
 
@@ -22,15 +23,18 @@ export class ChampionshipsPage {
   bestN: number;
   points = [...defaultPoints];
   readonly places = [0, 1, 2, 3, 4, 5];
+  preview: ReturnType<typeof previewImport>;
+  private previewRecords: RaceRecord[];
   newName = '';
   eventName = '';
   busy = false;
+  exporting = false;
   creating = false;
   provisional = false;
   private records: RaceRecord[];
   private subscription: Subscription;
 
-  constructor(private history: RaceHistoryService, private alert: I18nAlertService,
+  constructor(private history: RaceHistoryService, private app: AppService, private alert: I18nAlertService,
     private logger: LoggingService, private toast: I18nToastService,
     private modal: ModalController) {}
 
@@ -61,6 +65,84 @@ export class ChampionshipsPage {
 
   ionViewWillLeave() {
     this.subscription.unsubscribe();
+    this.cancelImport();
+  }
+
+  private async download(championship: Championship, records: RaceRecord[], backup = false) {
+    const { championshipFile } = await import('./championship-transfer');
+    const date = new Date().toISOString().replace(/[:.]/g, '-');
+    const name = championship.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 60);
+    await this.app.exportFile(`${backup ? 'backup-' : ''}${name}-${date}.openlap.json`,
+      championshipFile(championship, records));
+  }
+
+  async exportChampionship() {
+    this.exporting = true;
+    try {
+      await this.download(this.championship, this.records);
+    } catch (error) {
+      this.logger.error('Error exporting championship', error);
+      await this.toast.showLongCenter('Could not export results');
+    } finally {
+      this.exporting = false;
+    }
+  }
+
+  async readFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    input.value = '';
+    this.busy = true;
+    try {
+      const { previewImport } = await import('./championship-transfer');
+      const text = await file.text();
+      this.previewRecords = this.records;
+      this.preview = previewImport(text, this.championships, this.previewRecords);
+    } catch (error) {
+      this.cancelImport();
+      this.logger.error('Invalid championship import', error);
+      await this.toast.showLongCenter('Invalid championship file or conflicting IDs');
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  get canImport() {
+    return !this.busy && this.preview.conflicts.every(c => !!c.choice);
+  }
+
+  cancelImport() {
+    this.preview = null;
+    this.previewRecords = null;
+  }
+
+  async confirmImport() {
+    if (!this.canImport) {
+      return;
+    }
+    this.busy = true;
+    const preview = this.preview;
+    const records = this.previewRecords;
+    try {
+      const {championships, writes} = preview.commit();
+      if (writes.length || JSON.stringify(championships) != JSON.stringify(this.championships)) {
+        if (preview.local) {
+          await this.download(preview.local, records, true);
+        }
+        await this.history.importChampionship(this.championships, records, championships, writes);
+      }
+      this.championship = preview.target;
+      this.ionViewWillEnter();
+      await this.toast.showShortCenter('Championship imported');
+    } catch (error) {
+      this.logger.error('Error importing championship', error);
+      this.ionViewWillEnter();
+      await this.toast.showLongCenter('Could not import championship');
+    } finally {
+      this.cancelImport();
+    }
   }
 
   async editTemplate() {
