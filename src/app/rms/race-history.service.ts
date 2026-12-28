@@ -8,6 +8,12 @@ import { Championship, defaultPoints, RaceTemplate } from './championship';
 import { LeaderboardItem } from './leaderboard';
 
 const CHAMPIONSHIPS = 'championships';
+const IMPORT = 'pending-import';
+
+interface ImportJournal {
+  championships: Championship[];
+  previous: {id: string, record?: RaceRecord}[];
+}
 
 export interface RaceRecord {
   id: string;
@@ -29,6 +35,10 @@ export class RaceHistoryService {
 
   private async open() {
     const db = await new Storage({name: 'openlap_history'}).create();
+    const journal: ImportJournal = await db.get(IMPORT);
+    if (journal) {
+      await this.restore(db, journal);
+    }
     const championships: Championship[] = await db.get(CHAMPIONSHIPS) ?? [];
     if (championships.some(c => !c.id || !c.points)) {
       for (const c of championships) {
@@ -40,10 +50,52 @@ export class RaceHistoryService {
     return db;
   }
 
+  private async restore(db: Storage, journal: ImportJournal) {
+    for (const {id, record} of journal.previous) {
+      if (record) {
+        await db.set(id, record);
+      } else {
+        await db.remove(id);
+      }
+    }
+    await db.set(CHAMPIONSHIPS, journal.championships);
+    await db.remove(IMPORT);
+  }
+
+  // Ionic Storage has no multi-key transactions. Queue writes and recover interrupted imports on open.
   private write(action: (db: Storage) => Promise<void>) {
     const task = this.pending.then(() => this.database).then(action);
     this.pending = task.then(() => undefined, () => undefined);
     return task;
+  }
+
+  async importChampionship(before: Championship[], records: RaceRecord[], after: Championship[], writes: RaceRecord[]) {
+    await this.write(async db => {
+      const previous = new Map(records.map(record => [record.id, record]));
+      if (JSON.stringify(await db.get(CHAMPIONSHIPS) ?? []) != JSON.stringify(before)) {
+        throw new Error('Championships changed during preview');
+      }
+      const journal: ImportJournal = {championships: before, previous: []};
+      for (const {id} of writes) {
+        const record = previous.get(id);
+        if (JSON.stringify(await db.get(id) ?? null) != JSON.stringify(record ?? null)) {
+          throw new Error('Heat changed during preview');
+        }
+        journal.previous.push({id, record});
+      }
+      await db.set(IMPORT, journal);
+      try {
+        for (const record of writes) {
+          await db.set(record.id, record);
+        }
+        await db.set(CHAMPIONSHIPS, after);
+        await db.remove(IMPORT);
+      } catch (error) {
+        await this.restore(db, journal);
+        throw error;
+      }
+    });
+    this.changed.next();
   }
 
   async championships(): Promise<Championship[]> {
@@ -79,7 +131,7 @@ export class RaceHistoryService {
     const db = await this.database;
     const records: RaceRecord[] = [];
     await db.forEach((record: RaceRecord, key) => {
-      if (key != CHAMPIONSHIPS) {
+      if (key != CHAMPIONSHIPS && key != IMPORT) {
         records.push(record);
       }
     });
