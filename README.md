@@ -111,6 +111,11 @@ The browser downloads a file; the native app opens the share sheet.
   deficit instead of a time gap.
 - **JSON**: session settings, results, raw crossing timestamps (`times`)
   and completed lap and sector durations (`lapTimes`) in milliseconds.
+- **Excel**: a macro-free `.xlsx` workbook with an overview, results,
+  lap and sector times, incidents, driver and car statistics, a driver/car
+  matrix of average lap times and lap charts. Statistics use completed
+  laps across the selection; standard deviation measures lap consistency.
+  Without an assigned car name, the controller number identifies the car.
 
 Championships
 ------------------------------------------------------------------------
@@ -176,6 +181,30 @@ the pools or enter names directly. **Rotate drivers** moves only the
 selected drivers. Do not reload the template between heats unless you
 want the original grid. The fuel setting is a reminder: set the physical
 Control Unit switch at the track. Importing does not change the switch.
+
+### Championship spreadsheets
+
+Choose **Excel** on **Championships** to export the selected championship,
+including paused and provisional events. The workbook includes the same
+detail as a history export, plus overall standings, a sheet per event
+with car assignments and raw heat times, and points progression after
+each event. Event totals include penalties. Crossed-out scores are outside
+the best N. Event sheets number heats within the event; the overview and
+detail sheets number all exported sessions chronologically.
+
+Both Excel reports use the app language and numeric Excel durations.
+The charts are native, editable Excel charts linked to lap times and
+points progression. To try a scoring change, edit the incident count or
+per-incident duration on **Incidents**, the raw time on **Results**, the
+place values on **Points**, or the bonus on an event sheet. Formulas update penalties, event totals,
+places, points, best-N selection and championship standings. The six
+place columns count finishes used for tie-breaking.
+
+The workbook keeps the exported row order, eligibility, fastest laps,
+lap statistics and best-N setting. Read the position column after edits;
+filter rather than sorting or moving rows, since formulas and charts
+refer to specific rows. Workbook changes do not update Open Lap.
+Make official corrections in the app and export again.
 
 Building from Source
 ------------------------------------------------------------------------

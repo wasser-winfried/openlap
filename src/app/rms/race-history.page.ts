@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
 import { AppService, I18nAlertService, I18nToastService, LoggingService } from '../services';
@@ -20,7 +21,8 @@ export class RaceHistoryPage {
   modes = {practice: 'Free Practice', qualifying: 'Qualifying', race: 'Race'};
 
   constructor(private history: RaceHistoryService, private app: AppService,
-    private alert: I18nAlertService, private toast: I18nToastService, private logger: LoggingService) {}
+    private alert: I18nAlertService, private toast: I18nToastService, private logger: LoggingService,
+    private translate: TranslateService) {}
 
   ionViewWillEnter() {
     this.selected.clear();
@@ -73,13 +75,19 @@ export class RaceHistoryPage {
     this.records.forEach(record => this.select(record.id, checked));
   }
 
-  async exportResults(format: 'csv' | 'json') {
+  async exportResults(format: 'csv' | 'json' | 'xlsx') {
     const records = this.records.filter(record => this.selected.has(record.id)).reverse();
     const name = 'openlap-' + new Date().toISOString().replace(/[:.]/g, '-') + '.' + format;
     this.exporting = true;
     try {
-      const file = format == 'csv' ? new Blob([resultsCsv(records)], {type: 'text/csv'}) :
-        new Blob([resultsJson(records)], {type: 'application/json'});
+      let file: Blob;
+      if (format == 'xlsx') {
+        const { raceWorkbook } = await import('./race-workbook');
+        file = await raceWorkbook(records, key => this.translate.instant(key));
+      } else {
+        file = format == 'csv' ? new Blob([resultsCsv(records)], {type: 'text/csv'}) :
+          new Blob([resultsJson(records)], {type: 'application/json'});
+      }
       await this.app.exportFile(name, file);
     } catch (error) {
       this.logger.error('Error exporting results', error);

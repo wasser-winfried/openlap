@@ -10,6 +10,7 @@
                   [indeterminate]="selected.size > 0 && selected.size < records.length"
                   (ionChange)="selectAll($event.detail.checked)">{{'Select all' | translate}}</ion-checkbox>
     <ion-buttons slot="end">
+      <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('xlsx')">Excel</ion-button>
       <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('csv')">CSV</ion-button>
       <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('json')">JSON</ion-button>
       <ion-button color="danger" [disabled]="!selected.size" (click)="confirmDelete()"

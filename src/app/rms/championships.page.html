@@ -4,6 +4,9 @@
       <ion-back-button defaultHref="/"></ion-back-button>
     </ion-buttons>
     <ion-title>{{'Championships' | translate}}</ion-title>
+    <ion-buttons slot="end" *ngIf="championship?.events.length && !creating && !preview">
+      <ion-button [disabled]="busy || exporting || settingsChanged" (click)="exportExcel()">Excel</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 

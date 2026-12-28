@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
+import { TranslateService } from '@ngx-translate/core';
 import { combineLatest, Subscription } from 'rxjs';
 
 import { AppService, I18nAlertService, I18nToastService, LoggingService } from '../services';
@@ -35,7 +36,7 @@ export class ChampionshipsPage {
   private subscription: Subscription;
 
   constructor(private history: RaceHistoryService, private app: AppService, private alert: I18nAlertService,
-    private logger: LoggingService, private toast: I18nToastService,
+    private logger: LoggingService, private toast: I18nToastService, private translate: TranslateService,
     private modal: ModalController) {}
 
   ionViewWillEnter() {
@@ -156,6 +157,24 @@ export class ChampionshipsPage {
     if (data) {
       this.championship.template = data;
       await this.persist();
+    }
+  }
+
+  async exportExcel() {
+    const championship = this.championship;
+    const ids = new Set(championship.events.map(event => event.id));
+    const records = this.records.filter(record => ids.has(record.event?.id)).reverse();
+    this.exporting = true;
+    try {
+      const { raceWorkbook } = await import('./race-workbook');
+      const file = await raceWorkbook(records, key => this.translate.instant(key), championship);
+      const date = new Date().toISOString().replace(/[:.]/g, '-');
+      await this.app.exportFile(`openlap-championship-${date}.xlsx`, file);
+    } catch (error) {
+      this.logger.error('Error exporting championship', error);
+      await this.toast.showLongCenter('Could not export results');
+    } finally {
+      this.exporting = false;
     }
   }
 
