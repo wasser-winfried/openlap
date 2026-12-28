@@ -48,6 +48,23 @@ on the [App
 Store](https://itunes.apple.com/us/app/open-lap/id1448048406).
 
 
+Copying race results to Excel
+------------------------------------------------------------------------
+
+In race mode, choose **⋮ → Copy results** before restarting. Clipboard
+access requires a supported browser and a secure context (HTTPS or localhost).
+Each controller contributes eight rows in number order: position, controller
+number, name, winner's time or gap, best lap, last lap, laps and pit stops.
+
+In the [example championship workbook](examples/championship.xlsm), copy the
+`Vorlage` sheet and paste each heat into row 24, starting at `Y24` for the
+first heat, `Z24` for the second, through `AD24` for the sixth. The name
+cell uses the assigned car name, or the driver name if no car was entered.
+The example uses generic drivers, cars, tracks and dates. Match car
+names exactly in the workbook.
+Wait for all cars to finish the same lap count: the workbook expects time
+gaps, not lap deficits. The workbook's VBA is not needed for pasting.
+
 Building from Source
 ------------------------------------------------------------------------
 

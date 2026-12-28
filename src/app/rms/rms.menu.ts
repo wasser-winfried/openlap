@@ -2,11 +2,13 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 
 import { PopoverController } from '@ionic/angular';
 
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 
 import { AppSettings, Options } from '../app-settings';
 
-import { I18nAlertService } from '../services';
+import { I18nAlertService, I18nToastService, LoggingService } from '../services';
+import { LeaderboardItem } from './leaderboard';
+import { formatRaceResults } from './race-results';
 
 @Component({
     templateUrl: 'rms.menu.html',
@@ -18,6 +20,8 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
   @Input() active: boolean;
 
+  @Input() items: Observable<LeaderboardItem[]>;
+
   @Input() restart: () => void;
 
   @Input() cancel: () => void;
@@ -28,6 +32,8 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
   constructor(
     private alert: I18nAlertService,
+    private toast: I18nToastService,
+    private logger: LoggingService,
     private settings: AppSettings,
     private controller: PopoverController) {}
 
@@ -69,6 +75,20 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
   ngOnDestroy() {
     this.subscription.unsubscribe();
+  }
+
+  async onCopy(results: LeaderboardItem[]) {
+    const text = formatRaceResults(results);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (error) {
+      this.logger.error('Error copying race results', error);
+      await this.toast.showLongCenter('Could not copy results. Check clipboard access.');
+      return;
+    }
+
+    await this.dismiss();
+    await this.toast.showShortCenter('Results copied');
   }
 
   onRestart() {

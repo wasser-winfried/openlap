@@ -440,6 +440,7 @@ export class RmsPage implements OnDestroy, OnInit {
       component: RmsMenu,
       componentProps: {
         mode: this.mode,
+        items: this.session && this.mode == 'race' ? this.items : null,
         active: this.session && !this.session.finished.value && this.mode != 'practice',
         restart: () => this.restartSession(),
         cancel:  () => this.cancelSession()
