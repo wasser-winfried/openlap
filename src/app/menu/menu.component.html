@@ -65,6 +65,12 @@
           </ion-item>
         </ion-item-group>
       </div>
+      <ion-menu-toggle auto-hide="false">
+        <ion-item button routerLink="/history">
+          <ion-icon name="time-sharp" slot="start"></ion-icon>
+          <ion-label>{{'Race history' | translate}}</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
     </ion-list>
   </ion-content>
 </ion-menu>

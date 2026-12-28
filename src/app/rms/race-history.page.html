@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{'Race history' | translate}}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar *ngIf="records?.length && !editing">
+    <ion-checkbox class="ion-margin-start" [checked]="selected.size == records.length"
+                  [indeterminate]="selected.size > 0 && selected.size < records.length"
+                  (ionChange)="selectAll($event.detail.checked)">{{'Select all' | translate}}</ion-checkbox>
+    <ion-buttons slot="end">
+      <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('csv')">CSV</ion-button>
+      <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('json')">JSON</ion-button>
+      <ion-button color="danger" [disabled]="!selected.size" (click)="confirmDelete()"
+                  [attr.aria-label]="'Delete' | translate">
+        <ion-icon slot="icon-only" name="trash-sharp"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <p *ngIf="records?.length == 0" class="ion-padding">{{'No saved sessions' | translate}}</p>
+  <ion-list>
+    <ion-item *ngFor="let record of records">
+      <ion-checkbox *ngIf="!editing" slot="start" [checked]="selected.has(record.id)"
+                    [attr.aria-label]="record.startedAt"
+                    (ionChange)="select(record.id, $event.detail.checked)"></ion-checkbox>
+      <ion-label class="ion-text-wrap">
+        <h2>{{modes[record.options.mode] | translate}} · {{record.startedAt | date:'medium'}}</h2>
+        <h2 *ngIf="record.qualifyingDriver">{{record.qualifyingDriver}}</h2>
+        <h2 *ngIf="record.event">{{record.event.championship}} · {{record.event.name}}</h2>
+        <p *ngFor="let item of record.results">
+          {{item.position + 1}}. #{{item.id + 1}} {{item.driver.name}}
+          <span *ngIf="item.car"> · {{item.car}}</span> ·
+          <span *ngIf="record.options.mode == 'race' && !item.finished">{{'Incomplete' | translate}} · </span>
+          <span [translate]="'{{total}} Laps'" [translateParams]="{total: item.laps}"></span> ·
+          {{'Time' | translate}} {{item.time | time:'m:ss.sss'}} ·
+          {{'Fastest lap' | translate}} {{item.best[0] | time:'s.sss'}}
+          <span *ngIf="item.incidents != null">
+            · {{'Incidents' | translate}}: {{item.incidents}} (+{{penaltyMs(record, item) / 1000}} s)
+          </span>
+        </p>
+        <ion-button *ngIf="record.options.countIncidents && !editing" fill="clear" (click)="editIncidents(record)">
+          {{'Edit incidents' | translate}}
+        </ion-button>
+        <ng-container *ngIf="editing?.id == record.id">
+          <ion-buttons *ngFor="let item of editing.results">
+            #{{item.id + 1}} {{item.driver.name}}
+            <ion-button [disabled]="saving || !item.incidents" (click)="item.incidents = item.incidents - 1">−</ion-button>
+            {{item.incidents}}
+            <ion-button [disabled]="saving" (click)="item.incidents = item.incidents + 1">+</ion-button>
+            +{{penaltyMs(editing, item) / 1000}} s
+          </ion-buttons>
+          <ion-button [disabled]="saving" (click)="saveIncidents()">{{'Save results' | translate}}</ion-button>
+          <ion-button fill="clear" [disabled]="saving" (click)="editing = null">{{'Cancel' | translate}}</ion-button>
+        </ng-container>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

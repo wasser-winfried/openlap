@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
-import { RmsPage } from './rms';
+import { RaceHistoryPage, RmsPage } from './rms';
 import { DriversPage } from './drivers';
 import { TuningPage } from './tuning';
 
@@ -14,6 +14,10 @@ const routes: Routes = [
   {
     path: 'rms/:mode',
     component: RmsPage
+  },
+  {
+    path: 'history',
+    component: RaceHistoryPage
   },
   {
     path: 'drivers',

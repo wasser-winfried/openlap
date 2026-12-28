@@ -10,6 +10,7 @@ import { LeaderboardModule } from './leaderboard';
 import { RaceControlModule } from './race-control';
 import { RmsMenu } from './rms.menu';
 import { RmsPage } from './rms.page';
+import { RaceHistoryPage } from './race-history.page';
 import { RaceSettingsComponent } from './race-settings.component';
 import { RaceTitleComponent } from './race-title.component';
 import { AppRoutingModule } from '../app-routing.module';
@@ -18,6 +19,7 @@ import { AppRoutingModule } from '../app-routing.module';
   declarations: [
     RmsMenu,
     RmsPage,
+    RaceHistoryPage,
     RaceSettingsComponent,
     RaceTitleComponent,
   ],

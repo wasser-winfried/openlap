@@ -65,6 +65,37 @@ names exactly in the workbook.
 Wait for all cars to finish the same lap count: the workbook expects time
 gaps, not lap deficits. The workbook's VBA is not needed for pasting.
 
+Race history and export
+------------------------------------------------------------------------
+
+Completed races are saved automatically. If the finish flag is out but
+some cars have not finished, restarting offers **Save results**, **Discard**
+or **Cancel**. Saved unfinished drivers receive no event points. In CSV,
+unavailable lap times are blank.
+
+For single-driver qualifying,
+enter the driver's name for each run, independently of the controller's
+configured name. After at least one complete lap, finishing, choosing
+**Restart**, or pressing **START** to stop and **START** again for a new
+countdown saves the run. In free practice use **⋮ → Save results**.
+Saving again updates that practice session.
+
+Open **Race history** from the main menu, even when disconnected. Select
+one or more sessions for export or deletion. Records stay in local app or
+browser storage until deleted; clearing site data or uninstalling the app
+can remove them. Resetting preferences does not clear history.
+
+Exports are ordered oldest first and numbered from 1 within the selection.
+The browser downloads a file; the native app opens the share sheet.
+
+- **CSV**: UTF-8, semicolon-separated, one row per controller per heat.
+  `Driver` identifies the assigned or qualifying driver; `Name` is the
+  controller name. `Car`, `Incidents` and `PenaltyMs` report the assignment,
+  count and total penalty. Times are milliseconds. Lapped cars have a lap
+  deficit instead of a time gap.
+- **JSON**: session settings, results, raw crossing timestamps (`times`)
+  and completed lap and sector durations (`lapTimes`) in milliseconds.
+
 Building from Source
 ------------------------------------------------------------------------
 
