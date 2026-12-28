@@ -7,3 +7,8 @@ We do not collect any statistics, personal information, or analytics
 from our users, other than built in mechanisms that are present for
 all the mobile applications in their respective main distribution
 channels.
+
+Race history, including driver names and timing data, is stored locally
+on your device. You can delete sessions from Race history. Copying or
+exporting results makes this data available to the clipboard, downloaded
+file or sharing destination you choose.

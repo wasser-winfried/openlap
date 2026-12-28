@@ -22,6 +22,8 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
   @Input() items: Observable<LeaderboardItem[]>;
 
+  @Input() save: () => void;
+
   @Input() restart: () => void;
 
   @Input() cancel: () => void;
@@ -89,6 +91,11 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
     await this.dismiss();
     await this.toast.showShortCenter('Results copied');
+  }
+
+  onSave() {
+    this.save();
+    this.dismiss();
   }
 
   onRestart() {

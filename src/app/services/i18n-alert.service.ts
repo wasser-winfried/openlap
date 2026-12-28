@@ -15,11 +15,15 @@ export class I18nAlertService {
   constructor(private alert: AlertController, private translate: TranslateService) {}
   
   async show(opts?: AlertOptions) {
+    const alert = await this.create(opts);
+    return await alert.present();
+  }
+
+  async create(opts?: AlertOptions) {
     if (opts) {
       opts = await this.translateAlertOptions(opts);
     }
-    const alert = await this.alert.create(opts);
-    return await alert.present();
+    return this.alert.create(opts);
   }
 
   private async translateAlertOptions(opts: AlertOptions) {

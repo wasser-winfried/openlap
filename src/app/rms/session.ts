@@ -63,8 +63,9 @@ export class Session {
   incidents = new BehaviorSubject<number[]>([]);
   allFinished: Observable<boolean>;
   timer: Observable<number>;
-  started = false;
+  startedAt?: string;
   stopped = false;
+  cancelled = false;
 
   private mask: number;
   private active = 0;
@@ -180,8 +181,12 @@ export class Session {
     this.cu.reset();
   }
 
+  get started() {
+    return !!this.startedAt;
+  }
+
   start() {
-    this.started = true;
+    this.startedAt = new Date().toISOString();
   }
 
   changeIncidents(id: number, delta: 1 | -1) {
@@ -191,6 +196,7 @@ export class Session {
   }
 
   stop() {
+    this.cancelled = true;
     this.stopped = true;
     this.finish();
   }

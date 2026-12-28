@@ -11,6 +11,9 @@
   <ion-item *ngIf="items | async as results" button (click)="onCopy(results)">
     <ion-label translate>Copy results</ion-label>
   </ion-item>
+  <ion-item *ngIf="save" button (click)="onSave()">
+    <ion-label>{{'Save results' | translate}}</ion-label>
+  </ion-item>
   <ion-item button [disabled]="!active" (click)="onCancel()">
     <ion-label><span translate>Cancel</span>&hellip;</ion-label>
   </ion-item>

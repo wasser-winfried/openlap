@@ -5,14 +5,15 @@ import { PopoverController, MenuController, AlertController, ModalController } f
 
 import { TranslateService } from '@ngx-translate/core';
 
-import { Observable, Subscription, combineLatest, firstValueFrom, from, of, merge } from 'rxjs';
-import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, share, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { Observable, Subscription, combineLatest, from, of, merge } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, shareReplay, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { AppSettings, Options, RaceOptions } from '../app-settings';
 import { ControlUnit } from '../carrera';
-import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService } from '../services';
+import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
+import { RaceHistoryService, RaceRecord } from './race-history.service';
 import { RmsMenu } from './rms.menu';
 import { Session } from './session';
 
@@ -53,6 +54,9 @@ export class RmsPage implements OnDestroy, OnInit {
   isSerialConnection: Observable<boolean>;
 
   private sessionSubscription: Subscription;
+  private saveResults: () => Promise<boolean>;
+  private latest: LeaderboardItem[] = [];
+  private decidingRestart: Session;
   private backButtonSubscription: Subscription;
 
   private subscription = new Subscription();
@@ -60,7 +64,8 @@ export class RmsPage implements OnDestroy, OnInit {
   constructor(public cu: ControlUnitService, private app: AppService,
     private logger: LoggingService, private settings: AppSettings, private speech: SpeechService,
     private popover: PopoverController, private translate: TranslateService, route: ActivatedRoute,
-    private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,)
+    private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,
+    private history: RaceHistoryService, private toast: I18nToastService)
   {
     const mode = route.snapshot.paramMap.get('mode');
     switch (mode) {
@@ -112,9 +117,15 @@ export class RmsPage implements OnDestroy, OnInit {
 
   ngOnInit() {
     this.subscription.add(combineLatest([this.cu, this.getRaceOptions(this.mode)]).subscribe(([cu, options]) => {
-      if (cu && options) {
+      if (this.session?.options.mode == 'qualifying') {
+        this.saveResults();
+      }
+      if (cu && options && this.mode == 'race' && this.session?.cu == cu) {
+        this.restartSession(options);
+      } else if (cu && options) {
         this.session = this.startSession(cu, options);
       } else {
+        this.sessionSubscription?.unsubscribe();
         this.session = null;
       }
     }));
@@ -295,7 +306,7 @@ export class RmsPage implements OnDestroy, OnInit {
         items.sort(compare[order || 'position']);
         return items;
       }),
-      share()
+      shareReplay({ bufferSize: 1, refCount: true })
     );
 
     if (this.sessionSubscription) {
@@ -342,27 +353,116 @@ export class RmsPage implements OnDestroy, OnInit {
       })
     );
 
+    this.trackResults(session);
+
     if (options.mode != 'practice') {
-      const start = cu.getStart();
-      firstValueFrom(start).then(value => {
+      const start = cu.getStart().pipe(distinctUntilChanged());
+      this.sessionSubscription.add(start.pipe(take(1)).subscribe(value => {
         if (value === 0) {
           cu.toggleStart();
         }
-        // wait until startlight goes off; TODO: subscribe/unsubscribe?
-        firstValueFrom(cu.getStart().pipe(pairwise(),filter(([prev, curr]) => {
-          return prev != 0 && curr == 0;
-        }))).then(() => {
+      }));
+      this.sessionSubscription.add(start.pipe(pairwise()).subscribe(([prev, curr]) => {
+        if (!session.started && prev != 0 && curr == 0) {
           this.logger.info('Start ' + options.mode + ' mode');
           session.start();
-        });
-      });
+        } else if (options.mode == 'qualifying' && session.started && prev == 1 && curr >= 2 && curr <= 7) {
+          // START stops the cars; only the next countdown starts another run.
+          this.restartSession();
+        }
+      }));
 
     }
 
     return session;
   }
 
+  private trackResults(session: Session) {
+    const mode = session.options.mode;
+    const createdAt = new Date().toISOString();
+    const id = createdAt + '-' + Math.random().toString(36).slice(2);
+    const driver = mode == 'qualifying' ? this.qualifyingDriver() : undefined;
+    this.latest = [];
+    let saving: Promise<boolean>;
+    let attempted = false;
+    this.saveResults = () => {
+      if (saving) {
+        return saving;
+      }
+      const active = this.latest.filter(item => item.laps > 0);
+      if (!active.length) {
+        if (mode == 'practice') {
+          this.toast.showShortCenter('No completed laps');
+        }
+        return Promise.resolve(false);
+      }
+      const results = (mode == 'race' ? this.latest : active).slice().sort(compare.position);
+      const record: RaceRecord = {
+        id, startedAt: session.startedAt || createdAt, savedAt: new Date().toISOString(), options: {...session.options},
+        results: results.map(item => ({
+          ...item, driver: {...item.driver}, last: [...item.last], best: [...item.best],
+          times: item.times.map(row => [...row])
+        }))
+      };
+      attempted = true;
+      saving = this.storeResults(record, driver).then(() => {
+        if (mode == 'practice') {
+          saving = null;
+        }
+        return true;
+      }).catch(error => {
+        saving = null;
+        this.logger.error('Error saving results', error);
+        this.toast.showLongCenter('Could not save results');
+        return false;
+      });
+      return saving;
+    };
+    this.sessionSubscription.add(this.items.subscribe(items => {
+      this.latest = items;
+      if (attempted || this.decidingRestart == session) {
+        return;
+      }
+      if (mode == 'race' && !session.cancelled && items.every(item => item.finished)) {
+        this.saveResults();
+      } else if (mode == 'qualifying' && items.some(item => item.finished && item.laps > 0)) {
+        this.saveResults();
+      }
+    }));
+  }
+
+  private async qualifyingDriver(): Promise<string> {
+    const alert = await this.alertCtrl.create({
+      header: this.translate.instant('Qualifying'),
+      backdropDismiss: false,
+      inputs: [{name: 'driver', placeholder: this.translate.instant('Driver name')}],
+      buttons: [{
+        text: this.translate.instant('OK'),
+        handler: (values: {driver: string}) => !!values.driver?.trim()
+      }]
+    });
+    await alert.present();
+    const {data} = await alert.onDidDismiss<{values: {driver: string}}>();
+    return data.values.driver.trim();
+  }
+
+  private async storeResults(record: RaceRecord, driver?: Promise<string>) {
+    if (record.options.mode == 'race') {
+      record.event = await this.history.activeEvent();
+    }
+    if (driver) {
+      record.qualifyingDriver = await driver;
+    }
+    await this.history.save(record);
+    this.toast.showShortCenter('Results saved').catch(error => {
+      this.logger.error('Error showing toast', error);
+    });
+  }
+
   ngOnDestroy() {
+    if (this.session?.options.mode == 'qualifying') {
+      this.saveResults();
+    }
     if (this.sessionSubscription) {
       this.sessionSubscription.unsubscribe();
     }
@@ -387,8 +487,11 @@ export class RmsPage implements OnDestroy, OnInit {
         return;
       }
 
-      if (await this.alertCtrl.getTop()) {
-        await this.alertCtrl.dismiss();
+      const alert = await this.alertCtrl.getTop();
+      if (alert) {
+        if (alert.backdropDismiss) {
+          await alert.dismiss();
+        }
         return;
       }
 
@@ -400,10 +503,50 @@ export class RmsPage implements OnDestroy, OnInit {
     this.backButtonSubscription.unsubscribe();
   }
 
-  restartSession() {
-    if (this.session) {
-      this.session = this.startSession(this.session.cu, this.session.options);
+  async restartSession(options = this.session?.options): Promise<void> {
+    const session = this.session;
+    if (!session || this.decidingRestart == session) {
+      return;
     }
+    if (this.mode == 'race' && session.finished.value && !session.cancelled && this.latest.some(item => item.laps)) {
+      if (!this.latest.every(item => item.finished)) {
+        // A late crossing must not autosave a heat the user is deciding whether to discard.
+        this.decidingRestart = session;
+        try {
+          const alert = await this.alert.create({
+            message: 'Some cars have not finished. Save this heat before restarting?',
+            buttons: [
+              {text: 'Cancel', role: 'cancel'},
+              {text: 'Discard', role: 'destructive'},
+              {text: 'Save results', role: 'save'}
+            ]
+          });
+          await alert.present();
+          const {role} = await alert.onDidDismiss();
+          if (this.session != session) {
+            return;
+          }
+          if (role == 'destructive') {
+            this.session = this.startSession(session.cu, options);
+            return;
+          }
+          if (role != 'save') {
+            if (this.latest.every(item => item.finished)) {
+              this.saveResults();
+            }
+            return;
+          }
+        } finally {
+          this.decidingRestart = null;
+        }
+      }
+      if (!await this.saveResults() || this.session != session) {
+        return;
+      }
+    } else if (this.mode == 'qualifying') {
+      this.saveResults();
+    }
+    this.session = this.startSession(session.cu, options);
   }
 
   cancelSession() {
@@ -441,6 +584,7 @@ export class RmsPage implements OnDestroy, OnInit {
       componentProps: {
         mode: this.mode,
         items: this.session && this.mode == 'race' ? this.items : null,
+        save: this.session && this.mode == 'practice' ? this.saveResults : null,
         active: this.session && !this.session.finished.value && this.mode != 'practice',
         restart: () => this.restartSession(),
         cancel:  () => this.cancelSession()
