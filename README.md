@@ -96,6 +96,33 @@ The browser downloads a file; the native app opens the share sheet.
 - **JSON**: session settings, results, raw crossing timestamps (`times`)
   and completed lap and sector durations (`lapTimes`) in milliseconds.
 
+Championships
+------------------------------------------------------------------------
+
+Open **Championships**, enter a name and the number of best events to
+count per driver, then save. Name an event and choose **Start**. Completed
+races are assigned to the event active when they are saved. Race setup
+shows that event. Starting or resuming another event pauses the previous
+one. Pause to run standalone races. Practice and qualifying never count.
+
+Use the same driver names across rotations (spaces at the ends are
+ignored). Each driver must appear exactly once in every heat, finish it
+and match that heat's highest lap count among controllers 1–6. Incomplete
+entries receive no points. Lowest total time including penalties wins;
+fastest lap breaks ties. An exact tie shares the place and points, skipping
+the next place. Places 1–6 default to 6–1 points respectively. Set the
+six nonnegative integer values in **Championships** and save to apply
+them to the entire season, including earlier events. Use **Bonus points**
+to add or remove extra points per driver.
+
+Event and overall standings are provisional while counting open events.
+**Finalize event** stops new heats being assigned. Editing incidents or
+deleting a heat in race history still recalculates finalized standings.
+Each driver's highest-scoring N events count, preferring better finishes
+for equal scores. Equal totals are resolved by most wins, then most
+second places and so on, using only counted events. Remaining ties share
+the position.
+
 Building from Source
 ------------------------------------------------------------------------
 

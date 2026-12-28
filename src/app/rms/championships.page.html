@@ -1,0 +1,93 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{'Championships' | translate}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list *ngIf="championships">
+    <ion-item *ngIf="championship && !creating">
+      <ion-select [label]="'Championship' | translate" [value]="championship" [disabled]="busy"
+                  (ionChange)="selectChampionship($event.detail.value)">
+        <ion-select-option *ngFor="let c of championships" [value]="c">{{c.name}}</ion-select-option>
+      </ion-select>
+      <ion-button slot="end" fill="clear" [disabled]="busy" (click)="newChampionship()">
+        {{'New' | translate}}
+      </ion-button>
+    </ion-item>
+    <ion-item *ngIf="creating">
+      <ion-input [label]="'Championship' | translate" [(ngModel)]="newName"></ion-input>
+      <ion-button *ngIf="championship" fill="clear" (click)="selectChampionship(championship)">
+        {{'Cancel' | translate}}
+      </ion-button>
+    </ion-item>
+    <ion-item>
+      <ion-input type="number" min="1" step="1" [label]="'Best events to count' | translate" [(ngModel)]="bestN"></ion-input>
+      <ion-button slot="end" [disabled]="busy || !validSettings || !settingsChanged"
+                  (click)="saveSettings()">{{'Save' | translate}}</ion-button>
+    </ion-item>
+    <ion-grid>
+      <ion-row>
+        <ion-col *ngFor="let i of places" size="4" size-sm="2">
+          <ion-input type="number" min="0" step="1" labelPlacement="stacked" [(ngModel)]="points[i]"
+                     [label]="('Points' | translate) + ' · #' + (i + 1)"></ion-input>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+    <ng-container *ngIf="championship && !creating">
+      <ion-item>
+        <ion-input [label]="'New event' | translate" [(ngModel)]="eventName"></ion-input>
+        <ion-button slot="end" [disabled]="busy || !validEvent" (click)="startEvent()">{{'Start' | translate}}</ion-button>
+      </ion-item>
+      <ng-container *ngIf="event">
+        <ion-item>
+          <ion-select [label]="'Event' | translate" [value]="event" [disabled]="busy"
+                      (ionChange)="event = $event.detail.value; calculate()">
+            <ion-select-option *ngFor="let entry of championship.events" [value]="entry">{{entry.name}}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <div class="ion-padding-horizontal">
+          <p>{{'Heats' | translate}}: {{heatCount}} ·
+            {{(event.state == 'final' ? 'Final' : 'Provisional') | translate}}</p>
+          <ng-container *ngIf="event.state != 'final'">
+            <p *ngIf="event.state == 'active'">{{'New races count towards this event.' | translate}}</p>
+            <ion-button size="small" [disabled]="busy" (click)="setState(event.state == 'active' ? 'paused' : 'active')">
+              {{(event.state == 'active' ? 'Pause' : 'Resume') | translate}}
+            </ion-button>
+            <ion-button size="small" fill="outline" [disabled]="busy || !heatCount" (click)="finalize()">
+              {{'Finalize event' | translate}}
+            </ion-button>
+          </ng-container>
+        </div>
+        <ion-item *ngFor="let row of results">
+          <ion-label class="ion-text-wrap">
+            <h2>{{row.position || '–'}}. {{row.driver}} · {{row.points}} {{'Points' | translate}}</h2>
+            <p *ngIf="row.position">
+              {{'Time' | translate}} {{row.time | time:'h:mm:ss.sss'}} ·
+              {{'Fastest lap' | translate}} {{row.best | time:'s.sss'}}
+            </p>
+            <p *ngIf="!row.position">{{'Incomplete' | translate}} · {{row.heats}}/{{heatCount}}</p>
+            <ion-buttons *ngIf="row.position">
+              {{'Bonus points' | translate}}
+              <ion-button [disabled]="busy || !row.bonus" (click)="changeBonus(row, -1)">−</ion-button>
+              {{row.bonus}}
+              <ion-button [disabled]="busy" (click)="changeBonus(row, 1)">+</ion-button>
+            </ion-buttons>
+          </ion-label>
+        </ion-item>
+        <ion-list-header>
+          {{'Standings' | translate}} <span *ngIf="provisional"> · {{'Provisional' | translate}}</span>
+        </ion-list-header>
+        <ion-item *ngFor="let row of standings">
+          <ion-label>
+            <h2>{{row.position}}. {{row.driver}} · {{row.points}} {{'Points' | translate}}</h2>
+            <p>{{'Counted finishes' | translate}}: {{row.finishes.join(', ') || '–'}}</p>
+          </ion-label>
+        </ion-item>
+      </ng-container>
+    </ng-container>
+  </ion-list>
+</ion-content>
