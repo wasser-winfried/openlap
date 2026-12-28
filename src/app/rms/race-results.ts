@@ -1,5 +1,6 @@
 import { TimePipe } from '../shared/time.pipe';
 import { LeaderboardItem } from './leaderboard';
+import { RaceRecord } from './race-history.service';
 
 function spreadsheetText(value: string) {
   return value.replace(/[\t\r\n]+/g, ' ').replace(/^\s*[=+@-]/, "'$&");
@@ -23,4 +24,63 @@ export function formatRaceResults(items: LeaderboardItem[]): string {
       item.laps, item.pits
     ].join('\r\n');
   }).join('\r\n');
+}
+
+function csvText(value: string) {
+  return '"' + spreadsheetText(value).replace(/"/g, '""') + '"';
+}
+
+export function penaltyMs(record: RaceRecord, item: LeaderboardItem) {
+  return record.options.countIncidents ? item.incidents * record.options.penaltyMs : null;
+}
+
+export function resultsCsv(records: RaceRecord[]) {
+  const rows = [
+    'Heat;SessionId;StartedAt;Mode;Position;Controller;Driver;Name;Code;Laps;TimeMs;GapMs;LapsBehind;BestLapMs;LastLapMs;Pits;Finished;Car;Incidents;PenaltyMs;Championship;Event'
+  ];
+  records.forEach((record, index) => {
+    const leader = record.results[0];
+    for (const item of record.results) {
+      const race = record.options.mode == 'race';
+      const behind = race ? leader.laps - item.laps : null;
+      const gap = race && !behind && Number.isFinite(item.time) && Number.isFinite(leader.time)
+        ? item.time - leader.time : null;
+      const name = item.driver?.name || '';
+      rows.push([
+        index + 1, record.id, record.startedAt, record.options.mode, item.position + 1, item.id + 1,
+        csvText(record.qualifyingDriver || name), csvText(item.driver?.controllerName || name), csvText(item.driver?.code || ''),
+        item.laps, Number.isFinite(item.time) ? item.time : null, gap, behind,
+        Number.isFinite(item.best[0]) ? item.best[0] : null,
+        Number.isFinite(item.last[0]) ? item.last[0] : null, item.pits, item.finished,
+        csvText(item.car || ''), item.incidents, penaltyMs(record, item),
+        csvText(record.event?.championship || ''), csvText(record.event?.name || '')
+      ].join(';'));
+    }
+  });
+  return '\ufeff' + rows.join('\r\n');
+}
+
+export function lapTimes(item: LeaderboardItem) {
+  return item.times.slice(0, -1).map((start, i) => {
+    const finish = item.times[i + 1][0];
+    const crossings = [...start, finish];
+    return {
+      timeMs: finish - start[0],
+      sectorsMs: start.length > 1 ? crossings.slice(1).map((t, j) => t - crossings[j]) : []
+    };
+  });
+}
+
+export function resultsJson(records: RaceRecord[]) {
+  return JSON.stringify(records.map((record, index) => ({
+    ...record,
+    heat: index + 1,
+    results: record.results.map(item => ({
+      ...item,
+      controller: item.id + 1,
+      position: item.position + 1,
+      penaltyMs: penaltyMs(record, item),
+      lapTimes: lapTimes(item)
+    }))
+  })), null, 2);
 }

@@ -149,6 +149,27 @@ export class AppService {
     return this.platform.is('cordova');
   }
 
+  async exportFile(name: string, file: Blob) {
+    if (this.isCordova()) {
+      await this.platform.ready();
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.toString());
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      await this.sharing.shareWithOptions({subject: name, files: ['df:' + name + ';' + data]});
+    } else {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+  }
+
   private async doShare(subject: string, message: string) {
     await this.platform.ready();
     if (SocialSharing) {
