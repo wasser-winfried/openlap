@@ -3,7 +3,7 @@
     <ion-title [ngSwitch]="mode" translate>
       <span *ngSwitchCase="'practice'" translate>Free Practice</span>
       <span *ngSwitchCase="'qualifying'" translate>Qualifying</span>
-      <span *ngSwitchDefault translate>Race</span>
+      <span *ngSwitchDefault>{{(editingTemplate ? 'Race template' : 'Race') | translate}}</span>
     </ion-title>
     <ion-buttons slot="start">
       <ion-button (click)="onCancel()">
@@ -11,8 +11,8 @@
       </ion-button>
     </ion-buttons>
     <ion-buttons slot="end">
-      <ion-button (click)="onSubmit(form.value)" [disabled]="!form.valid" translate type="submit">
-        Start
+      <ion-button (click)="onSubmit(form.value)" [disabled]="!form.valid" type="submit">
+        {{(editingTemplate ? 'Save' : 'Start') | translate}}
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -21,6 +21,30 @@
 <ion-content>
   <form [formGroup]="form">
     <ion-list>
+      <ion-item *ngIf="activeEvent | async as event">
+        <ion-label class="ion-text-wrap">
+          <h2>{{event.championship}} · {{event.name}}</h2>
+          <p>{{'New races count towards this event.' | translate}}</p>
+          <p *ngIf="template?.fuel">{{'Fuel' | translate}} · Control Unit: {{template.fuel}}</p>
+          <ion-button *ngIf="template" type="button" (click)="loadTemplate()">{{'Load template' | translate}}</ion-button>
+        </ion-label>
+      </ion-item>
+      <ng-container *ngIf="editingTemplate">
+        <ion-item>
+          <ion-textarea formControlName="driverPool" [autoGrow]="true" labelPlacement="stacked"
+                        [label]="'Driver pool (one per line)' | translate"></ion-textarea>
+        </ion-item>
+        <ion-item>
+          <ion-textarea formControlName="carPool" [autoGrow]="true" labelPlacement="stacked"
+                        [label]="'Car pool (one per line)' | translate"></ion-textarea>
+        </ion-item>
+        <ion-item>
+          <ion-select formControlName="fuel" [label]="('Fuel' | translate) + ' · Control Unit'">
+            <ion-select-option value="">{{'None' | translate}}</ion-select-option>
+            <ion-select-option *ngFor="let mode of ['OFF','ON','REAL']" [value]="mode">{{mode}}</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ng-container>
       <ion-item>
         <ion-input #time formControlName="time" class="right-align"
                    label="{{'Time' | translate}}"
@@ -72,6 +96,37 @@
       <ion-item>
         <ion-toggle #stopfin formControlName="stopfin" translate>Stop cars when finished</ion-toggle>
       </ion-item>
+      <ng-container *ngIf="mode == 'race'">
+        <ion-item>
+          <ion-toggle formControlName="countIncidents" (ionChange)="togglePenalty($event.detail.checked)">
+            {{'Count incidents' | translate}}
+          </ion-toggle>
+        </ion-item>
+        <ion-item *ngIf="form.value.countIncidents">
+          <ion-input type="number" min="0" step="0.001" inputmode="decimal" formControlName="penaltySeconds"
+                     [label]="'Penalty per incident (seconds)' | translate" labelPlacement="stacked">
+          </ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-toggle formControlName="useAssignments">{{'Driver and car assignments' | translate}}</ion-toggle>
+        </ion-item>
+        <ng-container *ngIf="form.value.useAssignments" formArrayName="assignments">
+          <ion-item *ngFor="let i of controllers" [formGroupName]="i">
+            <ion-note slot="start">#{{i + 1}}</ion-note>
+            <ion-input formControlName="driver" [label]="'Driver name' | translate" labelPlacement="stacked"></ion-input>
+            <ion-select *ngIf="pool('driver').length" interface="popover" [attr.aria-label]="'Driver name' | translate"
+                        (ionChange)="form.get(['assignments', i, 'driver']).setValue($event.detail.value); $event.target.value = null">
+              <ion-select-option *ngFor="let driver of pool('driver')" [value]="driver">{{driver}}</ion-select-option>
+            </ion-select>
+            <ion-input formControlName="car" [label]="'Car name' | translate" labelPlacement="stacked"></ion-input>
+            <ion-select *ngIf="pool('car').length" interface="popover" [attr.aria-label]="'Car name' | translate"
+                        (ionChange)="form.get(['assignments', i, 'car']).setValue($event.detail.value); $event.target.value = null">
+              <ion-select-option *ngFor="let car of pool('car')" [value]="car">{{car}}</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-button fill="clear" (click)="rotateDrivers()">{{'Rotate drivers' | translate}}</ion-button>
+        </ng-container>
+      </ng-container>
     </ion-list>
   </form>
 </ion-content>

@@ -38,6 +38,7 @@
       </ion-row>
     </ion-grid>
     <ng-container *ngIf="championship && !creating">
+      <ion-button fill="clear" [disabled]="busy" (click)="editTemplate()">{{'Race template' | translate}}</ion-button>
       <ion-item>
         <ion-input [label]="'New event' | translate" [(ngModel)]="eventName"></ion-input>
         <ion-button slot="end" [disabled]="busy || !validEvent" (click)="startEvent()">{{'Start' | translate}}</ion-button>

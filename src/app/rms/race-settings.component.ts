@@ -1,10 +1,12 @@
 import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 
-import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
 import { IonInput, IonToggle, ModalController } from '@ionic/angular';
 
-import { RaceOptions } from '../app-settings';
+import { RaceAssignment, RaceOptions } from '../app-settings';
+import { RaceTemplate } from './championship';
+import { RaceHistoryService, RaceRecord } from './race-history.service';
 
 function formatTime(milliseconds: number) {
   const h = Math.floor(milliseconds / 3600000);
@@ -52,10 +54,22 @@ function createQualifyingForm(fb: FormBuilder, params: Record<string, any>) {
   });
 }
 
-function createRaceForm(fb: FormBuilder, params: Record<string, any>) {
+function createRaceForm(fb: FormBuilder, params: RaceSettingsComponent) {
   return fb.group({
-    laps: new FormControl(params['laps'] || '0'),
-    time: new FormControl(formatTime(params['time'] || 0)),
+    driverPool: params.template?.drivers.join('\n') || '',
+    carPool: params.template?.cars.join('\n') || '',
+    fuel: params.template?.fuel || '',
+    useAssignments: !!params.assignments?.length,
+    assignments: fb.array(Array.from({length: 6}, (_, i) => fb.group({
+      driver: params.assignments?.[i]?.driver || '',
+      car: params.assignments?.[i]?.car || ''
+    }))),
+    countIncidents: params.countIncidents,
+    penaltySeconds: new FormControl(params.penaltyMs / 1000, [
+      Validators.required, Validators.min(0), Validators.pattern(/^\d+(\.\d{1,3})?$/)
+    ]),
+    laps: new FormControl(params.laps || '0'),
+    time: new FormControl(formatTime(params.time || 0)),
     pause: new FormControl({
       value: !!params['pause'],
       disabled: !params['time']
@@ -86,10 +100,16 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @Input() slotmode: boolean;
   @Input() stopfin: boolean;
   @Input() drivers: number;
+  @Input() assignments: RaceAssignment[];
+  @Input() countIncidents = false;
+  @Input() penaltyMs = 2000;
   @Input() auto: boolean;
   @Input() pace: boolean;
+  @Input() editingTemplate = false;
+  @Input() template?: RaceTemplate;
 
   form: FormGroup;
+  activeEvent: Promise<RaceRecord['event']>;
 
   @ViewChild('time') timeInput: IonInput;
 
@@ -99,15 +119,64 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
 
   @ViewChild('slotmode') slotmodeToggle: IonToggle;
   
-  constructor(private fb: FormBuilder, private mod: ModalController) {
+  constructor(private fb: FormBuilder, private mod: ModalController, private history: RaceHistoryService) {
   }
 
   ngOnInit() {
     if (this.mode == 'race') {
+      if (!this.editingTemplate) {
+        this.activeEvent = this.history.activeRace().then(({event, template}) => {
+          this.template = template;
+          return event;
+        });
+      }
       this.form = createRaceForm(this.fb, this);
+      this.togglePenalty(this.countIncidents);
     } else {
       this.form = createQualifyingForm(this.fb, this);
     }
+  }
+
+  loadTemplate() {
+    const options = this.template.options;
+    const form = createRaceForm(this.fb, this);
+    form.patchValue({
+      ...options, drivers: options.drivers || '', time: formatTime(options.time),
+      useAssignments: !!options.assignments?.length, penaltySeconds: options.penaltyMs / 1000,
+      assignments: Array.from({length: 6}, (_, i) => options.assignments?.[i] || {driver: '', car: ''})
+    });
+    this.form = form;
+    this.penaltyMs = options.penaltyMs;
+    this.togglePenalty(options.countIncidents);
+    options.time ? form.controls.pause.enable() : form.controls.pause.disable();
+    options.laps ? form.controls.slotmode.enable() : form.controls.slotmode.disable();
+  }
+
+  pool(field: 'driver' | 'car') {
+    const names: string[] = this.editingTemplate ? (this.form.get(field + 'Pool').value || '').split('\n') :
+      this.template?.[field == 'driver' ? 'drivers' : 'cars'] || [];
+    return [...new Set(names.map(name => name.trim()).filter(Boolean))];
+  }
+
+  togglePenalty(enabled: boolean) {
+    const penalty = this.form.get('penaltySeconds');
+    if (enabled) {
+      penalty.enable();
+    } else {
+      penalty.disable();
+    }
+  }
+
+  rotateDrivers() {
+    const names = this.controllers
+      .map(i => this.form.get(['assignments', i, 'driver']))
+      .filter(control => control.value?.trim());
+    const values = names.map(control => control.value);
+    names.forEach((control, i) => control.setValue(values[(i + values.length - 1) % values.length]));
+  }
+
+  get controllers() {
+    return [0, 1, 2, 3, 4, 5].slice(0, this.form.value.drivers || 6);
   }
 
   ngAfterViewInit() {
@@ -171,7 +240,13 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   }
 
   onSubmit(options) {
-    this.mod.dismiss(Object.assign(new RaceOptions(this.mode), {
+    const assignments: RaceAssignment[] = options.assignments;
+    const settings = Object.assign(new RaceOptions(this.mode), {
+      assignments: options.useAssignments ? assignments.slice(0, this.controllers.length).map(row => ({
+        driver: row.driver?.trim() || '', car: row.car?.trim() || ''
+      })) : undefined,
+      countIncidents: !!options.countIncidents,
+      penaltyMs: options.countIncidents ? Math.round(options.penaltySeconds * 1000) : this.penaltyMs,
       laps: parseInt(options.laps || '0'),
       time: parseTime(options.time || '0:00'),
       pause: options.pause,
@@ -180,7 +255,15 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       pace: options.pace,
       slotmode: options.slotmode,
       stopfin: options.stopfin
-    }));
+    });
+    if (this.editingTemplate) {
+      const names = (key: 'driver' | 'car') => [...new Set([
+        ...this.pool(key), ...(settings.assignments || []).map(row => row[key]).filter(Boolean)
+      ])];
+      this.mod.dismiss({options: settings, drivers: names('driver'), cars: names('car'), fuel: options.fuel});
+    } else {
+      this.mod.dismiss(settings);
+    }
   }
 
   onCancel() {

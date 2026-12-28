@@ -1,9 +1,12 @@
 import { Component } from '@angular/core';
+import { ModalController } from '@ionic/angular';
 import { combineLatest, Subscription } from 'rxjs';
 
 import { I18nAlertService, I18nToastService, LoggingService } from '../services';
-import { Championship, ChampionshipEvent, defaultPoints, eventStandings, EventResult, newId, seasonStandings } from './championship';
+import { RaceOptions } from '../app-settings';
+import { Championship, ChampionshipEvent, defaultPoints, eventStandings, EventResult, newId, RaceTemplate, seasonStandings } from './championship';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
+import { RaceSettingsComponent } from './race-settings.component';
 
 @Component({
   templateUrl: 'championships.page.html',
@@ -28,7 +31,8 @@ export class ChampionshipsPage {
   private subscription: Subscription;
 
   constructor(private history: RaceHistoryService, private alert: I18nAlertService,
-    private logger: LoggingService, private toast: I18nToastService) {}
+    private logger: LoggingService, private toast: I18nToastService,
+    private modal: ModalController) {}
 
   ionViewWillEnter() {
     this.subscription?.unsubscribe();
@@ -57,6 +61,20 @@ export class ChampionshipsPage {
 
   ionViewWillLeave() {
     this.subscription.unsubscribe();
+  }
+
+  async editTemplate() {
+    const template = this.championship.template;
+    const modal = await this.modal.create({
+      component: RaceSettingsComponent,
+      componentProps: {...(template?.options || new RaceOptions('race')), editingTemplate: true, template}
+    });
+    await modal.present();
+    const {data} = await modal.onDidDismiss<RaceTemplate>();
+    if (data) {
+      this.championship.template = data;
+      await this.persist();
+    }
   }
 
   newChampionship() {

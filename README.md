@@ -65,6 +65,22 @@ names exactly in the workbook.
 Wait for all cars to finish the same lap count: the workbook expects time
 gaps, not lap deficits. The workbook's VBA is not needed for pasting.
 
+Rotating drivers and counting incidents
+------------------------------------------------------------------------
+
+In race setup, enable **Driver and car assignments** to enter names for
+each controller. Blank driver fields use the configured controller names.
+**Rotate drivers** moves each entered driver to the next named slot,
+wrapping the last to the first. Cars stay with their controllers. Choose
+this in race setup before starting the next heat; **Restart** keeps the
+same assignments and resets incident counts.
+
+Enable **Count incidents** to show **− / +** controls below each race
+entry. The penalty defaults to two seconds per incident and can be set
+to zero. After the race, use **Race history → Edit incidents → Save
+results** to correct counts. Penalties are reported separately and never
+change measured times, positions or the eight-row clipboard format.
+
 Race history and export
 ------------------------------------------------------------------------
 
@@ -122,6 +138,18 @@ Each driver's highest-scoring N events count, preferring better finishes
 for equal scores. Equal totals are resolved by most wins, then most
 second places and so on, using only counted events. Remaining ties share
 the position.
+
+### Race templates
+
+Choose **Race template** to save a driver pool and a car pool (one name
+per line), race rules and an optional starting grid for up to six
+controllers. Pools can contain more than six names. In **Race**, while
+an event is active, choose **Load template** to reset the form to the
+saved grid and rules. Enable **Driver and car assignments** to pick from
+the pools or enter names directly. **Rotate drivers** moves only the
+selected drivers. Do not reload the template between heats unless you
+want the original grid. The fuel setting is a reminder: set the physical
+Control Unit switch at the track. Importing does not change the switch.
 
 Building from Source
 ------------------------------------------------------------------------
