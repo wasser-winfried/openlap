@@ -1,5 +1,5 @@
 import { EMPTY, BehaviorSubject, Observable, interval, merge } from 'rxjs';
-import { combineLatestWith, distinctUntilChanged, filter, groupBy, map, mergeMap, scan, share, shareReplay, startWith, tap, withLatestFrom } from 'rxjs/operators';
+import { combineLatestWith, distinctUntilChanged, filter, groupBy, ignoreElements, map, mergeMap, scan, share, shareReplay, startWith, tap, withLatestFrom } from 'rxjs/operators';
 
 import { RaceOptions } from '../app-settings';
 import { ControlUnit } from '../carrera';
@@ -107,12 +107,8 @@ export class Session {
       this.grid = this.createGrid(timer, fuel, pit);
     }
 
-    this.ranking = reset.pipe(
-      startWith(null),
-      combineLatestWith(this.grid),
-      map(([_reset, grid]) => {
-        return grid;  // for reset side effects only...
-      }),
+    // Countdown and reconnect events restore the mask, not the subscriptions to each car.
+    this.ranking = merge(reset.pipe(ignoreElements()), this.grid).pipe(
       mergeMap(val => val),
       scan((grid, event) => {
         const newgrid = [...grid];
@@ -123,7 +119,8 @@ export class Session {
         const ranks = cars.filter(car => !!car);
         ranks.sort(compare);
         return ranks;
-      })
+      }),
+      shareReplay({ bufferSize: 1, refCount: true })
     );
 
     this.currentLap = this.grid.pipe(
