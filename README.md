@@ -48,6 +48,9 @@ on the [App
 Store](https://itunes.apple.com/us/app/open-lap/id1448048406).
 
 
+For a hardware rehearsal and a five-heat rotation sheet, use the
+[race-evening checklist](examples/race-evening-checklist.md).
+
 Copying race results to Excel
 ------------------------------------------------------------------------
 

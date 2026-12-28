@@ -1,0 +1,78 @@
+# Open Lap · Track rehearsal
+
+**Date:** ____________  **Circuit:** ______________________  **Operator:** __________________
+
+**Build:** ____________  **Device / browser:** __________________  **Control Unit firmware:** _______
+
+Use a **test championship** and a **copy** of the [example workbook](championship.xlsm).
+Keep the official event paused. Use the same device, browser profile and app address all evening.
+
+## 1. Connect and check timing
+
+- [ ] Connect the physical Control Unit, not the Demo Control Unit. Check the firmware version and controller numbers. Connect the device to power.
+- [ ] In **Freies Training**, cross the line twice with each car. Verify one completed lap per car. If installed, check sector order and pit detection.
+- [ ] Choose **⋮ → Ergebnisse speichern**, drive another lap and save again. **Rennverlauf** should show one updated practice session, not two.
+- [ ] With cars stopped, reconnect once. Confirm new crossings register once, not twice.
+
+## 2. Qualify two drivers on the same car
+
+- [ ] Start **Qualifying**, enter `Test A` and complete two laps. Note best lap: __________ s.
+- [ ] Press physical **START** once to stop, then again for the countdown. Enter `Test B` when prompted. Complete two laps. Best lap: __________ s.
+- [ ] Choose **⋮ → Neustart** and confirm. Check **Rennverlauf** for two distinct results with the right names, controller and best laps. An empty run must not add a result.
+
+## 3. Run two short heats
+
+- [ ] In **Meisterschaften**, create a test championship, set best events to 1, save and start a test event. Verify its name in **Rennen**.
+- [ ] Set two drivers, three laps, **Alle Runden beenden**, **Abflüge zählen** and 2 seconds per incident. Enable **Fahrer und Autos zuordnen**.
+- [ ] Heat 1: assign A to car 1 and B to car 2. Tap **+ + −** for A. After a position change, the count must stay with car 1. Finish both cars and wait for **Ergebnisse gespeichert**.
+- [ ] Heat 2: reopen **Rennen** and tap **Fahrer rotieren** once. Check A is now on car 2, B on car 1, counts zero. Finish both cars. Check two heats, not four sessions, count in the event.
+
+| Driver | Heat 1 time | Heat 2 time | Penalty | Expected total | App total |
+|:-------|:------------|:------------|:--------|:---------------|:----------|
+| Test A |             |             | +2 s    |                |           |
+| Test B |             |             | 0 s     |                |           |
+
+- [ ] In **Rennverlauf → Abflüge bearbeiten**, change A's first count from 1 to 2 and save. A's total must increase by 2 s; raw heat times and positions must not change.
+- [ ] Finalize the **test** event. In a standalone race, stop one car before the winner finishes. Choose **Neustart → Abbrechen**, then **Neustart → Ergebnisse speichern**. Verify **Unvollständig** for the stopped car and no new test event points.
+
+**Go / no-go:** If timing, driver identity or saves disagree, keep an independent paper record and resolve the discrepancy before using the app for official scoring.
+
+# Open Lap · Race evening
+
+**Date:** ____________  **Championship:** ____________________  **Event:** __________________
+
+**Laps per heat:** ______  **Penalty per incident:** ______ s  **Best events counted:** ______
+
+## 1. Prepare the official event
+
+- [ ] Select the official championship in **Meisterschaften**. Start **Neue Veranstaltung** or resume the correct event. Check its name in race setup. Keep it active until the last heat is saved.
+- [ ] Restore official lap count and driver count after rehearsal. Check **Alle Runden beenden**, fuel, pit and penalty settings. Use one distinct, consistent name per driver.
+- [ ] In Microsoft Excel, duplicate **Vorlage**. Match driver order, initial car order and exact car names to the first heat. Use a separate workbook copy; macros are not needed for pasting.
+
+## 2. Repeat for each heat
+
+- [ ] Before starting, read out controller, car and driver. For the next heat use **Rennen → Fahrer rotieren** once. **Neustart** keeps assignments; use it only to rerun the same heat.
+- [ ] Check counters start at zero. Record incidents against the correct car using **+ / −**. Wait for all finishers and the saved confirmation. Check **Rennverlauf** before rotating.
+- [ ] Before restarting, choose **⋮ → Ergebnisse kopieren**. Paste at the cell below. Check eight rows per controller, including the car name, winner's time and signed gaps. The workbook expects equal laps.
+
+**Five-driver rotation** · A–E are the drivers initially on controllers 1–5. Cars stay fixed.
+
+| Heat | #1 | #2 | #3 | #4 | #5 | Paste | Saved | Pasted | Incidents / notes |
+|:-----|:---|:---|:---|:---|:---|:------|:------|:-------|:------------------|
+| 1    | A  | B  | C  | D  | E  | Y24   |       |        |                   |
+| 2    | E  | A  | B  | C  | D  | Z24   |       |        |                   |
+| 3    | D  | E  | A  | B  | C  | AA24  |       |        |                   |
+| 4    | C  | D  | E  | A  | B  | AB24  |       |        |                   |
+| 5    | B  | C  | D  | E  | A  | AC24  |       |        |                   |
+
+**Unfinished heat:** After the flag, **Neustart** offers **Abbrechen** (keep waiting), **Ergebnisse speichern** (keep incomplete results) or **Verwerfen** (discard). An incomplete driver receives no event points. If saving fails, do not restart or clear storage; record the leaderboard first.
+
+## 3. Verify and back up
+
+- [ ] Confirm every driver completed each heat exactly once. Check total times plus penalties, fastest laps, 6–5–4–3–2–1 points and **Zusatzpunkte**. Clipboard data does not include penalties; enter them separately in Excel.
+- [ ] In **Rennverlauf**, select only the official heats. Export **CSV** and **JSON**. Open both files. Five heats × five cars should give 25 CSV data rows and five JSON sessions. Check one lap, one assignment and one penalty. Save a second copy off the timing device.
+- [ ] Choose **Veranstaltung abschließen**. Reopen the app and check **Gesamtwertung**. Do not delete official heats: even finalized standings recalculate after edits or deletions.
+
+**Backup location:** ________________________  **Verified by:** ______________________
+
+**Issues (heat / controller / expected / actual):** ______________________________________
