@@ -96,6 +96,11 @@ export interface Driver {
   color: string;
 }
 
+export interface RaceAssignment {
+  driver: string;
+  car: string;
+}
+
 export class RaceOptions {
   constructor(public mode: 'practice' | 'qualifying' | 'race') {
     switch (mode) {
@@ -121,6 +126,9 @@ export class RaceOptions {
   slotmode = false;
   stopfin = false;
   drivers?: number;
+  assignments?: RaceAssignment[];
+  countIncidents = false;
+  penaltyMs = 2000;
   auto = false;
   pace = false;
   minLapTime = 500;  // FIXME: Configurable?

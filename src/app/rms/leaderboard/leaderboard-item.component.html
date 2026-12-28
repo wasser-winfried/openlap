@@ -9,7 +9,7 @@
         {{item.driver?.name}}
     </ng-template>
     <ng-template ngSwitchCase="code">
-        {{item.driver?.code}}
+        {{item.driver?.controllerName ? item.driver.name : item.driver?.code}}
     </ng-template>
     <ng-template ngSwitchCase="time">
         <span [ngSwitch]="item.position == 0 || !ranked || !ranked.length ? '' : (ranked[0].laps - item.laps).toString()">

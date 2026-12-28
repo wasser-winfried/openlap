@@ -1,9 +1,21 @@
 <leaderboard-head class="row" [fields]="fields" [pos]="true"></leaderboard-head>
-<leaderboard-item class="row" *ngFor="let item of items; odd as isOddRow;"
-                  (click)="showDetails(item)"
-                  [ngClass]="isOddRow ? 'odd' : 'even'"
-                  [fields]="fields" [item]="item" [ranked]="ranked" [best]="best">
-</leaderboard-item>
+<ng-container *ngFor="let item of items; odd as isOddRow; trackBy: controllerId">
+    <leaderboard-item class="row" (click)="showDetails(item)"
+                      [ngClass]="isOddRow ? 'odd' : 'even'"
+                      [fields]="fields" [item]="item" [ranked]="ranked" [best]="best">
+    </leaderboard-item>
+    <div class="race-info" *ngIf="item.car || item.incidents != null">
+        <span class="cell">#{{item.id + 1}} {{item.car}}</span>
+        <ion-buttons *ngIf="item.incidents != null">
+            {{'Incidents' | translate}}
+            <ion-button [disabled]="allFinished || !item.incidents"
+                        (click)="incidentChange.emit({id: item.id, delta: -1})">−</ion-button>
+            {{item.incidents}}
+            <ion-button [disabled]="allFinished"
+                        (click)="incidentChange.emit({id: item.id, delta: 1})">+</ion-button>
+        </ion-buttons>
+    </div>
+</ng-container>
 <ion-modal [isOpen]="detail != null" (willDismiss)="onWillDismissDetails($event)">
     <!-- FIXME: ng-template necessary? -->
     <ng-template>

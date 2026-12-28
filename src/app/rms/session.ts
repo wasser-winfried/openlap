@@ -60,6 +60,7 @@ export class Session {
   currentLap: Observable<number>;
   finished = new BehaviorSubject(false);
   yellowFlag = new BehaviorSubject(false);
+  incidents = new BehaviorSubject<number[]>([]);
   allFinished: Observable<boolean>;
   timer: Observable<number>;
   started = false;
@@ -181,6 +182,12 @@ export class Session {
 
   start() {
     this.started = true;
+  }
+
+  changeIncidents(id: number, delta: 1 | -1) {
+    const counts = [...this.incidents.value];
+    counts[id] = Math.max(0, (counts[id] || 0) + delta);
+    this.incidents.next(counts);
   }
 
   stop() {

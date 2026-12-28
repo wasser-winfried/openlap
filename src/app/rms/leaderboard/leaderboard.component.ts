@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 
 import { IonModal, Platform } from '@ionic/angular';
 
@@ -41,7 +41,9 @@ const DETAIL_FIELDS = [
 
 export class LeaderboardItem {
   id: number;
-  driver: { name: string, code: string, color: string };
+  driver: { name: string, code: string, color: string, controllerName?: string };
+  car?: string;
+  incidents?: number;
   position: number;
   time: number;
   laps: number;
@@ -81,8 +83,17 @@ export class LeaderboardComponent implements OnDestroy {
 
   @Input() pitlane: boolean;
 
+  @Output() incidentChange = new EventEmitter<{id: number, delta: 1 | -1}>();
+
+  allFinished = false;
+
+  controllerId(_index: number, item: LeaderboardItem) {
+    return item.id;
+  }
+
   @Input() set items(items: LeaderboardItem[]) {
     this._items = items;
+    this.allFinished = items?.every(item => item.finished);
     if (items) {
       this.ranked = [...items];
       this.ranked.sort((lhs, rhs) => lhs.position - rhs.position);

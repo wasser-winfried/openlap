@@ -142,6 +142,10 @@ export class RmsPage implements OnDestroy, OnInit {
     const drivers = this.settings.getDrivers().pipe(switchMap(drivers => {
       const observables = drivers.map((obj, index) => {
         const code = obj.code || '#' + (index + 1);
+        const assigned = options.assignments?.[index]?.driver;
+        if (assigned) {
+          return of({name: assigned, controllerName: obj.name || code, code, color: obj.color});
+        }
         if (obj.name) {
           return of({name: obj.name, code: code, color: obj.color});
         } else {
@@ -270,8 +274,8 @@ export class RmsPage implements OnDestroy, OnInit {
     );
     const gridpos = [];
     const pitfuel = [];
-    this.items = combineLatest([session.ranking, drivers, order]).pipe(
-      map(([ranks, drivers, order]) => {
+    this.items = combineLatest([session.ranking, drivers, order, session.incidents]).pipe(
+      map(([ranks, drivers, order, incidents]) => {
         const items = ranks.map((item, index) => {
           if (options.mode == 'race' && gridpos[item.id] === undefined && item.time !== undefined) {
             gridpos[item.id] = index;
@@ -282,6 +286,8 @@ export class RmsPage implements OnDestroy, OnInit {
           return Object.assign({}, item, {
             position: index,
             driver: drivers[item.id],
+            car: options.assignments?.[item.id]?.car || undefined,
+            incidents: options.countIncidents ? incidents[item.id] || 0 : undefined,
             gridpos: gridpos[item.id],
             refuel: item.pit && item.fuel > pitfuel[item.id]
           });

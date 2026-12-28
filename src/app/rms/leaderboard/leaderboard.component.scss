@@ -25,6 +25,17 @@ leaderboard-head {
 leaderboard-item {
     margin: 0 2px 4px 2px;
 }
+.race-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.5em 0.25em;
+    font-size: 0.9em;
+
+    ion-buttons {
+        flex-shrink: 0;
+    }
+}
 leaderboard-lap {
     margin: 0 2px 4px 2px;
 }
