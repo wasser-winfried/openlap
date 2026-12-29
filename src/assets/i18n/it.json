@@ -1,4 +1,9 @@
 {
+  "Protocol monitor": "Monitor del protocollo",
+  "Raw message": "Messaggio grezzo",
+  "Sensor": "Sensore",
+  "Copy": "Copia",
+  "Copied": "Copiato",
   "Welcome to Open Lap!":
     "Benvenuti a Open Lap!",
   "Please select a Control Unit device from the menu.":

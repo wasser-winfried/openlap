@@ -14,6 +14,18 @@ const POLL_COMMAND = DataView.fromString('?');
 const RESET_COMMAND = DataView.fromString('=10');
 const VERSION_COMMAND = DataView.fromString('0');
 
+export function isStatus(view: DataView) {
+  return view.byteLength >= 16 && view.toString(0, 2) == '?:';
+}
+
+export function isTiming(view: DataView) {
+  if (view.byteLength < 12 || view.toString(0, 2) == '?:') {
+    return false;
+  }
+  const id = view.toString(1, 1);
+  return view.toString(0, 1) == '?' && id >= '1' && id <= '8';
+}
+
 export enum ControlUnitButton {
   ESC = 1,
   PACE_CAR = 1,
@@ -92,9 +104,7 @@ export class ControlUnit {
     );
 
     this.status = this.data.pipe(
-      filter((view) => {
-        return view.byteLength >= 16 && view.toString(0, 2) === '?:';
-      }),
+      filter(isStatus),
       // setting refCount to false means the latest stat will always be replayed to new subscribers
       shareReplay({ bufferSize: 1, refCount: false })
     );
@@ -148,15 +158,13 @@ export class ControlUnit {
     return this.status.pipe(map((data: DataView) => data.getUint8(12)));
   }
 
+  getMessages(): Observable<DataView> {
+    return this.data.pipe(map(view => new DataView(view.buffer.slice(0))));
+  }
+
   getTimer(): Observable<[number, number, number]> {
     return this.data.pipe(
-      filter(view => {
-        return view.byteLength >= 12 && view.toString(0, 1) === '?' && view.toString(1, 1) !== ':';
-      }),
-      filter(view => {
-        const id = view.toString(1, 1);
-        return id >= '1' && id <= '8';
-      }),
+      filter(isTiming),
       map(view => {
         return <[number, number, number]>[view.getUint4(1) - 1, view.getUint32(2), view.getUint4(10)];
       }),

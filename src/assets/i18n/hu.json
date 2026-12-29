@@ -1,4 +1,9 @@
 {
+  "Protocol monitor": "Protokollfigyelő",
+  "Raw message": "Nyers üzenet",
+  "Sensor": "Érzékelő",
+  "Copy": "Másolás",
+  "Copied": "Másolva",
   "Welcome to Open Lap!":
     "Üdv az Open Lapben!",
   "Please select a Control Unit device from the menu.":
