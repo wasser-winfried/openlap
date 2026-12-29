@@ -5,7 +5,7 @@ import { PopoverController, MenuController, AlertController, ModalController } f
 
 import { TranslateService } from '@ngx-translate/core';
 
-import { Observable, Subscription, combineLatest, from, of, merge } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription, combineLatest, from, of, merge } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, shareReplay, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { AppSettings, Options, RaceOptions } from '../app-settings';
@@ -13,6 +13,7 @@ import { ControlUnit } from '../carrera';
 import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
+import { RaceAnalysisComponent } from './race-analysis.component';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 import { RmsMenu } from './rms.menu';
 import { Session } from './session';
@@ -55,7 +56,10 @@ export class RmsPage implements OnDestroy, OnInit {
 
   private sessionSubscription: Subscription;
   private saveResults: () => Promise<boolean>;
-  private latest: LeaderboardItem[] = [];
+  private readonly liveResults = new BehaviorSubject<LeaderboardItem[]>([]);
+  private get latest() {
+    return this.liveResults.value;
+  }
   private decidingRestart: Session;
   private backButtonSubscription: Subscription;
 
@@ -125,6 +129,7 @@ export class RmsPage implements OnDestroy, OnInit {
       } else {
         this.sessionSubscription?.unsubscribe();
         this.session = null;
+        this.liveResults.next([]);
       }
     }));
     this.subscription.add(this.settings.getOptions().subscribe(options => {
@@ -380,7 +385,7 @@ export class RmsPage implements OnDestroy, OnInit {
     const createdAt = new Date().toISOString();
     const id = createdAt + '-' + Math.random().toString(36).slice(2);
     const driver = mode == 'qualifying' ? this.qualifyingDriver() : undefined;
-    this.latest = [];
+    this.liveResults.next([]);
     let saving: Promise<boolean>;
     let attempted = false;
     this.saveResults = () => {
@@ -417,7 +422,7 @@ export class RmsPage implements OnDestroy, OnInit {
       return saving;
     };
     this.sessionSubscription.add(this.items.subscribe(items => {
-      this.latest = items;
+      this.liveResults.next(items);
       if (attempted || this.decidingRestart == session) {
         return;
       }
@@ -576,12 +581,20 @@ export class RmsPage implements OnDestroy, OnInit {
     }
   }
 
+  private async analyze() {
+    const modal = await this.modalCtrl.create({
+      component: RaceAnalysisComponent, componentProps: {results: this.liveResults.asObservable()}
+    });
+    await modal.present();
+  }
+
   showMenu(event: Event) {
     return this.popover.create({
       component: RmsMenu,
       componentProps: {
         mode: this.mode,
         items: this.session && this.mode == 'race' ? this.items : null,
+        analyze: this.session ? () => this.analyze() : null,
         save: this.session && this.mode == 'practice' ? this.saveResults : null,
         active: this.session && !this.session.finished.value && this.mode != 'practice',
         restart: () => this.restartSession(),

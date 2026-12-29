@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 
 import { AppService, I18nAlertService, I18nToastService, LoggingService } from '../services';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 import { DriverProfilesComponent } from './driver-profiles.component';
+import { RaceAnalysisComponent } from './race-analysis.component';
 import { penaltyMs, resultsCsv, resultsJson } from './race-results';
 
 @Component({
@@ -33,6 +34,13 @@ export class RaceHistoryPage {
     await modal.present();
   }
 
+  async analyze(record: RaceRecord) {
+    const modal = await this.modal.create({
+      component: RaceAnalysisComponent,
+      componentProps: {results: of(record.results), qualifyingDriver: record.qualifyingDriver}
+    });
+    await modal.present();
+  }
 
   ionViewWillEnter() {
     this.selected.clear();

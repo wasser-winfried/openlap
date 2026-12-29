@@ -1,0 +1,44 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{'Race analysis' | translate}}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="controller.dismiss()" [attr.aria-label]="'Close' | translate">
+        <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <ion-segment [value]="metric" scrollable>
+    <ion-segment-button *ngFor="let key of metrics" [value]="key" (click)="draw(key)">
+      <ion-label>{{key | translate}}</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+  <p *ngIf="!laps" class="ion-padding">{{'No completed laps' | translate}}</p>
+  <ng-container *ngIf="laps">
+    <div class="plot">
+      <ion-note>{{metric == 'Position' ? min : (max | time:'s.sss')}}</ion-note>
+      <svg viewBox="0 0 600 220" role="img" [attr.aria-label]="metric | translate">
+        <path d="M12 10H588 M12 110H588 M12 210H588" stroke="currentColor" opacity=".25"/>
+        <line [attr.x1]="x(lap)" [attr.x2]="x(lap)" y1="0" y2="220" stroke="currentColor"/>
+        <g *ngFor="let line of lines" [attr.opacity]="highlight == null || highlight == line.car.id ? 1 : 0.18">
+          <polyline [attr.points]="line.points" fill="none" [attr.stroke]="line.car.driver.color" stroke-width="3"/>
+          <circle *ngIf="line.values[lap - 1] != null" [attr.cx]="x(lap)" [attr.cy]="y(line.values[lap - 1])"
+                  r="6" [attr.fill]="line.car.driver.color" stroke="white"/>
+        </g>
+      </svg>
+      <ion-note>{{metric == 'Position' ? max : (min | time:'s.sss')}}</ion-note>
+    </div>
+    <ion-item>
+      <ion-label>{{'Lap' | translate}} {{lap}} / {{laps}}</ion-label>
+      <ion-range *ngIf="laps > 1" [min]="1" [max]="laps" [value]="lap" [aria-label]="'Lap' | translate"
+                 (ionInput)="selectLap($event.detail.value)"></ion-range>
+    </ion-item>
+    <ion-item *ngFor="let line of lines" button [detail]="false"
+              (click)="highlight = highlight == line.car.id ? null : line.car.id">
+      <outline slot="start" [color]="line.car.driver.color">{{line.car.id + 1}}</outline>
+      <ion-label [color]="highlight == line.car.id ? 'primary' : null">{{qualifyingDriver || line.car.driver.name}}</ion-label>
+      <ion-note slot="end">{{(metric == 'Position' ? line.values[lap - 1] : (line.values[lap - 1] | time:'s.sss')) ?? '—'}}</ion-note>
+    </ion-item>
+  </ng-container>
+</ion-content>

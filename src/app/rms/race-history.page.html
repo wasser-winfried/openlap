@@ -46,6 +46,7 @@
             · {{'Incidents' | translate}}: {{item.incidents}} (+{{penaltyMs(record, item) / 1000}} s)
           </span>
         </p>
+        <ion-button *ngIf="!editing" fill="clear" (click)="analyze(record)">{{'Race analysis' | translate}}</ion-button>
         <ion-button *ngIf="record.options.countIncidents && !editing" fill="clear" (click)="editIncidents(record)">
           {{'Edit incidents' | translate}}
         </ion-button>
