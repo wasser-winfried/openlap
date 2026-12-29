@@ -32,6 +32,12 @@ leaderboard-item {
     padding: 0 0.5em 0.25em;
     font-size: 0.9em;
 
+    img {
+        height: 1.6em;
+        max-width: 4em;
+        object-fit: contain;
+    }
+
     ion-buttons {
         flex-shrink: 0;
     }
@@ -43,12 +49,13 @@ leaderboard-lap {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
+    column-gap: 0.15em;
     width: 100%;
 }
-.row.odd {
+.row.odd, .telemetry.odd {
     background-color: var(--ion-color-step-100);
 }
-.row.even {
+.row.even, .telemetry.even {
     background-color: var(--ion-color-step-200);
 }
 .cell {
@@ -91,6 +98,18 @@ leaderboard-lap {
     text-align: right;
     width: 5em;
 }
+.telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+    padding: 0.25em 0.5em;
+    font-size: 0.8em;
+    font-variant-numeric: tabular-nums;
+
+    &.odd, &.even {
+        margin: -4px 2px 4px;
+    }
+}
 .sector1, .sector2, .sector3 {
     text-align: right;
     width: 4.5em;
@@ -106,6 +125,33 @@ leaderboard-lap {
 .fuel {
     text-align: left;
     width: 4.5em;
+}
+:host(.extended) {
+    font-size: 0.9em;
+
+    .cell {
+        padding-inline: 0.12em;
+    }
+    .position {
+        flex-shrink: 0;
+    }
+    span.title {
+        font-size: 70%;
+    }
+    .status {
+        width: 2.5em;
+        flex-shrink: 0;
+    }
+    .status, .bestlap, .fuel {
+        display: grid;
+        grid-template-rows: 1.2em auto;
+    }
+    small {
+        grid-row: 2;
+        font-size: 0.5em;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+    }
 }
 .status {
     span {

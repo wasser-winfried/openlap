@@ -39,6 +39,11 @@ export class RmsMenu implements OnDestroy, OnInit  {
     private settings: AppSettings,
     private controller: PopoverController) {}
 
+  async setView(leaderboard: Options['leaderboard']) {
+    await this.settings.setOptions({...this.options, leaderboard});
+    await this.dismiss();
+  }
+
   get sectors() {
     return this.options.sectors;
   }

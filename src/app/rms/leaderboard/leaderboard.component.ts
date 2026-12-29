@@ -2,7 +2,11 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 
 import { IonModal, Platform } from '@ionic/angular';
 
-import { Subscription } from 'rxjs';
+import { Subscription, timer } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+import { AppSettings, Options, TuningSettings } from '../../app-settings';
+import type { Telemetry } from '../telemetry';
 
 const FIELDS = [{
   // no fuel/pit lane
@@ -39,7 +43,7 @@ const DETAIL_FIELDS = [
   'lap laptime sector1 sector2 sector3 status'
 ];
 
-export class LeaderboardItem {
+export interface LeaderboardItem extends Telemetry {
   id: number;
   driver: { name: string, code: string, color: string, controllerName?: string };
   car?: string;
@@ -60,7 +64,7 @@ export class LeaderboardItem {
 }
 
 // TODO: merge with LeaderboardItem, i.e. times == laptimes?
-class LeaderboardDetail extends LeaderboardItem {
+interface LeaderboardDetail extends LeaderboardItem {
   laptimes: number[][];
 }
 
@@ -83,12 +87,25 @@ export class LeaderboardComponent implements OnDestroy {
 
   @Input() pitlane: boolean;
 
+  @Input() view: Options['leaderboard'];
+
+  readonly clock = timer(0, 250).pipe(map(() => Date.now()));
+
   @Output() incidentChange = new EventEmitter<{id: number, delta: 1 | -1}>();
 
   allFinished = false;
 
   controllerId(_index: number, item: LeaderboardItem) {
     return item.id;
+  }
+
+  get extended() {
+    return this.view == 'compact' || this.view == 'strategy';
+  }
+
+  showStrategy(item: LeaderboardItem) {
+    return this.extended && this.pitlane && item.range != null &&
+      (this.view == 'strategy' || (!item.finished && !item.pit && (item.stops == 0 || item.range < 2)));
   }
 
   @Input() set items(items: LeaderboardItem[]) {
@@ -111,16 +128,13 @@ export class LeaderboardComponent implements OnDestroy {
       this.best = [];
     }
     // FIXME: sort by id, extend item.times?
-    if (this.detail && items) {
-      for (let item of items) {
-        if (item.id == this.detail.id) {
-          this.detail = Object.assign({}, item, {
-            laptimes: this.getLapTimes(item)
-          })
-          break;
-        }
+    if (this.detail) {
+      const item = items?.find(item => item.id == this.detail.id);
+      if (item) {
+        this.showDetails(item);
+      } else {
+        this.detail = null;
       }
-      this.intlaps = this.getIntLaps(items);
     }
   }
 
@@ -129,8 +143,16 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   get fields() {
+    if (this.view == 'strategy') {
+      return ['code', ...(this.mode == 'race' ? ['time'] : []), 'bestlap', 'laps',
+        ...(this.pitlane ? ['pits', 'fuel'] : []), 'status'];
+    }
     const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.sectors ? 1 : 0];
-    return ((this.platform.isPortrait() ? 'code' : 'number name') + ' ' + f).split(/\s+/);
+    const fields = ((this.platform.isPortrait() ? 'code' : 'number name') + ' ' + f).split(/\s+/);
+    if (this.view == 'compact' && !fields.includes('bestlap')) {
+      fields.splice(fields.indexOf('time') + 1, 0, 'bestlap');
+    }
+    return fields;
   }
 
   get detailFields() {
@@ -149,8 +171,18 @@ export class LeaderboardComponent implements OnDestroy {
 
   private subscription: Subscription;
 
-  constructor(ref: ChangeDetectorRef, private platform: Platform) {
+  private tuning: TuningSettings;
+
+  constructor(ref: ChangeDetectorRef, private platform: Platform, settings: AppSettings) {
     this.subscription = platform.resize.subscribe(() => ref.markForCheck());
+    this.subscription.add(settings.getTuning().subscribe(tuning => {
+      this.tuning = tuning;
+      ref.markForCheck();
+    }));
+  }
+
+  image(item: LeaderboardItem) {
+    return this.tuning?.profiles.find(p => p.name == item.car?.trim())?.image || this.tuning?.images?.[item.id];
   }
 
   getLapTimes(item: LeaderboardItem) {

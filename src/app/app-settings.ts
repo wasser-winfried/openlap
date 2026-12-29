@@ -74,6 +74,7 @@ export class Connection {
 }
 
 export class Options {
+  leaderboard: 'classic' | 'compact' | 'strategy' = 'classic';
   cumode = true;
   debug = isDevMode();
   fixedorder = false;

@@ -13,6 +13,14 @@
   "Car profile": "Profil de voiture",
   "Load": "Charger",
   "Could not save settings": "Impossible d’enregistrer les paramètres",
+  "Range": "Autonomie",
+  "No stop": "Sans arrêt",
+  "Pit stops": "Arrêts aux stands",
+  "Box this lap": "Aux stands ce tour-ci",
+  "Leaderboard": "Classement",
+  "Classic": "Classique",
+  "Compact": "Compact",
+  "Strategy": "Stratégie",
   "Welcome to Open Lap!":
     "Bienvenue sur Open Lap !",
   "Please select a Control Unit device from the menu.":

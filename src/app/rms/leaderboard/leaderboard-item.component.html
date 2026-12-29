@@ -31,6 +31,7 @@
         <span [ngClass]="{notime: !item.best[0]}">
             {{(item.best[0] | time:'s.sss') || 'NO&thinsp;TIME'}}
         </span>
+        <small *ngIf="extended && item.average != null">{{item.average | time:'s.sss'}}</small>
     </ng-template>
     <ng-template ngSwitchCase="gap">
         {{(item.position && item.best[0] && ranked && ranked.length && ranked[0].best[0] ? item.best[0] - ranked[0].best[0] : null) | time:'+s.sss'}}
@@ -66,6 +67,9 @@
     </ng-template>
     <ng-template ngSwitchCase="fuel">
         <gauge [max]="15" [value]="item.fuel">&nbsp;</gauge>
+        <small *ngIf="extended && !item.finished && item.range != null" [title]="'Laps' | translate">
+            {{'Range' | translate}} {{item.range | number:'1.1-1'}}
+        </small>
     </ng-template>
     <ng-template ngSwitchCase="status">
         <checkerboard [cols]="7" [rows]="5" *ngIf="item.finished"></checkerboard>
@@ -74,5 +78,13 @@
             [ngClass]="item.gridpos > item.position ? 'pos-up' : item.gridpos < item.position ? 'pos-dn' : 'pos-eq'">
             {{abs(item.gridpos - item.position)}}
         </span>
+        <ng-container *ngIf="extended">
+            <small *ngIf="item.pitSince != null && !item.finished">
+                {{((clock | async) - item.pitSince) | time:'s'}} s
+            </small>
+            <small *ngIf="!item.pit && item.pitTimes?.length">
+                {{item.pitTimes[item.pitTimes.length - 1] / 1000 | number:'1.1-1'}} s
+            </small>
+        </ng-container>
     </ng-template>
 </div>

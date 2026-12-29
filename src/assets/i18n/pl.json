@@ -13,6 +13,14 @@
   "Car profile": "Profil samochodu",
   "Load": "Wczytaj",
   "Could not save settings": "Nie udało się zapisać ustawień",
+  "Range": "Zasięg",
+  "No stop": "Bez postoju",
+  "Pit stops": "Postoje w boksach",
+  "Box this lap": "Zjedź do boksu na tym okrążeniu",
+  "Leaderboard": "Klasyfikacja",
+  "Classic": "Klasyczna",
+  "Compact": "Kompaktowa",
+  "Strategy": "Strategia",
   "Welcome to Open Lap!":
     "Witaj w Open Lap!",
   "Please select a Control Unit device from the menu.":

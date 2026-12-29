@@ -7,7 +7,10 @@
     <span class="title" *ngSwitchCase="'code'">NAME</span>
     <span class="title" *ngSwitchCase="'time'">TIME</span>
     <span class="title" *ngSwitchCase="'lastlap'">LAST LAP</span>
-    <span class="title" *ngSwitchCase="'bestlap'">BEST LAP</span>
+    <ng-template ngSwitchCase="bestlap">
+        <span class="title">BEST LAP</span>
+        <small *ngIf="extended" [title]="'Average lap' | translate">AVG LAP</small>
+    </ng-template>
     <span class="title" *ngSwitchCase="'sector1'">S1</span>
     <span class="title" *ngSwitchCase="'sector2'">S2</span>
     <span class="title" *ngSwitchCase="'sector3'">S3</span>

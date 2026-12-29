@@ -1,2 +1,2 @@
 export * from './leaderboard.module';
-export { LeaderboardItem } from './leaderboard.component';
+export type { LeaderboardItem } from './leaderboard.component';

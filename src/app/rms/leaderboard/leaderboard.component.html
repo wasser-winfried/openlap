@@ -1,10 +1,16 @@
-<leaderboard-head class="row" [fields]="fields" [pos]="true"></leaderboard-head>
+<leaderboard-head class="row" [extended]="extended" [fields]="fields" [pos]="true"></leaderboard-head>
 <ng-container *ngFor="let item of items; odd as isOddRow; trackBy: controllerId">
     <leaderboard-item class="row" (click)="showDetails(item)"
+                      [extended]="extended" [clock]="clock"
                       [ngClass]="isOddRow ? 'odd' : 'even'"
                       [fields]="fields" [item]="item" [ranked]="ranked" [best]="best">
     </leaderboard-item>
-    <div class="race-info" *ngIf="item.car || item.incidents != null">
+    <div class="telemetry" *ngIf="showStrategy(item)"
+         [ngClass]="isOddRow ? 'odd' : 'even'" (click)="showDetails(item)">
+        <ng-container *ngTemplateOutlet="stats; context: {$implicit: item, full: view == 'strategy'}"></ng-container>
+    </div>
+    <div class="race-info" *ngIf="item.car || item.incidents != null || image(item)">
+        <img *ngIf="image(item) as src" [src]="src" [alt]="item.car || item.driver.name" (click)="showDetails(item)">
         <span class="cell">#{{item.id + 1}} {{item.car}}</span>
         <ion-buttons *ngIf="item.incidents != null">
             {{'Incidents' | translate}}
@@ -35,6 +41,13 @@
             </ion-toolbar>
         </ion-header>
         <ion-content class="ion-padding">
+            <div class="telemetry" *ngIf="detail">
+                <img *ngIf="image(detail) as src" [src]="src" [alt]="detail.car || detail.driver.name">
+                <ng-container *ngTemplateOutlet="stats; context: {$implicit: detail, full: true, modal: true}"></ng-container>
+                <span *ngFor="let duration of detail.pitTimes; index as i">
+                    PIT {{i + 1}}: {{duration | time:'s.sss'}} s
+                </span>
+            </div>
             <leaderboard-head class="row" [fields]="detailFields"></leaderboard-head>
             <leaderboard-lap class="row" *ngFor="let times of detail?.laptimes; odd as isOddRow; index as i; count as n"
                              [ngClass]="isOddRow ? 'odd' : 'even'" 
@@ -49,3 +62,22 @@
         </ion-content>
     </ng-template>
   </ion-modal>
+<ng-template #stats let-item let-full="full" let-modal="modal">
+    <span *ngIf="modal && item.average">
+        {{'Average lap' | translate}} {{item.average | time:'s.sss'}}
+    </span>
+    <span *ngIf="modal && item.pitSince != null && !item.finished">
+        PIT {{((clock | async) - item.pitSince) | time:'s'}} s
+    </span>
+    <ng-container *ngIf="pitlane && item.range != null">
+        <span *ngIf="full">{{'Fuel' | translate}} {{item.fuelPerLap | number:'1.1-2'}} / {{'Lap' | translate}}</span>
+        <ng-container *ngIf="!item.finished">
+            <span *ngIf="modal">{{'Range' | translate}} {{item.range | number:'1.1-1'}} {{'Laps' | translate}}</span>
+            <span *ngIf="!item.pit && item.stops == 0">{{'No stop' | translate}}</span>
+            <span *ngIf="full && item.stops > 0">{{'Pit stops' | translate}}: {{item.stops}}</span>
+            <ion-text color="warning" *ngIf="!item.pit && item.range < 2 && item.stops != 0">
+                {{'Box this lap' | translate}}
+            </ion-text>
+        </ng-container>
+    </ng-container>
+</ng-template>
