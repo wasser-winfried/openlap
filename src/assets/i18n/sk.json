@@ -4,6 +4,15 @@
   "Sensor": "Snímač",
   "Copy": "Kopírovať",
   "Copied": "Skopírované",
+  "Car image": "Obrázok auta",
+  "Could not load image": "Obrázok sa nepodarilo načítať",
+  "Difficulty preset": "Úroveň náročnosti",
+  "Beginner": "Začiatočník",
+  "Intermediate": "Pokročilý",
+  "Expert": "Expert",
+  "Car profile": "Profil auta",
+  "Load": "Načítať",
+  "Could not save settings": "Nastavenia sa nepodarilo uložiť",
   "Welcome to Open Lap!":
     "Vitajte v Open Lap!",
   "Please select a Control Unit device from the menu.":

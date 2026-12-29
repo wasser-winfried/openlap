@@ -4,6 +4,15 @@
   "Sensor": "Sensor",
   "Copy": "Copy",
   "Copied": "Copied",
+  "Car image": "Car image",
+  "Could not load image": "Could not load image",
+  "Difficulty preset": "Difficulty preset",
+  "Beginner": "Beginner",
+  "Intermediate": "Intermediate",
+  "Expert": "Expert",
+  "Car profile": "Car profile",
+  "Load": "Load",
+  "Could not save settings": "Could not save settings",
   "Welcome to Open Lap!":
     "Welcome to Open Lap!",
   "Please select a Control Unit device from the menu.":

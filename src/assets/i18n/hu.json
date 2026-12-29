@@ -4,6 +4,15 @@
   "Sensor": "Érzékelő",
   "Copy": "Másolás",
   "Copied": "Másolva",
+  "Car image": "Autó képe",
+  "Could not load image": "Nem sikerült betölteni a képet",
+  "Difficulty preset": "Nehézségi szint",
+  "Beginner": "Kezdő",
+  "Intermediate": "Haladó",
+  "Expert": "Profi",
+  "Car profile": "Autóprofil",
+  "Load": "Betöltés",
+  "Could not save settings": "Nem sikerült menteni a beállításokat",
   "Welcome to Open Lap!":
     "Üdv az Open Lapben!",
   "Please select a Control Unit device from the menu.":

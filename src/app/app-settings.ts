@@ -85,6 +85,19 @@ export class Options {
   pitch = 1000;
 }
 
+export interface Tuning {
+  speed: number | null;
+  brake: number | null;
+  fuel: number | null;
+}
+
+export interface TuningSettings {
+  controllers: Tuning[];
+  profiles: {name: string, values: Tuning, image?: string}[];
+  images?: string[];
+  presets?: {name: string, speed: number, brake: number}[];
+}
+
 export interface Notification {
   enabled: boolean;
   message?: string;
@@ -169,6 +182,16 @@ export class AppSettings {
 
   setDrivers(value: Array<Driver>) {
     return this.settings.set('drivers', value);
+  }
+
+  getTuning(): Observable<TuningSettings> {
+    return this.settings.observe('tuning').pipe(
+      map(value => value ?? {controllers: [], profiles: []})
+    );
+  }
+
+  setTuning(value: TuningSettings) {
+    return this.settings.set('tuning', value);
   }
 
   getNotifications(): Observable<{[key: string]: Notification}> {

@@ -4,6 +4,15 @@
   "Sensor": "Capteur",
   "Copy": "Copier",
   "Copied": "Copié",
+  "Car image": "Photo de la voiture",
+  "Could not load image": "Impossible de charger l’image",
+  "Difficulty preset": "Niveau de difficulté",
+  "Beginner": "Débutant",
+  "Intermediate": "Intermédiaire",
+  "Expert": "Expert",
+  "Car profile": "Profil de voiture",
+  "Load": "Charger",
+  "Could not save settings": "Impossible d’enregistrer les paramètres",
   "Welcome to Open Lap!":
     "Bienvenue sur Open Lap !",
   "Please select a Control Unit device from the menu.":

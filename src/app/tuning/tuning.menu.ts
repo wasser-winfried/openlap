@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 
 import { PopoverController } from '@ionic/angular';
 
@@ -12,8 +12,6 @@ import { LoggingService } from '../services';
     standalone: false
 })
 export class TuningMenu implements OnDestroy, OnInit {
-
-  @Input() apply: () => void;
 
   private options = new Options();
 
@@ -50,11 +48,6 @@ export class TuningMenu implements OnDestroy, OnInit {
 
   ngOnDestroy() {
     this.subscription.unsubscribe();
-  }
-
-  applyAll() {
-    this.apply();
-    this.dismiss();
   }
 
   private dismiss() {
