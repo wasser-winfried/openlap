@@ -3,8 +3,9 @@ import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/cor
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
 import { IonInput, IonToggle, ModalController } from '@ionic/angular';
+import { firstValueFrom } from 'rxjs';
 
-import { RaceAssignment, RaceOptions } from '../app-settings';
+import { AppSettings, RaceAssignment, RaceOptions } from '../app-settings';
 import { RaceTemplate } from './championship';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 
@@ -110,6 +111,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
 
   form: FormGroup;
   activeEvent: Promise<RaceRecord['event']>;
+  private profileNames: string[] = [];
 
   @ViewChild('time') timeInput: IonInput;
 
@@ -119,7 +121,8 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
 
   @ViewChild('slotmode') slotmodeToggle: IonToggle;
   
-  constructor(private fb: FormBuilder, private mod: ModalController, private history: RaceHistoryService) {
+  constructor(private fb: FormBuilder, private mod: ModalController, private history: RaceHistoryService,
+    private settings: AppSettings) {
   }
 
   ngOnInit() {
@@ -132,6 +135,9 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       }
       this.form = createRaceForm(this.fb, this);
       this.togglePenalty(this.countIncidents);
+      firstValueFrom(this.settings.getTuning()).then(tuning => {
+        this.profileNames = tuning.profiles.map(profile => profile.name);
+      });
     } else {
       this.form = createQualifyingForm(this.fb, this);
     }
@@ -156,6 +162,10 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     const names: string[] = this.editingTemplate ? (this.form.get(field + 'Pool').value || '').split('\n') :
       this.template?.[field == 'driver' ? 'drivers' : 'cars'] || [];
     return [...new Set(names.map(name => name.trim()).filter(Boolean))];
+  }
+
+  get carChoices() {
+    return [...new Set([...this.pool('car'), ...this.profileNames])];
   }
 
   togglePenalty(enabled: boolean) {

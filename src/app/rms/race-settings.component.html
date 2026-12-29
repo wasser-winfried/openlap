@@ -119,9 +119,9 @@
               <ion-select-option *ngFor="let driver of pool('driver')" [value]="driver">{{driver}}</ion-select-option>
             </ion-select>
             <ion-input formControlName="car" [label]="'Car name' | translate" labelPlacement="stacked"></ion-input>
-            <ion-select *ngIf="pool('car').length" interface="popover" [attr.aria-label]="'Car name' | translate"
+            <ion-select *ngIf="carChoices.length" interface="popover" [attr.aria-label]="'Car name' | translate"
                         (ionChange)="form.get(['assignments', i, 'car']).setValue($event.detail.value); $event.target.value = null">
-              <ion-select-option *ngFor="let car of pool('car')" [value]="car">{{car}}</ion-select-option>
+              <ion-select-option *ngFor="let car of carChoices" [value]="car">{{car}}</ion-select-option>
             </ion-select>
           </ion-item>
           <ion-button fill="clear" (click)="rotateDrivers()">{{'Rotate drivers' | translate}}</ion-button>
