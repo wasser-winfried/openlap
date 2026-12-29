@@ -29,7 +29,9 @@ const result = z.strictObject({
   car: z.string().optional(), incidents: count.optional(), time: count.nullish(), laps: count,
   last: timing, best: timing, times: z.array(z.array(count.nullable()).min(1)), finished: flag,
   fuel: z.number().optional(), pit: flag.optional(), pits: count.optional(), sector: count.optional(),
-  gridpos: count.optional(), refuel: flag.optional()
+  gridpos: count.optional(), refuel: flag.optional(),
+  average: z.number().optional(), pitTimes: z.array(count).optional(), pitSince: count.optional(),
+  fuelPerLap: z.number().optional(), range: z.number().optional(), stops: count.optional()
 }).refine(item => Math.max(0, item.times.length - 1) == item.laps &&
   item.times.every(row => row[0] != null) && (!item.laps || item.time == item.times[item.laps][0]))
   .transform(item => ({...item, time: item.time}));

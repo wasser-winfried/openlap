@@ -3,6 +3,7 @@ import { combineLatestWith, distinctUntilChanged, filter, groupBy, ignoreElement
 
 import { RaceOptions } from '../app-settings';
 import { ControlUnit } from '../carrera';
+import { CarTelemetry, Telemetry } from './telemetry';
 
 const TIMER_INTERVAL = 500;
 
@@ -15,7 +16,7 @@ function createMask(first: number, last: number) {
   return mask;
 }
 
-export interface Entry {
+export interface Entry extends Telemetry {
   id: number
   time: number;
   laps: number;
@@ -69,6 +70,7 @@ export class Session {
 
   private mask: number;
   private active = 0;
+  private remaining: number;
 
   private realMask: number = null;
 
@@ -152,6 +154,7 @@ export class Session {
     );
 
     if (options.time) {
+      this.remaining = options.time;
       this.timer = interval(TIMER_INTERVAL).pipe(
         withLatestFrom(
           cu.getStart(),
@@ -164,6 +167,7 @@ export class Session {
           return Math.max(0, time - TIMER_INTERVAL);
         }, options.time),
         tap(time => {
+          this.remaining = time;
           if (time == 0) {
             this.stopped = true;
             this.finish();
@@ -259,10 +263,12 @@ export class Session {
       }, <TimeInfo>[[], [], [], false]));
 
       type PitInfo = [number, boolean];
+      const telemetry = new CarTelemetry();
       return times.pipe(
         combineLatestWith(
           pits.pipe(
-            map(mask => ((mask & ~this.mask) & (1 << group.key)) != 0),
+            // Yellow suspends lap counting, not a pit visit already in progress.
+            map(mask => ((mask & ~(this.realMask ?? this.mask)) & (1 << group.key)) != 0),
             distinctUntilChanged(),
             scan<boolean, PitInfo>(([count], inpit) => {
               return [inpit ? count + 1 : count, inpit];
@@ -278,6 +284,7 @@ export class Session {
           const curr = times[times.length - 1] || [];
           const prev = times[times.length - 2] || [];
           return {
+            ...telemetry.update(times, pit, fuel, this.options.laps, this.remaining, Date.now()),
             id: group.key,
             time: curr[0],
             laps: laps,
