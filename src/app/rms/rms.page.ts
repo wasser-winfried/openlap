@@ -79,8 +79,7 @@ export class RmsPage implements OnDestroy, OnInit {
     }
 
     this.pitlane = cu.pipe(
-      filter(cu => !!cu),
-      mergeMap(cu => cu.getMode()), 
+      switchMap(cu => cu ? cu.getMode() : of(0)),
       startWith(0),
       distinctUntilChanged(),
       // switching fuel mode on physical CU seems to toggle this for a short time, but
@@ -102,8 +101,7 @@ export class RmsPage implements OnDestroy, OnInit {
     )
 
     this.start = cu.pipe(
-      filter(cu => !!cu),
-      mergeMap(cu => cu.getStart()),
+      switchMap(cu => cu ? cu.getStart() : of(0)),
       distinctUntilChanged()
     );
 
