@@ -1,0 +1,34 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/settings"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{'Tracks' | translate}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <ion-list *ngIf="tracks.tracks | async as data">
+    <ion-item button (click)="edit(data.list)">
+      <ion-label>{{'New track' | translate}}</ion-label>
+    </ion-item>
+    <ion-radio-group [value]="data.active" (ionChange)="tracks.select($event.detail.value)">
+      <ion-item><ion-radio value="">{{'None' | translate}}</ion-radio></ion-item>
+      <ion-item *ngFor="let track of data.list">
+        <ion-radio [value]="track.id">{{track.name}}</ion-radio>
+      </ion-item>
+    </ion-radio-group>
+    <ng-container *ngIf="tracks.current | async as track">
+      <ion-list-header>{{track.name}}</ion-list-header>
+      <ion-item *ngFor="let mode of modes">
+        <ion-label class="ion-text-wrap">
+          {{labels[mode] | translate}}
+          <p *ngIf="track.records[mode] as record">{{record.driver}} · {{record.date | date:'medium'}}</p>
+        </ion-label>
+        <ion-note slot="end">{{(track.records[mode]?.time | time:'s.sss') || '—'}}</ion-note>
+      </ion-item>
+      <ion-item button (click)="edit(data.list, track)"><ion-label>{{'Rename' | translate}}</ion-label></ion-item>
+      <ion-item button (click)="confirm(track, false)"><ion-label>{{'Clear records' | translate}}</ion-label></ion-item>
+      <ion-item button (click)="confirm(track, true)"><ion-label color="danger">{{'Delete' | translate}}</ion-label></ion-item>
+    </ng-container>
+  </ion-list>
+</ion-content>

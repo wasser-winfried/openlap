@@ -1,0 +1,87 @@
+import { Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+import type { RaceOptions } from '../app-settings';
+import { newId } from '../rms/championship';
+import { I18nToastService } from './i18n-toast.service';
+import { LoggingService } from './logging.service';
+import { SettingsService } from './settings.service';
+
+interface LapRecord {
+  driver: string;
+  date: string;
+  time: number;
+}
+
+export interface Track {
+  id: string;
+  name: string;
+  records: Partial<Record<RaceOptions['mode'] | 'overall', LapRecord>>;
+}
+
+interface Tracks {
+  active: string;
+  list: Track[];
+}
+
+@Injectable({providedIn: 'root'})
+export class TracksService {
+  readonly tracks = this.settings.observe('tracks').pipe(
+    map((value: Tracks) => value ?? {active: '', list: []})
+  );
+  readonly current = this.tracks.pipe(map(({active, list}) => list.find(track => track.id == active)));
+  private pending = Promise.resolve();
+
+  constructor(private settings: SettingsService, private logger: LoggingService, private toast: I18nToastService) {}
+
+  // Compare against the latest record even when two cars cross before storage finishes.
+  private change(update: (tracks: Tracks) => Tracks) {
+    this.pending = this.pending.then(async () => {
+      const before = await firstValueFrom(this.tracks);
+      const after = update(before);
+      if (after != before) {
+        await this.settings.set('tracks', after);
+      }
+    }).catch(error => {
+      this.logger.error('Saving tracks', error);
+      this.toast.showLongCenter('Could not save settings');
+    });
+  }
+
+  select(id: string) {
+    this.change(({list}) => ({active: id, list}));
+  }
+
+  save(name: string, track?: Track) {
+    this.change(({active, list}) => {
+      if (track) {
+        return {active, list: list.map(t => t.id == track.id ? {...t, name} : t)};
+      }
+      const id = newId();
+      return {active: id, list: [...list, {id, name, records: {}}]};
+    });
+  }
+
+  remove(id: string) {
+    this.change(({active, list}) => ({active: active == id ? '' : active, list: list.filter(t => t.id != id)}));
+  }
+
+  clear(id: string) {
+    this.change(({active, list}) => ({active, list: list.map(t => t.id == id ? {...t, records: {}} : t)}));
+  }
+
+  record(id: string, mode: RaceOptions['mode'], lap: LapRecord) {
+    this.change(tracks => {
+      const track = tracks.list.find(t => t.id == id);
+      if (!track || lap.time >= (track.records[mode]?.time ?? Infinity)) {
+        return tracks;
+      }
+      const records = {...track.records, [mode]: lap};
+      if (lap.time < (records.overall?.time ?? Infinity)) {
+        records.overall = lap;
+      }
+      return {...tracks, list: tracks.list.map(t => t == track ? {...t, records} : t)};
+    });
+  }
+}

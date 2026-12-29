@@ -10,7 +10,7 @@ import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, sh
 
 import { AppSettings, Options, RaceOptions } from '../app-settings';
 import { ControlUnit } from '../carrera';
-import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService } from '../services';
+import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService, Track, TracksService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
 import { RaceAnalysisComponent } from './race-analysis.component';
@@ -65,7 +65,7 @@ export class RmsPage implements OnDestroy, OnInit {
 
   private subscription = new Subscription();
 
-  constructor(public cu: ControlUnitService, private app: AppService,
+  constructor(public cu: ControlUnitService, private app: AppService, public tracks: TracksService,
     private logger: LoggingService, private settings: AppSettings, private speech: SpeechService,
     private popover: PopoverController, private translate: TranslateService, route: ActivatedRoute,
     private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,
@@ -385,6 +385,11 @@ export class RmsPage implements OnDestroy, OnInit {
     const createdAt = new Date().toISOString();
     const id = createdAt + '-' + Math.random().toString(36).slice(2);
     const driver = mode == 'qualifying' ? this.qualifyingDriver() : undefined;
+    let track: Track;
+    const crossings = new Map<number, {time: number, track: string}>();
+    this.sessionSubscription.add(this.tracks.current.subscribe(value => {
+      track = value;
+    }));
     this.liveResults.next([]);
     let saving: Promise<boolean>;
     let attempted = false;
@@ -423,6 +428,21 @@ export class RmsPage implements OnDestroy, OnInit {
     };
     this.sessionSubscription.add(this.items.subscribe(items => {
       this.liveResults.next(items);
+      for (const item of items) {
+        const previous = crossings.get(item.id);
+        if (item.time == null || item.time == previous?.time) {
+          continue;
+        }
+        const id = track?.id;
+        crossings.set(item.id, {time: item.time, track: id});
+        const time = item.last[0];
+        if (id && previous?.track == id && time > 0 && time < (track.records[mode]?.time ?? Infinity)) {
+          const date = new Date().toISOString();
+          Promise.resolve(driver ?? item.driver.name).then(name => {
+            this.tracks.record(id, mode, {driver: name, time, date});
+          });
+        }
+      }
       if (attempted || this.decidingRestart == session) {
         return;
       }

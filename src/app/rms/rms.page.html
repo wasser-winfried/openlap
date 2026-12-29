@@ -17,6 +17,12 @@
 
 <ion-content>
   <div *ngIf="cu | async; else nocu">
+    <ion-item *ngIf="tracks.current | async as track" routerLink="/settings/tracks">
+      <ion-label>{{track.name}}</ion-label>
+      <ion-note slot="end" *ngIf="track.records.overall as record">
+        {{record.driver}} · {{record.time | time:'s.sss'}}
+      </ion-note>
+    </ion-item>
     <leaderboard [mode]="mode" [view]="options?.leaderboard" [items]="items | async" [pitlane]="pitlane | async" [sectors]="sectors | async"
                  (incidentChange)="session.changeIncidents($event.id, $event.delta)">
     </leaderboard>
