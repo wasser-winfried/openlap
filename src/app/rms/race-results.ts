@@ -2,6 +2,32 @@ import { TimePipe } from '../shared/time.pipe';
 import { LeaderboardItem } from './leaderboard';
 import { RaceRecord } from './race-history.service';
 
+export interface Stats {
+  runs: number;
+  incidents: number;
+  laps: number;
+  best: number;
+  mean: number;
+  sumSquares: number;
+}
+
+export function accumulate(groups: Map<string, Stats>, key: string, laps: number[], incidents: number) {
+  const stats = groups.get(key) || {runs: 0, incidents: 0, laps: 0, best: Infinity, mean: 0, sumSquares: 0};
+  stats.runs++;
+  stats.incidents += incidents ?? 0;
+  for (const lap of laps) {
+    if (Number.isFinite(lap)) {
+      // Online variance avoids retaining every lap for each grouping.
+      const delta = lap - stats.mean;
+      stats.laps++;
+      stats.mean += delta / stats.laps;
+      stats.sumSquares += delta * (lap - stats.mean);
+      stats.best = Math.min(stats.best, lap);
+    }
+  }
+  groups.set(key, stats);
+}
+
 function spreadsheetText(value: string) {
   return value.replace(/[\t\r\n]+/g, ' ').replace(/^\s*[=+@-]/, "'$&");
 }

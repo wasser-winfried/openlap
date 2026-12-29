@@ -2,7 +2,7 @@ import ExcelJS, { Workbook, Worksheet } from 'exceljs';
 
 import { Championship, eventStandings, seasonStandings } from './championship';
 import type { RaceRecord } from './race-history.service';
-import { lapTimes, penaltyMs } from './race-results';
+import { accumulate, lapTimes, penaltyMs, Stats } from './race-results';
 import { Chart, sheetRef, writeWorkbook } from './workbook-charts';
 
 type Translate = (key: string) => string;
@@ -189,32 +189,6 @@ function championshipSheets(book: Workbook, t: Translate, championship: Champion
   for (let i = 0; i < lines.length; i += 12) {
     charts.push({title: `${t('Points progression')} · ${championship.name}`, series: lines.slice(i, i + 12)});
   }
-}
-
-interface Stats {
-  runs: number;
-  incidents: number;
-  laps: number;
-  best: number;
-  mean: number;
-  sumSquares: number;
-}
-
-function accumulate(groups: Map<string, Stats>, key: string, laps: number[], incidents: number) {
-  const stats = groups.get(key) || {runs: 0, incidents: 0, laps: 0, best: Infinity, mean: 0, sumSquares: 0};
-  stats.runs++;
-  stats.incidents += incidents ?? 0;
-  for (const lap of laps) {
-    if (Number.isFinite(lap)) {
-      // Online variance avoids retaining every lap for each grouping.
-      const delta = lap - stats.mean;
-      stats.laps++;
-      stats.mean += delta / stats.laps;
-      stats.sumSquares += delta * (lap - stats.mean);
-      stats.best = Math.min(stats.best, lap);
-    }
-  }
-  groups.set(key, stats);
 }
 
 export async function raceWorkbook(records: RaceRecord[], t: Translate, championship?: Championship) {
