@@ -22,6 +22,50 @@ In a nutshell, Open Lap lets you
 - send out the pace car in case of emergency, or temporarily disable
   lap counting during a "yellow flag" phase.
 
+### Tuning, tracks and live timing
+
+- **Tuning** remembers speed, brake and fuel settings per controller on
+  this device. Select a controller and save its values as a named car
+  profile, or load a profile onto another controller. Only **Apply all**
+  sends the configured values to the Control Unit. Fuel tank capacity for
+  controllers 5 and 6 must be set on the Control Unit itself.
+- **Difficulty preset** loads speed and brake for the selected controller
+  (all six when linked), without changing fuel. Adjust both sliders and
+  save under a new or existing name. Loading a preset does not send it.
+  Add a local JPEG, PNG or WebP image (up to 10 MB) to a controller or
+  saved car profile. The leaderboard prefers the image of a profile whose
+  name matches the assigned car, then the controller image. Race setup
+  offers saved car names alongside the template's car pool. Selecting a
+  car does not load its tuning or send settings to the Control Unit.
+- In **Settings → Tracks**, create or select a track to record the fastest
+  completed lap overall and in each session type, with driver and date.
+  Select **None** to stop recording. Clearing records does not delete
+  saved sessions.
+- The race menu offers **Classic**, **Compact** and **Strategy** leaderboards.
+  Compact and Strategy show **AVG LAP** below **BEST LAP**, estimated
+  range below **FUEL** and pit duration below the **PIT** indicator.
+  Tap a driver for details, including individual pit durations measured
+  from pit entry to exit. Average lap time includes stops but excludes
+  the delay before the first crossing.
+- With fuel enabled, range is estimated from fuel used on complete laps
+  without a pit visit or refill. The strategy view estimates extra full
+  tanks needed for the remaining laps, using average pace for timed
+  sessions. These are estimates, not instructions sent to the car.
+
+### Race analysis and diagnostics
+
+- Open **Race analysis** from the live session menu or a saved session
+  in **Race history**. Select lap times, position or gap to leader, move
+  the lap slider and tap a driver to highlight their line. Position and
+  gap compare crossings of the same lap, before incident penalties.
+- **Race history → Driver profiles** groups saved laps by driver name,
+  including the name entered for qualifying. Head-to-head counts who
+  finished ahead in races where both drivers finished and each name
+  appeared once. Use distinct names for different drivers.
+- **Settings → Protocol monitor** shows the last 200 incoming messages,
+  suppressing repeated identical status frames. Pause to inspect or copy
+  the log. Monitoring sends no commands and does not pause the race.
+
 Some features, such as the start light and pace car buttons, will
 require Carrera® Control Unit firmware version 5331 or higher.
 Carrera® Check Lane support requires at least firmware version 5336.
