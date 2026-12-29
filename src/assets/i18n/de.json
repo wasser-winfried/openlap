@@ -1,4 +1,10 @@
 {
+  "Driver profiles": "Fahrerprofile",
+  "Head-to-head": "Direktvergleich",
+  "Shared finishes": "Gemeinsame Zielankünfte",
+  "Wins": "Siege",
+  "Podiums": "Podestplätze",
+  "Close": "Schließen",
   "Protocol monitor": "Protokollmonitor",
   "Raw message": "Rohdaten",
   "Sensor": "Sensor",

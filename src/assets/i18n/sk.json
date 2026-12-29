@@ -1,4 +1,10 @@
 {
+  "Driver profiles": "Profily jazdcov",
+  "Head-to-head": "Vzájomné porovnanie",
+  "Shared finishes": "Preteky dokončené oboma jazdcami",
+  "Wins": "Víťazstvá",
+  "Podiums": "Umiestnenia na pódiu",
+  "Close": "Zavrieť",
   "Protocol monitor": "Monitor protokolu",
   "Raw message": "Nespracovaná správa",
   "Sensor": "Snímač",

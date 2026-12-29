@@ -24,6 +24,9 @@
 <ion-content>
   <p *ngIf="records?.length == 0" class="ion-padding">{{'No saved sessions' | translate}}</p>
   <ion-list>
+    <ion-item *ngIf="records?.length && !editing" button (click)="profiles()">
+      <ion-label>{{'Driver profiles' | translate}} · {{'Head-to-head' | translate}}</ion-label>
+    </ion-item>
     <ion-item *ngFor="let record of records">
       <ion-checkbox *ngIf="!editing" slot="start" [checked]="selected.has(record.id)"
                     [attr.aria-label]="record.startedAt"

@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{'Driver profiles' | translate}}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="controller.dismiss()" [attr.aria-label]="'Close' | translate">
+        <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <p *ngIf="!first" class="ion-padding">{{'No completed laps' | translate}}</p>
+  <ion-list *ngIf="first">
+    <ion-item>
+      <ion-select [label]="'Driver' | translate" [value]="first" (ionChange)="select($event.detail.value, true)"
+                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+        <ion-select-option *ngFor="let p of profiles" [value]="p">{{p.name}}</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item *ngIf="second">
+      <ion-select [label]="'Head-to-head' | translate" [value]="second" (ionChange)="select($event.detail.value, false)"
+                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+        <ion-select-option *ngFor="let p of profiles" [value]="p">{{p.name}}</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item *ngIf="second">
+      <ion-label class="ion-text-wrap">{{'Shared finishes' | translate}}: {{ahead + behind}}</ion-label>
+      <strong slot="end">{{ahead}} : {{behind}}</strong>
+    </ion-item>
+    <ion-item *ngFor="let p of second ? [first, second] : [first]">
+      <ion-label class="ion-text-wrap">
+        <h2>{{p.name}}</h2>
+        <p>{{'Runs' | translate}}: {{p.runs}} · {{'Laps' | translate}}: {{p.laps}} · {{'Incidents' | translate}}: {{p.incidents}}</p>
+        <p>{{'Finished' | translate}}: {{p.finishes.size}} · {{'Wins' | translate}}: {{p.wins}} · {{'Podiums' | translate}}: {{p.podiums}}</p>
+        <p>{{'Fastest lap' | translate}}: {{p.best | time:'s.sss'}} · {{'Average lap' | translate}}: {{p.mean | time:'s.sss'}}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

@@ -11,6 +11,7 @@ import { RaceControlModule } from './race-control';
 import { RmsMenu } from './rms.menu';
 import { RmsPage } from './rms.page';
 import { RaceHistoryPage } from './race-history.page';
+import { DriverProfilesComponent } from './driver-profiles.component';
 import { ChampionshipsPage } from './championships.page';
 import { RaceSettingsComponent } from './race-settings.component';
 import { RaceTitleComponent } from './race-title.component';
@@ -21,6 +22,7 @@ import { AppRoutingModule } from '../app-routing.module';
     RmsMenu,
     RmsPage,
     RaceHistoryPage,
+    DriverProfilesComponent,
     ChampionshipsPage,
     RaceSettingsComponent,
     RaceTitleComponent,

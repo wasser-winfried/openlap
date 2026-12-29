@@ -1,4 +1,10 @@
 {
+  "Driver profiles": "Perfis dos pilotos",
+  "Head-to-head": "Confronto direto",
+  "Shared finishes": "Corridas concluídas por ambos",
+  "Wins": "Vitórias",
+  "Podiums": "Pódios",
+  "Close": "Fechar",
   "Protocol monitor": "Monitor de protocolo",
   "Raw message": "Mensagem bruta",
   "Sensor": "Sensor",
