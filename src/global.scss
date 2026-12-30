@@ -47,7 +47,7 @@ ion-list-header {
 /* make item groups stand apart in menus */
 ion-menu {
     ion-item-group + ion-item-group {
-        border-top: 1px solid /*$list-md-border-color*/;
+        border-top: 1px solid var(--ion-color-step-200);
     }
 }
 

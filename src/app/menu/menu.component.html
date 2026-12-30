@@ -12,49 +12,23 @@
         </ion-label>
         <ion-icon slot="end" [name]="mode ? 'caret-down-sharp' : 'caret-up-sharp'"></ion-icon>
       </ion-item>
-      <div *ngIf="mode">
-        <ion-item-group>
-          <ion-menu-toggle auto-hide="false">
-            <ion-item button [disabled]="!cu" (click)="startPractice()">
-              <ion-icon name="speedometer-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Free Practice' | translate}}</ion-label>
-            </ion-item>
-            <ion-item button [disabled]="!cu" (click)="startQualifying()">
-              <ion-icon name="stopwatch-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Qualifying' | translate}}</ion-label>
-            </ion-item>
-            <ion-item button [disabled]="!cu" (click)="startRace()">
-              <ion-icon name="trophy-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Race' | translate}}</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
-        </ion-item-group>
-        <ion-item-group>
-          <ion-menu-toggle auto-hide="false">
-            <ion-item button routerLink="/drivers">
-              <ion-icon name="people-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Drivers' | translate}}</ion-label>
-            </ion-item>
-            <ion-item button routerLink="/garage">
-              <ion-icon name="car-sport-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Garage' | translate}}</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
-        </ion-item-group>
-        <ion-item-group>
-          <ion-menu-toggle>
-            <ion-item button routerLink="/settings">
-              <ion-icon name="settings-sharp" slot="start"></ion-icon>
-              <ion-label>{{'Settings' | translate}}</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
-          <ion-item button (click)="exitApp()" *ngIf="exitApp">
-            <ion-icon name="exit-sharp" slot="start"></ion-icon>
-            <ion-label>{{'Exit' | translate}}</ion-label>
+      <ion-item-group *ngIf="mode">
+        <ion-menu-toggle auto-hide="false">
+          <ion-item button [disabled]="!cu" (click)="startPractice()">
+            <ion-icon name="speedometer-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Free Practice' | translate}}</ion-label>
           </ion-item>
-        </ion-item-group>
-      </div>
-      <div *ngIf="!mode">
+          <ion-item button [disabled]="!cu" (click)="startQualifying()">
+            <ion-icon name="stopwatch-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Qualifying' | translate}}</ion-label>
+          </ion-item>
+          <ion-item button [disabled]="!cu" (click)="startRace()">
+            <ion-icon name="trophy-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Race' | translate}}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-item-group>
+      <ng-container *ngIf="!mode">
         <ion-item-group *ngIf="open">
           <connections [selected]="cu?.peripheral"></connections>
         </ion-item-group>
@@ -64,17 +38,39 @@
             <ion-label>{{'Reconnect' | translate}}</ion-label>
           </ion-item>
         </ion-item-group>
-      </div>
-      <ion-menu-toggle auto-hide="false">
-        <ion-item button routerLink="/history">
-          <ion-icon name="time-sharp" slot="start"></ion-icon>
-          <ion-label>{{'Race history' | translate}}</ion-label>
+      </ng-container>
+      <ion-item-group>
+        <ion-menu-toggle auto-hide="false">
+          <ion-item button routerLink="/drivers">
+            <ion-icon name="people-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Drivers' | translate}}</ion-label>
+          </ion-item>
+          <ion-item button routerLink="/garage">
+            <ion-icon name="car-sport-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Garage' | translate}}</ion-label>
+          </ion-item>
+          <ion-item button routerLink="/championships">
+            <ion-icon name="medal-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Championships' | translate}}</ion-label>
+          </ion-item>
+          <ion-item button routerLink="/history">
+            <ion-icon name="time-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Race history' | translate}}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-item-group>
+      <ion-item-group>
+        <ion-menu-toggle>
+          <ion-item button routerLink="/settings">
+            <ion-icon name="settings-sharp" slot="start"></ion-icon>
+            <ion-label>{{'Settings' | translate}}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-item button (click)="exitApp()" *ngIf="exitApp">
+          <ion-icon name="exit-sharp" slot="start"></ion-icon>
+          <ion-label>{{'Exit' | translate}}</ion-label>
         </ion-item>
-        <ion-item button routerLink="/championships">
-          <ion-icon name="medal-sharp" slot="start"></ion-icon>
-          <ion-label>{{'Championships' | translate}}</ion-label>
-        </ion-item>
-      </ion-menu-toggle>
+      </ion-item-group>
     </ion-list>
   </ion-content>
 </ion-menu>
