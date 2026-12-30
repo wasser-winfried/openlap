@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { canonical } from '../shared/canonical';
 
 import type { Championship, ChampionshipEvent } from './championship';
 import type { RaceRecord } from './race-history.service';
@@ -79,12 +80,6 @@ export function championshipFile(championship: Championship, records: RaceRecord
   });
   archive.parse(JSON.parse(data));
   return new Blob([data], {type: 'application/json'});
-}
-
-// Compare persisted and JSON values independently of property order, omitted undefined fields and NaN.
-function canonical(value: unknown) {
-  return JSON.stringify(value, (_, v) => v && typeof v == 'object' && !Array.isArray(v) ?
-    Object.fromEntries(Object.keys(v).sort().map(key => [key, v[key]])) : v);
 }
 
 export interface Conflict {
