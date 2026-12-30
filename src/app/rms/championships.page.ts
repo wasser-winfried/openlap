@@ -190,7 +190,7 @@ export class ChampionshipsPage {
   async editTemplate() {
     const template = this.directory.template(this.championship.template);
     const modal = await this.modal.create({
-      component: RaceSettingsComponent,
+      component: RaceSettingsComponent, cssClass: 'wide-dialog',
       componentProps: {...(template?.options || new RaceOptions('race')), editingTemplate: true, template}
     });
     await modal.present();
@@ -373,7 +373,7 @@ export class ChampionshipsPage {
       const fixed = previous?.fixed ?? (this.setupMode == 'fixed');
       const options = template?.options || new RaceOptions('race');
       const modal = await this.modal.create({
-        component: RaceSettingsComponent,
+        component: RaceSettingsComponent, cssClass: 'wide-dialog',
         componentProps: {
           ...options, template, editingTemplate: true, configuring: true, fixed,
           eventDate: previous?.date, trackId: previous?.track.id,

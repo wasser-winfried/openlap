@@ -93,7 +93,7 @@ export class MenuComponent implements OnChanges {
   startQualifying() {
     this.settings.getQualifyingSettings().pipe(take(1)).subscribe((options) => {
       return this.mod.create({
-        component: RaceSettingsComponent,
+        component: RaceSettingsComponent, cssClass: 'wide-dialog',
         componentProps: options
       }).then(modal => {
         modal.onDidDismiss().then(detail => {
@@ -111,7 +111,7 @@ export class MenuComponent implements OnChanges {
   startRace() {
     this.settings.nextRaceSettings().then(options => {
       return this.mod.create({
-        component: RaceSettingsComponent,
+        component: RaceSettingsComponent, cssClass: 'wide-dialog',
         componentProps: options
       }).then(modal => {
         modal.onDidDismiss().then(detail => {

@@ -1,3 +1,18 @@
+ion-content {
+  container-type: inline-size;
+}
+
+@container (min-width: 850px) {
+  form > ion-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1em;
+    > ion-list, > .assignment {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 .assignment ion-button {
   flex: 1;
   min-width: 0;

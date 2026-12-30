@@ -664,7 +664,7 @@ export class RmsPage implements OnDestroy, OnInit {
         this.decidingRestart = session;
         try {
           const modal = await this.modalCtrl.create({
-            component: RaceSettingsComponent, componentProps: await this.settings.nextRaceSettings()
+            component: RaceSettingsComponent, cssClass: 'wide-dialog', componentProps: await this.settings.nextRaceSettings()
           });
           await modal.present();
           const {data} = await modal.onDidDismiss<RaceOptions>();
