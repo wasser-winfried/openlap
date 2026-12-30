@@ -1,13 +1,6 @@
-@media (orientation: portrait) {
-    ion-toolbar {
-        font-size: 9vw;
-    }
-}
-
-@media (orientation: landscape) {
-    ion-toolbar {
-        font-size: 6vw;
-    }
+ion-toolbar {
+    font-size: clamp(28px, min(9vw, 8vh), 128px);
+    --min-height: max(44px, 1.2em);
 }
 
 ion-button {

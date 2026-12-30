@@ -10,6 +10,7 @@ import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, sh
 
 import { AppSettings, Options, RaceOptions } from '../app-settings';
 import { ControlUnit } from '../carrera';
+import { DisplayService } from '../services';
 import { AppService, AssignmentPickerService, ControlUnitService, GarageService, LoggingService, SpeechService, I18nAlertService, I18nToastService, Track, TracksService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
@@ -42,6 +43,12 @@ export class RmsPage implements OnDestroy, OnInit {
   session: Session;
   sessionTrack?: Track;
   trackLocked = false;
+  controlsRevealed = false;
+
+  get controlsHidden() {
+    const hide = this.display.options().hideControls;
+    return hide == 'always' || (hide == 'auto' && this.session?.started && !this.session.finished.value);
+  }
 
   options: Options;
   
@@ -79,7 +86,7 @@ export class RmsPage implements OnDestroy, OnInit {
     private popover: PopoverController, private translate: TranslateService, route: ActivatedRoute,
     private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,
     private history: RaceHistoryService, private toast: I18nToastService, private garage: GarageService,
-    private picker: AssignmentPickerService, public countdown: RaceBreakService)
+    private picker: AssignmentPickerService, public countdown: RaceBreakService, public display: DisplayService)
   {
     const mode = route.snapshot.paramMap.get('mode');
     switch (mode) {
@@ -150,6 +157,7 @@ export class RmsPage implements OnDestroy, OnInit {
   }
 
   startSession(cu: ControlUnit, options: RaceOptions) {
+    this.controlsRevealed = false;
     if (options.mode == 'race') {
       this.countdown.stop();
       this.breakEvent = undefined;

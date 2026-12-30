@@ -5,6 +5,14 @@
     </ion-buttons>
     <race-title [mode]="mode" [laps]="lapcount | async" [time]="session?.timer | async" [finished]="session?.finished | async"></race-title>
     <ion-buttons slot="end">
+      <ion-button *ngIf="controlsHidden" (click)="controlsRevealed = !controlsRevealed"
+                  [attr.aria-pressed]="controlsRevealed" [attr.aria-label]="'Race controls' | translate">
+        <ion-icon slot="icon-only" name="game-controller-outline"></ion-icon>
+      </ion-button>
+      <ion-button *ngIf="display.canFullscreen && (display.mode() == 'tv' || display.options().fullscreen || display.fullscreen())"
+                  [attr.aria-label]="'Fullscreen' | translate" [attr.aria-pressed]="display.fullscreen()" (click)="display.toggleFullscreen()">
+        <ion-icon slot="icon-only" [name]="display.fullscreen() ? 'contract-outline' : 'expand-outline'"></ion-icon>
+      </ion-button>
       <ion-button *ngIf="(orientation | async) == 'landscape'" (click)="toggleSpeech()">
         <ion-icon slot="icon-only" [name]="options?.speech ? 'volume-high-sharp' : 'volume-mute-sharp'"></ion-icon>
       </ion-button>
@@ -72,6 +80,6 @@
   </ng-template>
 </ion-content>
 
-<ion-footer>
+<ion-footer [hidden]="controlsHidden && !controlsRevealed">
   <race-control [cu]="cu | async" [yellowFlag]="session?.yellowFlag | async" (onYellowFlag)="toggleYellowFlag()"></race-control>
 </ion-footer>

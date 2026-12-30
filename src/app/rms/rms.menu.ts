@@ -6,7 +6,7 @@ import { Observable, Subscription } from 'rxjs';
 
 import { AppSettings, Options } from '../app-settings';
 
-import { I18nAlertService, I18nToastService, LoggingService } from '../services';
+import { DisplayService, I18nAlertService, I18nToastService, LoggingService } from '../services';
 import { LeaderboardItem } from './leaderboard';
 import { formatRaceResults } from './race-results';
 
@@ -34,6 +34,7 @@ export class RmsMenu implements OnDestroy, OnInit  {
   private subscription: Subscription;
 
   constructor(
+    public display: DisplayService,
     private alert: I18nAlertService,
     private toast: I18nToastService,
     private logger: LoggingService,
