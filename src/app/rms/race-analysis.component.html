@@ -15,7 +15,8 @@
     </ion-segment-button>
   </ion-segment>
   <p *ngIf="!laps" class="ion-padding">{{'No completed laps' | translate}}</p>
-  <ng-container *ngIf="laps">
+  <div class="analysis" *ngIf="laps">
+    <div>
     <div class="plot">
       <ion-note>{{metric == 'Position' ? min : (max | time:'s.sss')}}</ion-note>
       <svg viewBox="0 0 600 220" role="img" [attr.aria-label]="metric | translate">
@@ -34,6 +35,7 @@
       <ion-range *ngIf="laps > 1" [min]="1" [max]="laps" [value]="lap" [aria-label]="'Lap' | translate"
                  (ionInput)="selectLap($event.detail.value)"></ion-range>
     </ion-item>
+    </div>
     <stats-table #table [caption]="('Lap' | translate) + ' ' + lap" [rows]="lines"
                  [columns]="[['Driver',driverName], ['Controller',controllerId], [metric,lapValue]]">
       <tbody>
@@ -49,5 +51,5 @@
         </tr>
       </tbody>
     </stats-table>
-  </ng-container>
+  </div>
 </ion-content>

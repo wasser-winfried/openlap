@@ -42,7 +42,7 @@ export class RaceHistoryPage {
 
   async analyze(record: RaceRecord) {
     const modal = await this.modal.create({
-      component: RaceAnalysisComponent,
+      component: RaceAnalysisComponent, cssClass: 'wide-dialog',
       componentProps: {results: of(record.results), qualifyingDriver: record.qualifyingDriver}
     });
     await modal.present();

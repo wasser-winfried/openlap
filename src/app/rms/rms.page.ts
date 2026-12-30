@@ -730,7 +730,7 @@ export class RmsPage implements OnDestroy, OnInit {
 
   private async analyze() {
     const modal = await this.modalCtrl.create({
-      component: RaceAnalysisComponent, componentProps: {results: this.liveResults.asObservable()}
+      component: RaceAnalysisComponent, cssClass: 'wide-dialog', componentProps: {results: this.liveResults.asObservable()}
     });
     await modal.present();
   }
