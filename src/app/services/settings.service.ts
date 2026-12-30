@@ -56,5 +56,30 @@ export class SettingsService {
     if (subject) {
       subject.next(value);
     }
+
+  }
+
+  async setMany(values: Record<string, unknown>) {
+    await this.storage.create();
+    const previous = new Map<string, unknown>();
+    try {
+      for (const [key, value] of Object.entries(values)) {
+        const old = await this.storage.get(key);
+        await this.storage.set(key, value);
+        previous.set(key, old);
+      }
+    } catch (error) {
+      for (const [key, old] of previous) {
+        if (old == null) {
+          await this.storage.remove(key);
+        } else {
+          await this.storage.set(key, old);
+        }
+      }
+      throw error;
+    }
+    for (const [key, value] of Object.entries(values)) {
+      this.subjects.get(key)?.next(value);
+    }
   }
 }

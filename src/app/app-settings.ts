@@ -241,6 +241,10 @@ export class AppSettings {
     return this.settings.set('tuning', value);
   }
 
+  importProfiles(changes: {drivers?: Driver[], driverNames?: string[], tuning?: TuningSettings}) {
+    return this.settings.setMany(changes);
+  }
+
   getNotifications(): Observable<{[key: string]: Notification}> {
     return this.settings.observe('notifications').pipe(
       map(value => {

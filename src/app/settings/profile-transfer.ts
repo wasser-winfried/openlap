@@ -1,0 +1,139 @@
+import { z } from 'zod';
+
+import type { Driver, TuningSettings } from '../app-settings';
+import { canonical } from '../shared/canonical';
+
+const name = z.string().trim().min(1);
+const level = z.int().min(0).max(15);
+const values = z.strictObject({speed: level.nullable(), brake: level.nullable(), fuel: level.nullable()})
+  .transform(({speed, brake, fuel}) => ({speed, brake, fuel}));
+const text = z.string().optional();
+const photo = z.url({protocol: /^https$/, hostname: /^(cdn\.shopify\.com|www\.carreraslots\.com|www\.slotcar-union\.com)$/});
+const source = z.url({protocol: /^https$/, hostname: /^(carrera-toys\.com|www\.carreraslots\.com|www\.slotcar-union\.com)$/});
+const image = z.union([z.literal(''), z.string().regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/)]);
+const vehicle = z.strictObject({
+  name, values, image: z.union([image, photo]).optional(), photos: z.array(photo).optional(),
+  manufacturer: text, model: text, article: text, series: text, scale: text, racingNumber: text,
+  team: text, ean: text, sources: z.array(source).optional(), decoder: text
+});
+const driver = z.strictObject({name: text, code: text, color: z.string().regex(/^#[a-f\d]{6}$/i)});
+const preset = z.strictObject({name, speed: level, brake: level});
+
+function unique(items: {name: string}[]) {
+  return new Set(items.map(item => item.name)).size == items.length;
+}
+
+const archive = z.strictObject({
+  format: z.literal('openlap-profiles'), version: z.literal(1), exportedAt: z.iso.datetime(),
+  vehicles: z.array(vehicle).refine(unique).optional(),
+  drivers: z.strictObject({names: z.array(name), controllers: z.array(driver).length(8)}).optional(),
+  tuning: z.strictObject({
+    defaults: values.optional(),
+    controllers: z.array(values).max(6).refine(rows => rows.slice(4).every(row => row.fuel == null)),
+    images: z.array(image).max(6).optional(), presets: z.array(preset).refine(unique).optional()
+  }).optional()
+}).refine(file => !!(file.vehicles || file.drivers || file.tuning));
+
+export interface ProfileData {
+  drivers: {names: string[], controllers: Driver[]};
+  vehicles: TuningSettings['profiles'];
+  tuning: Omit<TuningSettings, 'profiles'>;
+}
+
+export function profileFile(data: Partial<ProfileData>) {
+  const file = archive.parse({format: 'openlap-profiles', version: 1, exportedAt: new Date().toISOString(), ...data});
+  return new Blob([JSON.stringify(file)], {type: 'application/json'});
+}
+
+export interface ProfileConflict {
+  label: string;
+  detail: string;
+  local: unknown;
+  incoming: unknown;
+  choice?: 'local' | 'file';
+  apply: () => void;
+}
+
+export function previewProfiles(text: string, before: ProfileData, sections: (keyof ProfileData)[]) {
+  const file = archive.parse(JSON.parse(text));
+  const conflicts: ProfileConflict[] = [];
+  const additions: {label: string, detail: string}[] = [];
+  const result: ProfileData = structuredClone(before);
+  const included = sections.filter(key => file[key] != null);
+  if (!included.length) {
+    throw new Error('No selected sections in file');
+  }
+
+  function compare(label: string, detail: string, local: unknown, incoming: unknown, apply: () => void) {
+    if (local == null) {
+      additions.push({label, detail});
+      apply();
+    } else if (canonical(local) != canonical(incoming)) {
+      conflicts.push({label, detail, local, incoming, apply});
+    }
+  }
+
+  function mergeNamed<T extends {name: string}>(label: string, target: T[], entries: T[]) {
+    for (const entry of entries) {
+      const index = target.findIndex(item => item.name == entry.name);
+      compare(label, entry.name, target[index], entry, () => {
+        if (index < 0) {
+          target.push(entry);
+        } else {
+          target[index] = entry;
+        }
+      });
+    }
+  }
+
+  if (included.includes('vehicles')) {
+    mergeNamed('Car', result.vehicles, file.vehicles);
+  }
+  if (included.includes('drivers')) {
+    const drivers = result.drivers;
+    const names = new Set(drivers.names);
+    for (const value of file.drivers.names) {
+      if (!names.has(value)) {
+        additions.push({label: 'Driver', detail: value});
+        names.add(value);
+      }
+    }
+    drivers.names = [...names];
+    file.drivers.controllers.forEach((row, i) => {
+      compare('Driver', '#' + (i + 1), drivers.controllers[i], row, () => drivers.controllers[i] = row);
+    });
+  }
+  if (included.includes('tuning')) {
+    const tuning = result.tuning;
+    const incoming = file.tuning;
+    tuning.images ??= [];
+    tuning.presets ??= [];
+    if (incoming.defaults) {
+      compare('Global defaults', '', tuning.defaults, incoming.defaults, () => tuning.defaults = incoming.defaults);
+    }
+    incoming.controllers.forEach((row, i) => {
+      compare('Tuning', '#' + (i + 1), tuning.controllers[i], row, () => tuning.controllers[i] = row);
+    });
+    incoming.images?.forEach((value, i) => {
+      if (value) {
+        compare('Car image', '#' + (i + 1), tuning.images[i] || undefined, value, () => {
+          while (tuning.images.length < i) {
+            tuning.images.push('');
+          }
+          tuning.images[i] = value;
+        });
+      }
+    });
+    mergeNamed('Difficulty preset', tuning.presets, incoming.presets || []);
+  }
+  return {
+    exportedAt: file.exportedAt, included, conflicts, additions,
+    commit() {
+      if (conflicts.some(c => !c.choice)) {
+        throw new Error('Unresolved profile conflicts');
+      }
+      conflicts.filter(c => c.choice == 'file').forEach(c => c.apply());
+      return result;
+    }
+  };
+}
