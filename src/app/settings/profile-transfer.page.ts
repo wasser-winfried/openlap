@@ -86,8 +86,9 @@ export class ProfileTransferPage {
     if (!this.preview || this.busy) {
       return false;
     }
-    const {conflicts, additions} = this.preview;
-    return conflicts.every(c => c.choice) && (additions.length > 0 || conflicts.some(c => c.choice == 'file'));
+    const {conflicts, additions, lookup} = this.preview;
+    return !lookup.loading && conflicts.every(c => c.choice) &&
+      (additions.length > 0 || conflicts.some(c => c.choice == 'file') || lookup.chosen.length > 0);
   }
 
   readonly describe = describeProfile;

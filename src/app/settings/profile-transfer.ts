@@ -6,6 +6,7 @@ import { canonical } from '../shared/canonical';
 import type { Track } from '../services/tracks.service';
 import { parseProfileCsv } from './profile-csv';
 import { vehicleCodeLength, vehicleCodes } from '../vehicle-codes';
+import { CatalogImport } from '../tuning/catalog-import';
 
 const name = z.string().trim().min(1);
 const lap = z.strictObject({driver: name, date: z.iso.datetime(), time: z.int().positive()}).optional();
@@ -139,9 +140,10 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
   if (included.includes('tracks')) {
     mergeTracks(result.tracks, file.tracks, compare);
   }
-  if (included.includes('vehicles')) {
+  const cars = included.includes('vehicles') ? file.vehicles.map(car => ({...car, values: car.values})) : [];
+  if (cars.length) {
     result.vehicles = vehicleCodes(result.vehicles);
-    mergeNamed('Car', result.vehicles, vehicleCodes(file.vehicles.map(car => ({...car, values: car.values})), result.vehicles));
+    mergeNamed('Car', result.vehicles, vehicleCodes(cars, result.vehicles));
   }
   if (included.includes('drivers')) {
     const drivers = result.drivers;
@@ -195,13 +197,15 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
     });
     mergeNamed('Difficulty preset', tuning.presets, incoming.presets || []);
   }
+  const lookup = new CatalogImport(cars, conflicts, before.vehicles);
   return {
-    exportedAt: csv ? undefined : file.exportedAt, included, conflicts, additions,
+    exportedAt: csv ? undefined : file.exportedAt, included, conflicts, additions, lookup,
     commit() {
       if (conflicts.some(c => !c.choice)) {
         throw new Error('Unresolved profile conflicts');
       }
       conflicts.filter(c => c.choice == 'file').forEach(c => c.apply());
+      result.vehicles = lookup.apply(result.vehicles);
       const directory = new DriverDirectory(result.drivers.profiles);
       result.drivers.names = [...new Set(result.drivers.names.map(directory.name))];
       return result;

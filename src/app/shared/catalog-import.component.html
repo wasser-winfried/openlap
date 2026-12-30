@@ -1,0 +1,49 @@
+<ng-container *ngIf="lookup?.rows.length">
+  <ion-item>
+    <ion-checkbox [checked]="lookup.enabled" [disabled]="disabled || lookup.loading"
+                  (ionChange)="toggle($event.detail.checked)">
+      {{'Search vehicle catalogs' | translate}}
+    </ion-checkbox>
+  </ion-item>
+  <ion-progress-bar *ngIf="lookup.loading" type="indeterminate"></ion-progress-bar>
+  <div *ngIf="lookup.enabled && index" class="ion-padding-horizontal">
+    <p *ngFor="let warning of index.warnings">
+      <ion-text color="warning">{{warning.source | translate}} · {{warning.message | translate}}</ion-text>
+    </p>
+    <ng-container *ngIf="index.cars.length">
+      <p>{{'Only missing details are filled. Review matches before importing.' | translate}}</p>
+      <ng-container *ngFor="let row of lookup.rows">
+        <div *ngIf="row.conflict?.choice != 'local'">
+          <h3>{{row.car.name}}</h3>
+          <ion-input [label]="'Search' | translate" [value]="row.query" [disabled]="disabled"
+                     (ionInput)="edit(row, $event.detail.value || '')"></ion-input>
+          <catalog-links [query]="row.query"></catalog-links>
+          <p *ngIf="row.similar"><ion-text color="warning">{{'Similar models only. Your racing number will be kept.' | translate}}</ion-text></p>
+          <ion-select *ngIf="row.matches.length; else empty" [label]="'Use' | translate" [value]="row.selected"
+                      [disabled]="disabled" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate"
+                      (ionChange)="row.selected = $event.detail.value; row.replace = false">
+            <ion-select-option [value]="null">{{'None' | translate}}</ion-select-option>
+            <ion-select-option *ngFor="let car of row.matches" [value]="car">
+              {{car.series}} · {{car.article || ('Assumed model' | translate)}} · {{car.model}} {{car.racingNumber ? '#' + car.racingNumber : ''}}
+            </ion-select-option>
+          </ion-select>
+          <ng-template #empty><p>{{'No results' | translate}}</p></ng-template>
+          <ng-container *ngIf="row.selected as product">
+            <p>{{product.model}} · {{product.series}} · {{product.article || ('Assumed model' | translate)}} {{product.ean}}</p>
+            <ion-checkbox [checked]="row.replace" [disabled]="disabled" (ionChange)="row.replace = $event.detail.checked">
+              {{'Replace existing specifications' | translate}}
+            </ion-checkbox>
+            <p *ngIf="row.merged as car">
+              {{'Import' | translate}}: {{car.manufacturer}} {{car.model}}
+              <span *ngIf="car.series && car.series != car.manufacturer"> · {{car.series}}</span> {{car.scale}}
+              <span *ngIf="car.article || car.ean"> · {{car.article}} {{car.ean}}</span>
+              <span *ngIf="car.team"> · {{car.team}}</span>
+              <span *ngIf="car.racingNumber"> · #{{car.racingNumber}}</span>
+              <span *ngIf="!row.car.image && car.image"> · {{'Car image' | translate}} ({{'Online only' | translate}})</span>
+            </p>
+          </ng-container>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+</ng-container>

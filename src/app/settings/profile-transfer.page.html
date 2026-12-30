@@ -45,6 +45,7 @@
         </ion-select>
       </ion-label>
     </ion-item>
+    <catalog-import [lookup]="preview.lookup" [disabled]="busy"></catalog-import>
     <div class="ion-padding">
       <ion-button fill="clear" [disabled]="busy" (click)="cancel()">{{'Cancel' | translate}}</ion-button>
       <ion-button [disabled]="!canImport" (click)="importProfiles()">{{'Import' | translate}}</ion-button>
