@@ -11,6 +11,7 @@ import { vehicleHistory } from './vehicle-history';
 
 @Component({
   templateUrl: 'garage.page.html',
+  styleUrls: ['../shared/profile-tiles.scss'],
   standalone: false
 })
 export class GaragePage {
@@ -22,6 +23,7 @@ export class GaragePage {
     return this.tuning.profiles;
   }
   selected = '';
+  editing = false;
   draft: Vehicle;
   history: ReturnType<typeof vehicleHistory>;
   readonly lastSent = (run: {setup?: Partial<Vehicle['values']>}) =>
@@ -55,8 +57,19 @@ export class GaragePage {
       })]);
     this.tuning = {...tuning};
     this.records = records;
-    const name = this.route.snapshot.queryParamMap.get('car') || this.selected;
-    this.select(this.profiles.find(p => p.name == name) || this.profiles[0]);
+    const linked = this.find(this.route.snapshot.queryParamMap.get('car'));
+    this.editing = !!linked;
+    this.select(linked || this.find(this.selected) || this.profiles[0]);
+  }
+
+  edit(profile?: Vehicle) {
+    this.select(profile);
+    this.editing = true;
+  }
+
+  overview() {
+    this.select(this.find(this.selected) || this.profiles[0]);
+    this.editing = false;
   }
 
   select(profile?: Vehicle) {
@@ -118,9 +131,12 @@ export class GaragePage {
       if (!await this.persist({profiles})) {
         return;
       }
-        // Saving a setup must not commit or discard edits on the Details tab.
-        const draft = setup && this.draft.name.trim() == car.name ? this.draft : car;
-        this.select({...draft, name: car.name, values: car.values});
+      // Saving a setup must not commit or discard edits on the Details tab.
+      const draft = setup && this.draft.name.trim() == car.name ? this.draft : car;
+      this.select({...draft, name: car.name, values: car.values});
+      if (!setup) {
+        this.editing = false;
+      }
       this.toast.showShortCenter('Saved');
     } finally {
       this.busy = false;
@@ -136,7 +152,7 @@ export class GaragePage {
           return;
         }
         this.garage.confirmed = this.garage.confirmed.map(car => car == name ? '' : car);
-        this.select(this.profiles[0]);
+        this.overview();
       }}]
     });
   }

@@ -16,10 +16,12 @@ import { nextEventSetup, nextHeat, rotationSize } from './rotation';
 
 @Component({
   templateUrl: 'championships.page.html',
+  styleUrls: ['../shared/profile-tiles.scss'],
   standalone: false
 })
 export class ChampionshipsPage {
   championships: Championship[];
+  tiles: {series: Championship, active?: ChampionshipEvent, races: number}[] = [];
   championship: Championship;
   event: ChampionshipEvent;
   standings: ReturnType<typeof seasonStandings> = [];
@@ -66,12 +68,12 @@ export class ChampionshipsPage {
         this.checkBreak(championships);
         if (this.championships != championships) {
           this.championships = championships;
-          const selected = championships.find(c => c.id == this.championship?.id) ||
-            championships.find(c => c.events.some(event => event.state == 'active')) || championships[0];
-          this.selectChampionship(selected);
+          this.selectChampionship(championships.find(c => c.id == this.championship?.id));
           this.busy = false;
         } else if (this.championship) {
           this.calculate();
+        } else if (!this.creating) {
+          this.updateTiles();
         }
       },
       error: error => {
@@ -86,6 +88,7 @@ export class ChampionshipsPage {
   ionViewWillLeave() {
     this.subscription.unsubscribe();
     this.cancelImport();
+    this.championship = undefined;
   }
 
   private async download(championship: Championship, records: RaceRecord[], backup = false,
@@ -217,16 +220,22 @@ export class ChampionshipsPage {
     }
   }
 
-  newChampionship() {
-    this.creating = true;
-    this.fastestLapPoints = 1;
-    this.bestN = 3;
-    this.points = [...defaultPoints];
+  private updateTiles() {
+    const counts = new Map<string, number>();
+    for (const {event} of this.records) {
+      if (event) {
+        counts.set(event.id, (counts.get(event.id) ?? 0) + 1);
+      }
+    }
+    this.tiles = this.championships.map(series => ({
+      series, active: series.events.find(event => event.state == 'active'),
+      races: series.events.reduce((sum, event) => sum + (counts.get(event.id) ?? 0), 0)
+    }));
   }
 
-  selectChampionship(championship: Championship) {
+  selectChampionship(championship?: Championship) {
     this.championship = championship;
-    this.creating = !championship;
+    this.creating = false;
     this.fastestLapPoints = championship ? championship.fastestLapPoints ?? 0 : 1;
     this.bestN = championship?.bestN ?? 3;
     this.points = [...(championship?.points || defaultPoints)];
@@ -237,7 +246,35 @@ export class ChampionshipsPage {
       this.event = events.find(event => event.id == this.event?.id) ||
         events.find(event => event.state == 'active') || events[events.length - 1];
       this.calculate();
+    } else {
+      this.event = undefined;
+      this.updateTiles();
     }
+  }
+
+  deleteChampionship() {
+    const series = this.championship;
+    this.alert.show({
+      header: 'Delete championship', subHeader: series.name,
+      message: 'Race Events will be deleted. Saved races will remain in Race history.',
+      buttons: [{text: 'Cancel', role: 'cancel'}, {
+        text: 'Delete', role: 'destructive', handler: async () => {
+          this.busy = true;
+          try {
+            const remaining = this.championships.filter(c => c.id != series.id);
+            await this.history.saveChampionships(remaining);
+            this.championships = remaining;
+            this.checkBreak(remaining);
+            this.selectChampionship();
+          } catch (error) {
+            this.logger.error('Deleting championship', error);
+            await this.toast.showLongCenter('Could not save results');
+          } finally {
+            this.busy = false;
+          }
+        }
+      }]
+    });
   }
 
   calculate() {

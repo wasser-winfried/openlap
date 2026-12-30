@@ -1,7 +1,10 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/"></ion-back-button>
+      <ion-button *ngIf="championship || creating; else back" [disabled]="busy || exporting" (click)="selectChampionship()">
+        {{'Overview' | translate}}
+      </ion-button>
+      <ng-template #back><ion-back-button defaultHref="/"></ion-back-button></ng-template>
     </ion-buttons>
     <ion-title>{{'Championships' | translate}}</ion-title>
     <ion-buttons slot="end" *ngIf="championship?.events.length && !creating && !preview">
@@ -66,41 +69,52 @@
       <ion-button fill="clear" [disabled]="busy" (click)="cancelImport()">{{'Cancel' | translate}}</ion-button>
     </div>
   </ion-list>
-  <ion-list *ngIf="championships && !preview">
+  <ng-container *ngIf="championships && !preview && !championship && !creating">
+    <ion-item lines="none">
+      <ion-label class="ion-text-wrap">{{'Championships' | translate}} · {{championships.length}}</ion-label>
+      <ion-button slot="end" [disabled]="busy" (click)="creating = true">
+        <ion-icon slot="start" name="add"></ion-icon>{{'New championship' | translate}}
+      </ion-button>
+    </ion-item>
     <div class="ion-padding-horizontal">
       <input #file hidden type="file" accept=".json,application/json" (change)="readFile(file)">
       <ion-button size="small" fill="outline" [disabled]="busy || exporting" (click)="file.click()">
         {{'Import championship' | translate}} JSON
       </ion-button>
-      <ion-button *ngIf="championship && !creating" size="small"
+    </div>
+    <div class="profiles ion-padding">
+      <button type="button" class="profile" *ngFor="let tile of tiles" [disabled]="busy"
+              [style.border-inline-start-color]="tile.active ? 'var(--ion-color-success)' : null"
+              (click)="selectChampionship(tile.series)">
+        <span class="identity">
+          <strong>{{tile.series.name}}</strong>
+          <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+        </span>
+        <span>{{'Race Events' | translate}}: {{tile.series.events.length}} · {{'Races' | translate}}: {{tile.races}}</span>
+        <span *ngIf="tile.active"><ion-badge color="success">{{'Active' | translate}}</ion-badge> {{tile.active.name}}</span>
+      </button>
+    </div>
+  </ng-container>
+  <ion-list *ngIf="!preview && (championship || creating)">
+    <ion-item lines="none" *ngIf="championship">
+      <ion-label class="ion-text-wrap"><h1>{{championship.name}}</h1></ion-label>
+    </ion-item>
+    <div *ngIf="championship" class="ion-padding-horizontal">
+      <ion-button size="small"
                   [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship()">
         {{'Export championship' | translate}} JSON
       </ion-button>
-      <ion-button *ngIf="championship && !creating" size="small" fill="outline"
+      <ion-button size="small" fill="outline"
                   [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship('csv')">
         {{'Export championship' | translate}} CSV
       </ion-button>
     </div>
-    <ion-item *ngIf="championship && !creating">
-      <ion-select [label]="'Championship' | translate" [value]="championship" [disabled]="busy"
-                  (ionChange)="selectChampionship($event.detail.value)">
-        <ion-select-option *ngFor="let c of championships" [value]="c">{{c.name}}</ion-select-option>
-      </ion-select>
-      <ion-button slot="end" fill="clear" [disabled]="busy" (click)="newChampionship()">
-        {{'New' | translate}}
-      </ion-button>
-    </ion-item>
     <ion-item *ngIf="creating">
-      <ion-input [label]="'Championship' | translate" [(ngModel)]="newName"></ion-input>
-      <ion-button *ngIf="championship" fill="clear" (click)="selectChampionship(championship)">
-        {{'Cancel' | translate}}
-      </ion-button>
+      <ion-input labelPlacement="stacked" [label]="'New championship' | translate" [(ngModel)]="newName"></ion-input>
     </ion-item>
     <ion-item>
       <ion-input type="number" min="1" step="1" labelPlacement="stacked"
                  [label]="'Best Race Events to count' | translate" [(ngModel)]="bestN"></ion-input>
-      <ion-button slot="end" [disabled]="busy || !validSettings || !settingsChanged"
-                  (click)="saveSettings()">{{'Save' | translate}}</ion-button>
     </ion-item>
     <ion-item>
       <ion-input type="number" min="0" step="1" inputmode="numeric" labelPlacement="stacked"
@@ -114,6 +128,15 @@
         </ion-col>
       </ion-row>
     </ion-grid>
+    <div class="ion-padding-horizontal">
+      <ion-button [disabled]="busy || !validSettings || !settingsChanged" (click)="saveSettings()">
+        {{'Save' | translate}}
+      </ion-button>
+      <ion-button *ngIf="creating" fill="clear" [disabled]="busy" (click)="selectChampionship()">{{'Cancel' | translate}}</ion-button>
+      <ion-button *ngIf="championship" fill="clear" color="danger" [disabled]="busy || exporting" (click)="deleteChampionship()">
+        {{'Delete championship' | translate}}
+      </ion-button>
+    </div>
     <ng-container *ngIf="championship && !creating">
       <ion-button fill="clear" [disabled]="busy" (click)="editTemplate()">{{'Race template' | translate}}</ion-button>
       <ion-item>

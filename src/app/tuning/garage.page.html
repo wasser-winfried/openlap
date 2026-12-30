@@ -2,12 +2,12 @@
   <ion-toolbar>
     <ion-buttons slot="start"><ion-back-button defaultHref="/"></ion-back-button></ion-buttons>
     <ion-title>{{'Garage' | translate}}</ion-title>
-    <ion-buttons slot="end" *ngIf="tab == 'Details'">
-      <ion-button [disabled]="busy || !draft" (click)="select()">{{'New' | translate}}</ion-button>
+    <ion-buttons slot="end" *ngIf="tab == 'Details' && editing">
+      <ion-button [disabled]="busy" (click)="overview()">{{'Cancel' | translate}}</ion-button>
       <ion-button [disabled]="busy || !draft || !valid" (click)="save()">{{'Save' | translate}}</ion-button>
     </ion-buttons>
   </ion-toolbar>
-  <ion-item *ngIf="draft && profiles.length">
+  <ion-item *ngIf="draft && profiles.length && tab != 'Details'">
     <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [src]="draft.image" alt=""></ion-thumbnail>
     <ion-select [value]="selected" [disabled]="busy" [label]="'Car profile' | translate"
                 [placeholder]="draft.name || ('New' | translate)" (ionChange)="select(find($event.detail.value))"
@@ -26,9 +26,31 @@
   <ng-container *ngIf="draft">
     <vehicle-tuning [hidden]="tab != 'Tuning'" [saved]="tuning" [vehicle]="find(selected)" [draftName]="draft.name"
                     (tuningChange)="stage($event)" (profileSave)="save($event)"></vehicle-tuning>
-    <ion-list *ngIf="tab == 'Details'">
+    <ng-container *ngIf="tab == 'Details' && !editing">
+      <ion-item lines="none">
+        <ion-label>{{'Garage' | translate}} · {{profiles.length}}</ion-label>
+        <ion-button slot="end" [disabled]="busy" (click)="edit()">
+          <ion-icon slot="start" name="add"></ion-icon>{{'New car' | translate}}
+        </ion-button>
+      </ion-item>
+      <div class="profiles ion-padding">
+        <button type="button" class="profile" *ngFor="let car of profiles" [disabled]="busy" (click)="edit(car)">
+          <span class="identity">
+            <strong>{{car.name}}</strong>
+            <b *ngIf="car.racingNumber">#{{car.racingNumber}}</b>
+            <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+          </span>
+          <img *ngIf="car.image" #photo loading="lazy" referrerpolicy="no-referrer" [src]="car.image" alt=""
+               (error)="photo.hidden = true">
+          <span *ngIf="car.manufacturer || car.model">{{car.manufacturer}} {{car.model}}</span>
+          <span *ngIf="car.series || car.scale">{{car.series}} {{car.scale}}</span>
+          <span *ngIf="car.team">{{car.team}}</span>
+        </button>
+      </div>
+    </ng-container>
+    <ion-list *ngIf="tab == 'Details' && editing">
       <ion-item>
-        <ion-thumbnail *ngIf="draft.image && !profiles.length" slot="start"><img referrerpolicy="no-referrer" [src]="draft.image" alt=""></ion-thumbnail>
+        <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [src]="draft.image" alt=""></ion-thumbnail>
         <ion-input [(ngModel)]="draft.name" [readonly]="!!selected" labelPlacement="stacked"
                    [label]="'Car name' | translate"></ion-input>
         <input hidden type="file" #file accept="image/jpeg,image/png,image/webp" (change)="picture(file)">

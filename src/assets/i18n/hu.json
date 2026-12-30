@@ -1,4 +1,8 @@
 {
+  "Race Events": "Versenyesemények",
+  "New championship": "Új bajnokság",
+  "Delete championship": "Bajnokság törlése",
+  "Race Events will be deleted. Saved races will remain in Race history.": "A versenyesemények törlődnek. A mentett versenyek megmaradnak az előzményekben.",
   "All drivers": "Összes versenyző",
   "Faster car": "Gyorsabb autó",
   "Time difference": "Időkülönbség",

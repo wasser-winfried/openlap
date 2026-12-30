@@ -1,4 +1,8 @@
 {
+  "Race Events": "Rennveranstaltungen",
+  "New championship": "Neue Meisterschaft",
+  "Delete championship": "Meisterschaft löschen",
+  "Race Events will be deleted. Saved races will remain in Race history.": "Die Rennveranstaltungen werden gelöscht. Gespeicherte Rennen bleiben im Rennverlauf erhalten.",
   "All drivers": "Alle Fahrer",
   "Faster car": "Schnelleres Auto",
   "Time difference": "Zeitdifferenz",

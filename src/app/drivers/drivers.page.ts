@@ -20,7 +20,7 @@ import { ControlUnitButton } from '../carrera';
 
 @Component({
     templateUrl: 'drivers.page.html',
-    styleUrls: ['drivers.page.scss'],
+    styleUrls: ['../shared/profile-tiles.scss', 'drivers.page.scss'],
     standalone: false
 })
 export class DriversPage implements OnDestroy, OnInit {

@@ -26,7 +26,8 @@ In a nutshell, Open Lap lets you
 
 - **Garage** keeps the same car selected across **Details**, **Tuning**,
   **Controllers** and **History**. Switching tabs keeps unsaved edits.
-  Use **Details → New** to create a car without changing controller
+  Select a vehicle tile in **Details** to edit it. Tiles show the saved
+  car image when available. Use **New car** to create a car without changing controller
   settings. Names identify cars in saved results, so give each physical
   car a distinct name. Deleting a profile in Details keeps its history.
   The `/tuning` shortcut opens Garage on the Tuning tab.
@@ -308,8 +309,13 @@ Championships
 A **Race Event** is one race evening. It groups the individual races
 that count towards that evening's standings.
 
-Open **Championships**, enter a name, set **Best Race Events to count**
-per driver and save. Enter a unique **New Race Event** name and choose
+Open **Championships** and select a tile, or choose **New championship**,
+enter a name, set **Best Race Events to count** per driver and save.
+**Overview** returns to the tiles. **Delete championship** removes the
+series and its Race Events after confirmation but keeps saved races in
+Race history. Export JSON first to keep a copy of the rules and events.
+
+Enter a unique **New Race Event** name and choose
 one of these modes under **Race Event setup**:
 
 - **Fixed cars · Rotate drivers** (default): choose **Settings**, select

@@ -6,9 +6,11 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { addIcons } from 'ionicons';
 import {
+  add,
   alertCircleSharp,
   bugSharp,
   buildSharp,
+  chevronForward,
   caretDownSharp,
   caretUpSharp,
   closeSharp,
@@ -73,9 +75,11 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
     private swUpdate: SwUpdate)
   {
     addIcons({
+      add,
       alertCircleSharp,
       bugSharp,
       buildSharp,
+      chevronForward,
       caretDownSharp,
       caretUpSharp,
       closeSharp,
