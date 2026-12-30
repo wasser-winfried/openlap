@@ -7,7 +7,7 @@
     </ng-template>
     <ng-template ngSwitchCase="controller">
         <span [title]="'Controller' | translate">{{item.id + 1}}</span>
-        <img *ngIf="image" referrerpolicy="no-referrer" [src]="image" alt="">
+        <img *ngIf="image" referrerpolicy="no-referrer" [carPhoto]="image" [removeWhite]="removeWhite" alt="">
     </ng-template>
     <ng-template ngSwitchCase="identity">
         <span [title]="primary">{{primary}}</span>

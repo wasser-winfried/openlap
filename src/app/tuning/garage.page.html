@@ -8,7 +8,7 @@
     </ion-buttons>
   </ion-toolbar>
   <ion-item *ngIf="draft && profiles.length && tab != 'Details'">
-    <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [src]="draft.image" alt=""></ion-thumbnail>
+    <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite !== false" alt=""></ion-thumbnail>
     <ion-select [value]="selected" [disabled]="busy" [label]="'Car profile' | translate"
                 [placeholder]="draft.name || ('New' | translate)" (ionChange)="select(find($event.detail.value))"
                 [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
@@ -51,7 +51,7 @@
     </ng-container>
     <ion-list *ngIf="tab == 'Details' && editing">
       <ion-item>
-        <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [src]="draft.image" alt=""></ion-thumbnail>
+        <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite !== false" alt=""></ion-thumbnail>
         <ion-input [(ngModel)]="draft.name" [readonly]="!!selected" labelPlacement="stacked"
                    [label]="'Car name' | translate"></ion-input>
         <input hidden type="file" #file accept="image/jpeg,image/png,image/webp" (change)="picture(file)">
@@ -59,6 +59,11 @@
         <ion-button *ngIf="draft.image" [disabled]="busy" fill="clear" color="danger" (click)="draft.image = ''">
           {{'Delete' | translate}}
         </ion-button>
+      </ion-item>
+      <ion-item *ngIf="draft.image">
+        <ion-toggle [checked]="draft.removeWhite !== false" (ionChange)="draft.removeWhite = $event.detail.checked">
+          {{'Remove white background' | translate}}
+        </ion-toggle>
       </ion-item>
       <ion-item>
         <ion-input [label]="'Short code' | translate" [maxlength]="codeLength" [(ngModel)]="draft.code"

@@ -164,7 +164,7 @@
       </ion-label>
     </ion-item>
     <ion-item>
-      <ion-thumbnail slot="start" *ngIf="images[controller] as image"><img [src]="image" alt=""></ion-thumbnail>
+      <ion-thumbnail slot="start" *ngIf="images[controller] as image"><img [carPhoto]="image" alt=""></ion-thumbnail>
       <input hidden type="file" #file accept="image/png,image/jpeg,image/webp" (change)="upload(file)">
       <ion-button fill="clear" (click)="file.click()">{{'Car image' | translate}} · #{{controller + 1}}</ion-button>
       <ion-button slot="end" *ngIf="images[controller]" color="danger" fill="clear" (click)="setImage('')">{{'Delete' | translate}}</ion-button>

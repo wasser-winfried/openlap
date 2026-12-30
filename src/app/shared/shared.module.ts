@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CarPhotoDirective } from './car-photo.directive';
 
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -13,6 +14,7 @@ import { StatsTableComponent } from './stats-table.component';
 
 @NgModule({
   declarations: [
+    CarPhotoDirective,
     CheckerboardComponent,
     GaugeComponent,
     OutlineComponent,
@@ -22,6 +24,7 @@ import { StatsTableComponent } from './stats-table.component';
     TimePipe
   ],
   exports: [
+    CarPhotoDirective,
     CheckerboardComponent,
     GaugeComponent,
     OutlineComponent,

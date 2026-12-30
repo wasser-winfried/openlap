@@ -240,6 +240,10 @@ export class LeaderboardComponent implements OnDestroy {
     return this.profiles.get(item.car?.trim())?.image || this.images[item.id];
   }
 
+  removeWhite(item: LeaderboardItem) {
+    return this.profiles.get(item.car?.trim())?.removeWhite !== false;
+  }
+
   carLabel(item: LeaderboardItem, compact = false) {
     const profile = this.profiles.get(item.car?.trim());
     const number = profile?.racingNumber?.trim().replace(/^#/, '');
