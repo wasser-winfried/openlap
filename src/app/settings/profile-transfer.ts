@@ -5,7 +5,7 @@ import { DriverDirectory, DriverProfile } from '../driver-directory';
 import { canonical } from '../shared/canonical';
 import type { Track } from '../services/tracks.service';
 import { parseProfileCsv } from './profile-csv';
-import { vehicleCodes } from '../vehicle-codes';
+import { vehicleCodeLength, vehicleCodes } from '../vehicle-codes';
 
 const name = z.string().trim().min(1);
 const lap = z.strictObject({driver: name, date: z.iso.datetime(), time: z.int().positive()}).optional();
@@ -21,7 +21,7 @@ const photo = z.url({protocol: /^https$/, hostname: /^(cdn\.shopify\.com|www\.ca
 const source = z.url({protocol: /^https$/, hostname: /^(carrera-toys\.com|www\.carreraslots\.com|www\.slotcar-union\.com)$/});
 const image = z.union([z.literal(''), z.string().regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/)]);
 export const vehicle = z.strictObject({
-  code: z.string().trim().toUpperCase().max(5).optional(),
+  code: z.string().trim().toUpperCase().max(vehicleCodeLength).optional(),
   name, values, image: z.union([image, photo]).optional(), photos: z.array(photo).optional(),
   manufacturer: text, model: text, article: text, series: text, scale: text, racingNumber: text,
   team: text, ean: text, sources: z.array(source).optional(), decoder: text

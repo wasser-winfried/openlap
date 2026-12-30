@@ -61,7 +61,7 @@
         </ion-button>
       </ion-item>
       <ion-item>
-        <ion-input [label]="'Short code' | translate" maxlength="5" [(ngModel)]="draft.code"
+        <ion-input [label]="'Short code' | translate" [maxlength]="codeLength" [(ngModel)]="draft.code"
                    [placeholder]="automaticCode || ('Automatic' | translate)" autocapitalize="characters"></ion-input>
         <ion-note slot="end" color="warning" *ngIf="codeTaken">{{'Short code already used' | translate}}</ion-note>
       </ion-item>

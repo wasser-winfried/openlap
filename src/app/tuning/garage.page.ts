@@ -8,7 +8,7 @@ import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { carImage } from './car-image';
 import { catalog, mergeProducts, Product, searchProducts } from './catalog';
 import { vehicleHistory } from './vehicle-history';
-import { vehicleCode, vehicleCodes } from '../vehicle-codes';
+import { vehicleCode, vehicleCodeLength, vehicleCodes } from '../vehicle-codes';
 
 @Component({
   templateUrl: 'garage.page.html',
@@ -24,6 +24,7 @@ export class GaragePage {
     return this.tuning.profiles;
   }
   selected = '';
+  readonly codeLength = vehicleCodeLength;
   private usedCodes = new Set<string>();
   editing = false;
   draft: Vehicle;
@@ -100,11 +101,11 @@ export class GaragePage {
   }
 
   get automaticCode() {
-    return this.draft.name.trim() ? vehicleCode(this.draft.name, this.usedCodes) : '';
+    return this.draft.model?.trim() || this.draft.name.trim() ? vehicleCode(this.draft, this.usedCodes) : '';
   }
 
   get code() {
-    return this.draft.code?.trim().toUpperCase().slice(0, 5) || this.automaticCode;
+    return this.draft.code?.trim().toUpperCase().slice(0, this.codeLength) || this.automaticCode;
   }
 
   get codeTaken() {

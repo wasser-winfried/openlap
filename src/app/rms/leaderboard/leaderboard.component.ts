@@ -201,6 +201,9 @@ export class LeaderboardComponent implements OnDestroy {
     const profile = this.profiles.get(item.car?.trim());
     const number = profile?.racingNumber?.trim().replace(/^#/, '');
     const label = compact && profile?.code ? profile.code : item.car;
+    if (compact && number && profile?.code?.split('-')[0].endsWith(number.padStart(2, '0'))) {
+      return label;
+    }
     return number ? `#${number} ${label}` : label;
   }
 

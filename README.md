@@ -27,9 +27,11 @@ In a nutshell, Open Lap lets you
 - **Garage** keeps the same car selected across **Details**, **Tuning**,
   **Controllers** and **History**. Switching tabs keeps unsaved edits.
   Select a vehicle tile in **Details** to edit it. Tiles show the saved
-  car image and a unique **Short code**. Open Lap suggests up to five
-  uppercase characters from the name, adding a number if needed. Override
-  the code in Details or clear it to use the suggestion. Existing codes
+  car image and a unique **Short code**. Open Lap combines the first three
+  letters or digits of the model (or car name) with the race number if
+  available: `POR07`, `POR23`, `POR123`. Duplicates get a suffix such as
+  `-2`. Enter up to eight characters in Details or clear the saved code
+  to use the current suggestion. Existing codes
   take priority when importing cars with conflicting codes.
   In portrait and strategy views the leaderboard uses this code in place
   of the car name when available. Use **New car** to create a car without changing controller
