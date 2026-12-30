@@ -71,6 +71,7 @@ export class GaragePage {
   }
 
   overview() {
+    this.tab = 'Details';
     this.select(this.find(this.selected) || this.profiles[0]);
     this.editing = false;
   }

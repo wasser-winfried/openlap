@@ -1,9 +1,13 @@
 <ion-header>
   <ion-toolbar>
-    <ion-buttons slot="start"><ion-back-button defaultHref="/"></ion-back-button></ion-buttons>
+    <ion-buttons slot="start">
+      <ion-button *ngIf="draft && (editing || tab != 'Details'); else back" [disabled]="busy" (click)="overview()">
+        {{'Overview' | translate}}
+      </ion-button>
+      <ng-template #back><ion-back-button defaultHref="/"></ion-back-button></ng-template>
+    </ion-buttons>
     <ion-title>{{'Garage' | translate}}</ion-title>
     <ion-buttons slot="end" *ngIf="tab == 'Details' && editing">
-      <ion-button [disabled]="busy" (click)="overview()">{{'Cancel' | translate}}</ion-button>
       <ion-button [disabled]="busy || !draft || !valid" (click)="save()">{{'Save' | translate}}</ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -15,7 +19,7 @@
       <ion-select-option *ngFor="let p of profiles" [value]="p.name">{{p.name}}</ion-select-option>
     </ion-select>
   </ion-item>
-  <ion-segment [(ngModel)]="tab" scrollable (ionChange)="content.scrollToTop()">
+  <ion-segment *ngIf="selected && (editing || tab != 'Details')" [(ngModel)]="tab" scrollable (ionChange)="content.scrollToTop()">
     <ion-segment-button *ngFor="let key of tabs" [value]="key">
       <ion-label>{{key | translate}}</ion-label>
     </ion-segment-button>
@@ -26,29 +30,35 @@
   <ng-container *ngIf="draft">
     <vehicle-tuning [hidden]="tab != 'Tuning'" [saved]="tuning" [vehicle]="find(selected)" [draftName]="draft.name"
                     (tuningChange)="stage($event)" (profileSave)="save($event)"></vehicle-tuning>
-    <ng-container *ngIf="tab == 'Details' && !editing">
+    <div class="profile-overview" *ngIf="tab == 'Details' && !editing">
       <ion-item lines="none">
         <ion-label>{{'Garage' | translate}} · {{profiles.length}}</ion-label>
+        <ion-button *ngIf="!profiles.length" slot="end" fill="clear" (click)="tab = 'Tuning'">
+          {{'Tuning' | translate}}
+        </ion-button>
         <ion-button slot="end" [disabled]="busy" (click)="edit()">
           <ion-icon slot="start" name="add"></ion-icon>{{'New car' | translate}}
         </ion-button>
       </ion-item>
-      <div class="profiles ion-padding">
-        <button type="button" class="profile" *ngFor="let car of profiles" [disabled]="busy" (click)="edit(car)">
+      <div class="profiles">
+        <button type="button" class="profile vehicle" *ngFor="let car of profiles | sortTiles" [title]="car.name" [disabled]="busy" (click)="edit(car)">
           <span class="identity">
-            <strong>{{car.name}}</strong>
-            <b>{{car.code}}</b>
-            <b *ngIf="car.racingNumber">#{{car.racingNumber}}</b>
+            <strong>{{car.code}}</strong>
             <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
           </span>
-          <img *ngIf="car.image" #photo loading="lazy" referrerpolicy="no-referrer" [src]="car.image" alt=""
-               (error)="photo.hidden = true">
-          <span *ngIf="car.manufacturer || car.model">{{car.manufacturer}} {{car.model}}</span>
-          <span *ngIf="car.series || car.scale">{{car.series}} {{car.scale}}</span>
-          <span *ngIf="car.team">{{car.team}}</span>
+          <span class="model">{{car.model || car.name}}</span>
+          <img *ngIf="car.image" loading="lazy" referrerpolicy="no-referrer" [carPhoto]="car.image"
+               [removeWhite]="car.removeWhite !== false" alt="">
+          <span *ngIf="car.racingNumber || car.team">
+            <ng-container *ngIf="car.racingNumber">#{{car.racingNumber}}</ng-container>
+            {{car.team}}
+          </span>
+          <span *ngIf="car.manufacturer || car.series">
+            {{car.manufacturer}} {{car.series != car.manufacturer ? car.series : ''}}
+          </span>
         </button>
       </div>
-    </ng-container>
+    </div>
     <ion-list *ngIf="tab == 'Details' && editing">
       <ion-item>
         <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite !== false" alt=""></ion-thumbnail>
