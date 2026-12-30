@@ -6,6 +6,7 @@ import { combineLatest, Subscription } from 'rxjs';
 import { AppService, I18nAlertService, I18nToastService, LoggingService } from '../services';
 import { AppSettings, RaceOptions } from '../app-settings';
 import { DriverDirectory } from '../driver-directory';
+import { describeProfile } from '../tuning/car-image';
 import { Championship, ChampionshipEvent, defaultPoints, EventSetup, eventStandings, EventResult, newId, raceSummary, RaceTemplate, seasonStandings } from './championship';
 import { championshipStatistics } from './championship-statistics';
 import { RaceBreakService } from './race-break.service';
@@ -155,9 +156,7 @@ export class ChampionshipsPage {
     this.previewText = null;
   }
 
-  describeProfile(value: unknown) {
-    return JSON.stringify(value, (_, v) => typeof v == 'string' && v.startsWith('data:image/') ? 'JPEG' : v);
-  }
+  readonly describeProfile = describeProfile;
 
   async confirmImport() {
     if (!this.canImport) {

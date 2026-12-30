@@ -116,6 +116,7 @@ export interface Vehicle {
   code?: string;
   values: Tuning;
   image?: string;
+  removeWhite?: boolean;
   photos?: string[];
   manufacturer?: string;
   model?: string;

@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { AppSettings, defaultPresets } from '../app-settings';
 import { AppService, I18nToastService, LoggingService, TracksService } from '../services';
 import { canonical } from '../shared/canonical';
+import { describeProfile } from '../tuning/car-image';
 import type { ProfileData, previewProfiles } from './profile-transfer';
 
 @Component({
@@ -89,13 +90,11 @@ export class ProfileTransferPage {
     return conflicts.every(c => c.choice) && (additions.length > 0 || conflicts.some(c => c.choice == 'file'));
   }
 
-  describe(value: unknown) {
-    return JSON.stringify(value, (_, v) => typeof v == 'string' && v.startsWith('data:image/') ? 'JPEG' : v);
-  }
+  readonly describe = describeProfile;
 
   localImage(value: unknown) {
     const image = value && typeof value == 'object' && 'image' in value ? value.image : value;
-    return typeof image == 'string' && image.startsWith('data:image/jpeg;') ? image : undefined;
+    return typeof image == 'string' && /^data:image\/(jpeg|png);/.test(image) ? image : undefined;
   }
 
   cancel() {
