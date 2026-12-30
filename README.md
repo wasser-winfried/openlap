@@ -129,6 +129,19 @@ In a nutshell, Open Lap lets you
   The selection is remembered. **None** disables track records. A running
   session keeps its track, including the original name and length, until
   restart. Clearing records does not delete saved sessions.
+- **Settings → Display** stores layout preferences on this device, separately from race
+  and championship data. Automatic uses the viewport: mobile below 600 px wide or
+  500 px high, tablet below 1200 px wide, otherwise desktop. Select **TV** manually
+  for viewing at a distance, including on Full HD or 4K displays.
+- Adjust text size (75–150%), row density and car images independently of the
+  leaderboard profile. **Fit all drivers** limits text size to the available area.
+  On phones, some columns are omitted; tap a driver for details. Scroll within the
+  leaderboard when the rows or timing columns cannot fit at a readable size.
+- Race controls are visible by default. Automatic hiding applies during a running
+  session; use the game controller button in the header to show them again.
+  Enable fullscreen in Display or the race menu. Browsers require a user gesture
+  to re-enter after a reload or exit; the header shortcut remains available.
+  Android keeps its automatic landscape fullscreen behavior.
 - The race menu offers **Classic**, **Compact**, **Extended** (default) and **Strategy**.
   **Compact** restores the original driver-only leaderboard: driver codes
   in portrait, numbers and names in landscape, and the original lap detail
