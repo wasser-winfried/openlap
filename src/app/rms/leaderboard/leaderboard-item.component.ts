@@ -16,7 +16,7 @@ import { LeaderboardItem } from './leaderboard.component';
 export class LeaderboardItemComponent {
   @Input() fields: string[];
   @Input() extended = false;
-  @Input() compact = false;
+  @Input() abbreviate = false;
   @Input() pitAdvice: 'Box this lap' | 'No stop' | null;
   @Input() clock: Observable<number>;
   @Input() item: LeaderboardItem;
@@ -26,13 +26,17 @@ export class LeaderboardItemComponent {
   @Input() ranked: LeaderboardItem[];
   @Input() best: number[];
 
+  get driverLabel() {
+    return this.abbreviate && this.item.driver.code ? this.item.driver.code : this.item.driver.name;
+  }
+
   get primary() {
-    return this.car && (this.nameMode == 'car' || this.nameMode == 'carDriver') ? this.car : this.item.driver.name;
+    return this.car && (this.nameMode == 'car' || this.nameMode == 'carDriver') ? this.car : this.driverLabel;
   }
 
   get secondary() {
     if (this.car) {
-      return this.nameMode == 'carDriver' ? this.item.driver.name : this.nameMode == 'driverCar' ? this.car : null;
+      return this.nameMode == 'carDriver' ? this.driverLabel : this.nameMode == 'driverCar' ? this.car : null;
     }
     return null;
   }

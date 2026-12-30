@@ -15,9 +15,9 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="race-screen">
   <ng-container *ngIf="mode == 'practice' || (cu | async)">
-    <ion-item *ngIf="tracks.tracks | async as data">
+    <ion-item class="track" *ngIf="tracks.tracks | async as data">
       <ion-select *ngIf="mode == 'practice' && !trackLocked; else currentTrack"
                   [label]="'Track' | translate" [value]="data.active" (ionChange)="tracks.select($event.detail.value)"
                   [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
@@ -38,22 +38,24 @@
       </ion-button>
     </ion-item>
   </ng-container>
-  <div *ngIf="cu | async; else nocu">
-    <div *ngIf="breakEvent" class="ion-padding-horizontal">
+  <ng-container *ngIf="cu | async; else nocu">
+    <div *ngIf="breakEvent" class="break-grid ion-padding-horizontal">
       <race-break [eventId]="breakEvent"></race-break>
-      <ng-container *ngIf="countdown.eventId == breakEvent && nextGrid?.assignments?.length">
+      <div *ngIf="countdown.eventId == breakEvent && nextGrid?.assignments?.length">
         <strong>{{'Next race' | translate}}</strong>
         <p *ngFor="let row of nextGrid.assignments; index as i">
           #{{i + 1}} · {{row.car || '—'}} · {{row.driver || '—'}}
         </p>
         <p *ngIf="nextGrid.waiting?.length">{{'Waiting drivers' | translate}}: {{nextGrid.waiting.join(', ')}}</p>
-      </ng-container>
+      </div>
     </div>
-    <leaderboard [mode]="mode" [view]="options?.leaderboard" [items]="items | async" [pitlane]="pitlane | async" [sectors]="sectors | async"
-                 [nameMode]="options?.leaderboardName"
-                 (incidentChange)="session.changeIncidents($event.id, $event.delta)">
-    </leaderboard>
-  </div>
+    <div class="board-space">
+      <leaderboard [mode]="mode" [view]="options?.leaderboard" [items]="items | async" [pitlane]="pitlane | async" [sectors]="sectors | async"
+                   [nameMode]="options?.leaderboardName" [penaltyMs]="session?.options?.penaltyMs"
+                   (incidentChange)="session.changeIncidents($event.id, $event.delta)">
+      </leaderboard>
+    </div>
+  </ng-container>
   <ng-template #nocu>
     <div class="ion-padding">
       <h1 translate>Welcome to Open Lap!</h1>

@@ -1,32 +1,43 @@
-<ng-container *ngIf="fields as columns">
+<div *ngIf="fields as columns" class="board" [class.fit]="display.options().fit"
+     [attr.data-images]="imageSize" [class.narrow]="display.narrow()"
+     [class.incidents]="inlineIncidents" [style.--columns]="boardWidth(columns)"
+     [style.--rows]="(items?.length || 1) + 1" [style.--row-height]="rowHeight">
+<div class="line">
 <leaderboard-head class="row" [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
                   [class.compact]="compact" [extended]="extended" [fields]="columns" [pos]="true"></leaderboard-head>
+    <span class="incident-title" *ngIf="inlineIncidents">{{'Incidents' | translate}}</span>
+</div>
 <ng-container *ngFor="let item of items; odd as isOddRow; trackBy: controllerId">
+    <div class="line" [ngClass]="isOddRow ? 'odd' : 'even'">
     <leaderboard-item class="row" (click)="showDetails(item)"
                       [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
-                      [class.compact]="compact" [compact]="compact" [extended]="extended" [clock]="clock"
+                      [class.compact]="compact" [extended]="extended" [clock]="clock"
                       [pitAdvice]="view == 'compactPlus' ? pitAdvice(item) : null"
-                      [nameMode]="nameMode" [car]="carLabel(item, compactIdentity)" [image]="image(item)"
+                      [nameMode]="nameMode" [car]="carLabel(item, compactIdentity)" [image]="imageSize == 'off' ? null : image(item)"
+                      [abbreviate]="compactIdentity"
                       [ngClass]="isOddRow ? 'odd' : 'even'"
                       [fields]="columns" [item]="item" [ranked]="ranked" [best]="best">
     </leaderboard-item>
+    <ng-container *ngIf="inlineIncidents">
+        <ng-container *ngTemplateOutlet="incidents; context: {$implicit: item}"></ng-container>
+    </ng-container>
+    </div>
     <div class="telemetry" *ngIf="view == 'strategy' && pitlane && item.range != null"
          [ngClass]="isOddRow ? 'odd' : 'even'" (click)="showDetails(item)">
         <ng-container *ngTemplateOutlet="stats; context: {$implicit: item}"></ng-container>
     </div>
-    <ng-container *ngIf="!compact">
-        <ng-container *ngTemplateOutlet="incidents; context: {$implicit: item}"></ng-container>
-    </ng-container>
 </ng-container>
-</ng-container>
+</div>
 <ng-template #incidents let-item>
     <div class="race-info" *ngIf="item.incidents != null">
         <ion-buttons>
-            {{'Incidents' | translate}}
+            <span *ngIf="compact || display.phonePortrait()">{{'Incidents' | translate}}</span>
             <ion-button [disabled]="allFinished || !item.incidents"
+                        [attr.aria-label]="item.driver.name + ' · ' + ('Incidents' | translate) + ' −'"
                         (click)="incidentChange.emit({id: item.id, delta: -1})">−</ion-button>
-            {{item.incidents}}
+            <span>{{item.incidents}}<small *ngIf="penaltyMs && !display.narrow()">+{{item.incidents * penaltyMs / 1000 | number:'1.0-3'}} s</small></span>
             <ion-button [disabled]="allFinished"
+                        [attr.aria-label]="item.driver.name + ' · ' + ('Incidents' | translate) + ' +'"
                         (click)="incidentChange.emit({id: item.id, delta: 1})">+</ion-button>
         </ion-buttons>
     </div>
@@ -54,7 +65,7 @@
                 <ng-container *ngTemplateOutlet="incidents; context: {$implicit: detail}"></ng-container>
             </ng-container>
             <div class="telemetry" *ngIf="detail && !compact">
-                <img *ngIf="image(detail) as src" referrerpolicy="no-referrer" [src]="src" [alt]="detail.car || detail.driver.name">
+                <img *ngIf="display.options().images != 'off' && image(detail) as src" referrerpolicy="no-referrer" [src]="src" [alt]="detail.car || detail.driver.name">
                 <span>{{'Controller' | translate}} {{detail.id + 1}}</span>
                 <span *ngIf="detail.car">{{carLabel(detail)}}</span>
                 <ng-container *ngTemplateOutlet="stats; context: {$implicit: detail, modal: true}"></ng-container>
@@ -89,9 +100,9 @@
             <span *ngIf="modal">{{'Range' | translate}} {{item.range | number:'1.1-1'}} {{'Laps' | translate}}</span>
             <span *ngIf="pitAdvice(item) == 'No stop'">{{'No stop' | translate}}</span>
             <span *ngIf="item.stops > 0">{{'Pit stops' | translate}}: {{item.stops}}</span>
-            <ion-text color="warning" *ngIf="pitAdvice(item) == 'Box this lap'">
+            <span class="pit-warning" *ngIf="pitAdvice(item) == 'Box this lap'">
                 {{'Box this lap' | translate}}
-            </ion-text>
+            </span>
         </ng-container>
     </ng-container>
 </ng-template>

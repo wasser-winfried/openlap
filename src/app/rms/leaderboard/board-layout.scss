@@ -1,0 +1,105 @@
+.pit-warning {
+  color: var(--ion-color-warning);
+}
+
+.board {
+  --incident-width: 0px;
+  --available: calc(100cqw - var(--incident-width) - 4px);
+  --width-size: calc(var(--available) / var(--columns));
+  --height-size: calc((100cqh / var(--rows) - 2px) / var(--row-height));
+  --cell-padding: var(--row-padding, 0.16em);
+  --target: calc(var(--width-size) * var(--board-scale) * var(--display-scale));
+  font-size: max(13px, var(--target));
+  min-width: calc(var(--columns) * 1em + var(--incident-width));
+  font-variant-numeric: tabular-nums;
+
+  &.fit {
+    font-size: max(13px, min(var(--target), var(--height-size), var(--width-size)));
+  }
+  &.incidents {
+    --incident-width: clamp(104px, 12cqw, 360px);
+  }
+  &.incidents.narrow {
+    --incident-width: 84px;
+  }
+  &[data-images="small"] {
+    --image-width: 1.9em;
+    --image-height: 0.95em;
+  }
+  &[data-images="large"] {
+    --image-width: 3.4em;
+    --image-height: 1.35em;
+  }
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2px;
+  .row {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    align-items: center;
+  }
+
+  &.odd { background: var(--ion-color-step-100); }
+  &.even { background: var(--ion-color-step-200); }
+}
+
+@container (max-width: 599px) {
+  .board .telemetry {
+    padding-block: 0.1em;
+    column-gap: 0.5em;
+  }
+  .board.incidents.narrow {
+    --incident-width: 0px;
+    .line { flex-wrap: wrap; }
+    .line .row { flex-basis: 100%; }
+    .race-info {
+      width: 100%;
+      ion-buttons { justify-content: flex-end; }
+    }
+
+    @supports not (width: 1cqw) {
+      .board, .board.fit {
+        font-size: max(13px, calc(100vw / var(--columns) * var(--display-scale)));
+      }
+    }
+    .incident-title { display: none; }
+  }
+}
+
+@container (max-height: 270px) {
+  .board.fit {
+    --cell-padding: 0;
+    .line { margin-bottom: 1px; }
+  }
+}
+
+.incident-title, .race-info {
+  width: var(--incident-width);
+  text-align: center;
+}
+.incident-title {
+  font-size: clamp(10px, 0.65em, 2cqw);
+  overflow-wrap: anywhere;
+}
+.race-info {
+  ion-buttons {
+    justify-content: space-evenly;
+  }
+  ion-button {
+    --padding-start: 0;
+    --padding-end: 0;
+    margin: 0;
+    width: max(32px, 1em);
+    height: max(34px, 1.2em);
+    font-size: inherit;
+  }
+  small {
+    display: block;
+    font-size: max(10px, 0.5em);
+    white-space: nowrap;
+  }
+}

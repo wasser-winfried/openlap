@@ -1,40 +1,9 @@
-@media (orientation: portrait) {
-    :host {
-        font-size: 3vw;
-    }
-}
-
-@media (orientation: landscape) {
-    :host {
-        font-size: 2.5vw;
-    }
-    ion-modal {
-        :host {
-            font-size: 1.5em !important;
-        }
-    }
-}
-
 :host {
     display: block;
     width: 100%;
 }
 leaderboard-head {
     margin: 0 2px;
-}
-leaderboard-item {
-    margin: 0 2px 4px 2px;
-}
-.race-info {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 0 0.5em 0.25em;
-    font-size: 0.9em;
-
-    ion-buttons {
-        flex-shrink: 0;
-    }
 }
 leaderboard-lap {
     margin: 0 2px 4px 2px;
@@ -57,7 +26,7 @@ leaderboard-lap {
 .cell {
     flex-grow: 0;
     flex-shrink: 1;
-    padding: 0.25em;
+    padding: var(--cell-padding, 0.25em) 0.15em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -73,7 +42,7 @@ leaderboard-lap {
     width: 1.8em;
 }
 .controller {
-    width: 2.2em;
+    width: var(--image-width, 2.2em);
     text-align: center;
     padding: 0;
     flex-shrink: 0;
@@ -83,12 +52,12 @@ leaderboard-lap {
     img {
         display: block;
         width: 100%;
-        height: 1.1em;
+        height: var(--image-height, 1.1em);
         object-fit: contain;
     }
 }
 .identity {
-    flex: 1 0 6em;
+    flex: 1 1 6em;
     line-height: 1.12;
     span, small {
         display: block;
@@ -135,9 +104,6 @@ leaderboard-lap {
         object-fit: contain;
     }
 
-    &.odd, &.even {
-        margin: -4px 2px 4px;
-    }
 }
 .sector1, .sector2, .sector3 {
     text-align: right;
@@ -160,15 +126,8 @@ leaderboard-lap {
     .time {
         min-width: 5em;
     }
-    @media (orientation: portrait) {
-        &.sectors {
-            font-size: 0.8em;
-        }
-    }
 }
 :host(.extended), :host(.vehicles) {
-    font-size: 0.9em;
-
     .cell {
         padding-inline: 0.12em;
     }
@@ -190,7 +149,7 @@ leaderboard-lap {
     }
     .cell:not(.identity) small {
         grid-row: 2;
-        font-size: 0.5em;
+        font-size: max(10px, 0.55em);
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
     }

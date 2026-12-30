@@ -32,6 +32,7 @@ const compare = {
 
 @Component({
     templateUrl: 'rms.page.html',
+    styleUrls: ['rms.page.scss'],
     standalone: false
 })
 export class RmsPage implements OnDestroy, OnInit {

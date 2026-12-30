@@ -6,6 +6,7 @@ import { Subscription, timer } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { AppSettings, Options, Tuning, Vehicle } from '../../app-settings';
+import { DisplayService } from '../../services/display.service';
 import type { Telemetry } from '../telemetry';
 
 const FIELDS = [{
@@ -72,7 +73,7 @@ interface LeaderboardDetail extends LeaderboardItem {
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'leaderboard',
-    styleUrls: ['leaderboard.component.scss'],
+    styleUrls: ['leaderboard.component.scss', 'board-layout.scss'],
     templateUrl: 'leaderboard.component.html',
     standalone: false
 })
@@ -91,6 +92,7 @@ export class LeaderboardComponent implements OnDestroy {
   @Input() view: Options['leaderboard'];
 
   @Input() nameMode: Options['leaderboardName'];
+  @Input() penaltyMs = 0;
 
   readonly clock = timer(0, 250).pipe(map(() => Date.now()));
 
@@ -152,23 +154,58 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   get compactIdentity() {
-    return this.view == 'strategy' || this.platform.isPortrait();
+    return this.compact ? this.platform.isPortrait() : this.display.narrow() ||
+      (this.display.mode() == 'tablet' && this.platform.isPortrait());
+  }
+
+  get imageSize() {
+    const size = this.display.options().images;
+    if (size != 'auto') {
+      return size;
+    }
+    if (this.display.narrow()) {
+      return 'off';
+    }
+    return this.display.mode() == 'tv' ? 'large' : this.display.mode() == 'tablet' ? 'small' : 'medium';
+  }
+
+  get inlineIncidents() {
+    return !this.compact && this.items?.some(item => item.incidents != null);
+  }
+
+  get rowHeight() {
+    const {density, fit} = this.display.options();
+    const spacing = density == 'auto' ? (this.display.narrow() ? 'compact' : 'normal') : density;
+    const height = this.extended || (!this.compact && this.nameMode != 'driver') ? 2.3 : 1.8;
+    return height + (spacing == 'compact' ? 0 : spacing == 'spacious' ? 0.65 : 0.25) +
+      (fit && this.view == 'strategy' && this.pitlane ? 1.35 : 0);
+  }
+
+  boardWidth(columns: string[]) {
+    const widths: Record<string, number> = {
+      number: 1.8, name: 6, code: 3.6, controller: this.imageSize == 'large' ? 3.4 : 2.2,
+      identity: this.compactIdentity ? 5.6 : 8, time: 5.6, laps: 2.5, pits: 2.4, fuel: 4.6, status: 2.4
+    };
+    return columns.reduce((sum, field) => sum + (widths[field] ?? 4.5), 2);
   }
 
   get fields() {
-    const vehicles = !this.compact && this.nameMode != 'driver' && this.items?.some(item => item.car || this.image(item));
+    const vehicles = !this.compact && this.nameMode != 'driver' &&
+      this.items?.some(item => item.car || (this.imageSize != 'off' && this.image(item)));
     const identity = vehicles ? ['controller', 'identity'] :
       this.compactIdentity ? ['code'] : ['number', 'name'];
-    if (this.view == 'strategy') {
-      return [...identity, ...(this.mode == 'race' ? ['time'] : []), 'bestlap', 'laps',
-        ...(this.pitlane ? ['pits', 'fuel'] : []), 'status'];
-    }
     const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.sectors ? 1 : 0];
-    const fields = [...identity, ...f.split(/\s+/)];
+    const fields = this.view == 'strategy' ?
+      [...identity, ...(this.mode == 'race' ? ['time'] : []), 'bestlap', 'laps',
+        ...(this.pitlane ? ['pits', 'fuel'] : []), 'status'] : [...identity, ...f.split(/\s+/)];
     if (this.view == 'compactPlus' && !fields.includes('bestlap')) {
       fields.splice(fields.indexOf('time') + 1, 0, 'bestlap');
     }
-    return fields;
+    if (this.compact || !this.display.narrow()) {
+      return fields;
+    }
+    const omit = this.display.phonePortrait() ? ['int', 'gap', 'lastlap', 'pits'] : ['int', 'gap'];
+    return fields.filter(field => !omit.includes(field));
   }
 
   get detailFields() {
@@ -190,7 +227,7 @@ export class LeaderboardComponent implements OnDestroy {
   private profiles = new Map<string, Vehicle>();
   private images: string[] = [];
 
-  constructor(ref: ChangeDetectorRef, private platform: Platform, settings: AppSettings) {
+  constructor(ref: ChangeDetectorRef, private platform: Platform, settings: AppSettings, public display: DisplayService) {
     this.subscription = platform.resize.subscribe(() => ref.markForCheck());
     this.subscription.add(settings.getTuning().subscribe(tuning => {
       this.profiles = new Map(tuning.profiles.map(car => [car.name, car]));

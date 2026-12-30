@@ -1,0 +1,32 @@
+ion-footer[hidden] {
+  display: none !important;
+}
+
+.race-screen::part(scroll) {
+  display: flex;
+  flex-direction: column;
+}
+
+.track, .break-grid {
+  flex: none;
+}
+
+.track {
+  --min-height: clamp(32px, 5vh, 72px);
+  font-size: var(--display-text);
+}
+
+.board-space {
+  flex: 1 0 8rem;
+  container-type: size;
+  overflow: auto;
+}
+
+@media (max-height: 500px) {
+  ion-toolbar {
+    --min-height: 40px;
+  }
+  .track ion-label {
+    margin-block: 2px;
+  }
+}
