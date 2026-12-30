@@ -21,6 +21,7 @@ export interface RaceRecord {
   savedAt: string;
   options: RaceOptions;
   qualifyingDriver?: string;
+  track?: {id: string, name: string, length?: number};
   event?: {id: string, name: string, championship: string};
   results: LeaderboardItem[];
 }

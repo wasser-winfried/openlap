@@ -8,6 +8,7 @@ const count = z.int().nonnegative();
 const flag = z.boolean();
 const date = z.iso.datetime();
 const timing = z.array(z.number().nullable());
+const level = count.max(15).optional();
 const options = z.strictObject({
   mode: z.literal('race'), laps: count, time: count, pause: flag.optional(), slotmode: flag.optional(),
   stopfin: flag, drivers: z.int().min(1).max(6).optional(), auto: flag, pace: flag, minLapTime: count,
@@ -27,6 +28,7 @@ const result = z.strictObject({
   id: count.max(7), position: count.max(7),
   driver: z.strictObject({name, code: z.string(), color: z.string(), controllerName: z.string().optional()}),
   car: z.string().optional(), incidents: count.optional(), time: count.nullish(), laps: count,
+  setup: z.strictObject({speed: level, brake: level, fuel: level}).optional(),
   last: timing, best: timing, times: z.array(z.array(count.nullable()).min(1)), finished: flag,
   fuel: z.number().optional(), pit: flag.optional(), pits: count.optional(), sector: count.optional(),
   gridpos: count.optional(), refuel: flag.optional(),
@@ -38,6 +40,7 @@ const result = z.strictObject({
 const heat = z.strictObject({
   id: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z-[a-z0-9]+$/),
   startedAt: date, savedAt: date, options, event: z.strictObject({id: name, name, championship: name}),
+  track: z.strictObject({id: name, name, length: z.number().positive().optional()}).optional(),
   results: z.array(result).min(1).max(8)
 }).refine(record => unique(record.results.map(item => item.id)) && record.results.some(item => item.laps > 0) &&
   record.results.every((item, i) => item.position == i && (!record.options.countIncidents || item.incidents != null)));
