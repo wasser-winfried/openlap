@@ -9,6 +9,7 @@ import { SharedModule } from '../shared';
 
 import { AboutPage } from './about.page';
 import { ConnectionPage } from './connection.page';
+import { DisplayPage } from './display.page';
 import { firmwareCanDeactivateGuard } from './firmware.page';
 import { FirmwarePage } from './firmware.page';
 import { LicensesPage } from './licenses.page';
@@ -25,6 +26,10 @@ const routes: Routes = [
   {
     path: '',
     component: SettingsPage
+  },
+  {
+    path: 'display',
+    component: DisplayPage
   },
   {
     path: 'profiles',
@@ -73,6 +78,7 @@ const routes: Routes = [
   declarations: [
     AboutPage,
     ConnectionPage,
+    DisplayPage,
     FirmwarePage,
     LicensesPage,
     LoggingMenu,

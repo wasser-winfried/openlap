@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/settings"></ion-back-button></ion-buttons>
+    <ion-title>{{'Display' | translate}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <ion-list *ngIf="display.options() as options">
+    <ion-item *ngFor="let selector of selectors">
+      <ion-select [label]="selector.label | translate" [value]="options[selector.key]" [disabled]="display.saving"
+                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate"
+                  (ionChange)="select(selector.key, $event.detail.value)">
+        <ion-select-option *ngFor="let choice of selector.choices" [value]="choice[0]">
+          {{choice[1] | translate}}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-range [min]="75" [max]="150" [step]="5" [snaps]="true" [ticks]="false" [pin]="true"
+                 labelPlacement="stacked" [label]="('Font size' | translate) + ' · ' + options.scale + '%'"
+                 [value]="options.scale" [disabled]="display.saving" (ionChange)="display.save({scale: +$event.detail.value})">
+      </ion-range>
+    </ion-item>
+    <ion-item>
+      <ion-toggle [checked]="options.fit" [disabled]="display.saving" (ionChange)="display.save({fit: $event.detail.checked})">
+        {{'Fit all drivers' | translate}}
+      </ion-toggle>
+    </ion-item>
+    <ion-item *ngIf="display.canFullscreen">
+      <ion-toggle [checked]="display.fullscreen()" [disabled]="display.saving" (ionChange)="display.toggleFullscreen()">
+        {{'Fullscreen' | translate}}
+      </ion-toggle>
+    </ion-item>
+  </ion-list>
+</ion-content>
