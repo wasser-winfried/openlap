@@ -1,21 +1,29 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 
 import { PopoverController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 
-import { Observable, firstValueFrom, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 
-import { AppSettings, Driver, Options, Tuning, TuningSettings } from '../app-settings';
-import { AppService, ControlUnitService, I18nAlertService, I18nToastService, LoggingService } from '../services';
+import { AppSettings, defaultPresets, defaultTuning, Driver, Options, Tuning, TuningSettings, Vehicle } from '../app-settings';
+import { AppService, AssignmentPickerService, ControlUnitService, GarageService, I18nAlertService, I18nToastService, LoggingService } from '../services';
 
 import { TuningMenu } from './tuning.menu';
+import { carImage } from './car-image';
 
 @Component({
-    templateUrl: 'tuning.page.html',
+    selector: 'vehicle-tuning',
+    templateUrl: 'tuning.component.html',
     standalone: false
 })
-export class TuningPage implements OnInit {
+export class TuningComponent implements OnChanges {
+
+  @Input() saved: TuningSettings;
+  @Input() vehicle: Vehicle;
+  @Input() draftName: string;
+  @Output() tuningChange = new EventEmitter<Omit<TuningSettings, 'profiles'>>();
+  @Output() profileSave = new EventEmitter<{name: string, values: Tuning}>();
 
   connected: Observable<boolean>;
 
@@ -26,17 +34,15 @@ export class TuningPage implements OnInit {
   orientation: Observable<string>;
 
   models: (Tuning & {id: number})[] = [];
-  profiles: TuningSettings['profiles'] = [];
   images: string[] = [];
   presets: TuningSettings['presets'] = [];
   preset = '';
   controller = 0;
-  profile = '';
-  private pending = Promise.resolve();
 
   locked = false;
 
-  type = 'speed';
+  type: keyof Tuning = 'speed';
+  defaults: Tuning;
 
   readonly placeholder = 'Driver {{number}}';
 
@@ -53,8 +59,8 @@ export class TuningPage implements OnInit {
   }
 
   constructor(private logger: LoggingService, private cu: ControlUnitService, private popover: PopoverController,
-    private alert: I18nAlertService, private toast: I18nToastService, app: AppService, private settings: AppSettings,
-    private translate: TranslateService
+    private alert: I18nAlertService, private toast: I18nToastService, app: AppService, settings: AppSettings,
+    private translate: TranslateService, public garage: GarageService, private picker: AssignmentPickerService
   ) {
     this.connected = cu.pipe(
       switchMap(cu => cu ? cu.getState() : of('disconnected')),
@@ -65,15 +71,14 @@ export class TuningPage implements OnInit {
     this.orientation = app.orientation;
   }
 
-  async ngOnInit() {
-    const saved = await firstValueFrom(this.settings.getTuning());
-    this.profiles = saved.profiles;
+  ngOnChanges(changes: SimpleChanges) {
+    if (!changes['saved']) {
+      return;
+    }
+    const saved = this.saved;
+    this.defaults = defaultTuning(saved);
     this.images = saved.images ?? [];
-    this.presets = saved.presets ?? [
-      {name: this.translate.instant('Beginner'), speed: 6, brake: 15},
-      {name: this.translate.instant('Intermediate'), speed: 11, brake: 11},
-      {name: this.translate.instant('Expert'), speed: 15, brake: 8}
-    ];
+    this.presets = saved.presets ?? defaultPresets(key => this.translate.instant(key));
     this.models = Array.from({length: 6}, (_, id) => {
       const values = saved.controllers[id];
       return {id, speed: values?.speed ?? null, brake: values?.brake ?? null,
@@ -83,97 +88,62 @@ export class TuningPage implements OnInit {
 
   private save() {
     const controllers = this.models.map(({speed, brake, fuel}) => ({speed, brake, fuel}));
-    const {profiles, images, presets} = this;
-    this.pending = this.pending.then(() => this.settings.setTuning({controllers, profiles, images, presets})).catch(error => {
-      this.logger.error('Saving tuning', error);
-      this.toast.showLongCenter('Could not save settings');
-    });
+    this.tuningChange.emit({controllers, images: this.images, presets: this.presets, defaults: {...this.defaults}});
+  }
+
+  reset(id: number) {
+    Object.assign(this.models[id], this.defaults, {fuel: id < 4 ? this.defaults.fuel : null});
+    this.save();
+  }
+
+  clearDefault() {
+    this.defaults[this.type] = null;
+    this.save();
   }
 
   configured(values: Tuning) {
     return values.speed != null || values.brake != null || values.fuel != null;
   }
 
-  saveProfile() {
-    this.alert.show({
-      header: 'Car name',
-      inputs: [{name: 'name', value: this.profile}],
-      buttons: [{text: 'Cancel', role: 'cancel'}, {
-        text: 'Save',
-        handler: ({name}: {name: string}) => {
-          name = name?.trim();
-          if (!name) {
-            return false;
-          }
-          const {speed, brake, fuel} = this.models[this.controller];
-          const previous = this.profiles.find(p => p.name == name);
-          const values = {speed, brake, fuel: this.controller < 4 ? fuel : previous?.values.fuel ?? null};
-          this.profiles = [...this.profiles.filter(p => p.name != name), {name, values, image: previous?.image}];
-          this.profile = name;
-          this.save();
-          return true;
-        }
-      }]
-    });
+  async saveProfile() {
+    const name = await this.picker.pick('car', this.vehicle?.name || this.draftName?.trim(), [], {saveSetup: true});
+    if (name) {
+      const {speed, brake, fuel} = this.models[this.controller];
+      const previous = this.saved.profiles.find(p => p.name == name);
+      const defaults = previous ? undefined : this.defaults;
+      const values = {
+        speed: speed ?? defaults?.speed ?? null,
+        brake: brake ?? defaults?.brake ?? null,
+        fuel: (this.controller < 4 ? fuel : previous?.values.fuel) ?? defaults?.fuel ?? null
+      };
+      this.profileSave.emit({name, values});
+    }
   }
 
   loadProfile() {
-    const {values} = this.profiles.find(p => p.name == this.profile);
+    const {values} = this.vehicle;
     Object.assign(this.models[this.controller], values, {fuel: this.controller < 4 ? values.fuel : null});
     this.save();
   }
 
-  deleteProfile() {
-    this.alert.show({
-      header: 'Delete', message: this.profile,
-      buttons: [{text: 'Cancel', role: 'cancel'}, {text: 'OK', handler: () => {
-        this.profiles = this.profiles.filter(p => p.name != this.profile);
-        this.profile = '';
-        this.save();
-      }}]
-    });
-  }
-
-  get profileImage() {
-    return this.profiles.find(p => p.name == this.profile)?.image;
-  }
-
-  async upload(input: HTMLInputElement, profile?: string) {
+  async upload(input: HTMLInputElement) {
     const file = input.files?.[0];
     if (!file) {
       return;
     }
     input.value = '';
     const id = this.controller;
-    const url = URL.createObjectURL(file);
     try {
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-        throw new Error('Expected a JPEG, PNG or WebP image up to 10 MB');
-      }
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      const scale = Math.min(1, 320 / image.width, 200 / image.height);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(image.width * scale));
-      canvas.height = Math.max(1, Math.round(image.height * scale));
-      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-      this.setImage(canvas.toDataURL('image/jpeg', 0.85), profile, id);
+      this.setImage(await carImage(file), id);
     } catch (error) {
       this.logger.error('Loading car image', error);
       this.toast.showLongCenter('Could not load image');
-    } finally {
-      URL.revokeObjectURL(url);
     }
   }
 
-  setImage(image: string, profile?: string, id = this.controller) {
-    if (profile) {
-      this.profiles = this.profiles.map(p => p.name == profile ? {...p, image} : p);
-    } else {
-      this.images = [...this.images];
-      this.images[id] = image;
-    }
+  setImage(image: string, id = this.controller) {
+    this.images = [...this.images];
+    this.images[id] = image;
     this.save();
   }
 
@@ -237,13 +207,18 @@ export class TuningPage implements OnInit {
     });
   }
 
-  update(type: keyof Tuning, event: {detail: {value: unknown}}, id?: number, cuMode = false) {
+  update(type: keyof Tuning, event: {detail: {value: unknown}}, id?: number | 'default', cuMode = false) {
     const level = event.detail.value;
     if (typeof level != 'number' || !Number.isInteger(level) || level < (cuMode ? 1 : 0) || level > (cuMode ? 10 : 15)) {
       this.logger.error('Invalid tuning level', level);
       return;
     }
     const value = cuMode ? this.fromCU[type][level] : level;
+    if (id == 'default') {
+      this.defaults[type] = value;
+      this.save();
+      return;
+    }
     for (let model of (id !== undefined ? [this.models[id]] : this.models)) {
       if (type != 'fuel' || model.id < 4) {
         this.logger.debug('Set', type, 'to', value, 'for', model.id);

@@ -7,15 +7,14 @@ import { IonicModule } from '@ionic/angular';
 import { SharedModule } from '../shared';
 
 import { TuningMenu } from './tuning.menu';
-import { TuningPage } from './tuning.page';
+import { TuningComponent } from './tuning.component';
+import { GaragePage } from './garage.page';
 
 @NgModule({
   declarations: [
+    GaragePage,
     TuningMenu,
-    TuningPage
-  ],
-  exports: [
-    TuningPage
+    TuningComponent
   ],
   imports: [
     CommonModule,

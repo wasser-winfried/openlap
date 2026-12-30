@@ -10,7 +10,6 @@ import { RaceSettingsComponent } from '../rms';
 import { AppService, I18nAlertService, LoggingService } from '../services';
 import { DriversPage } from '../drivers';
 import { SettingsPage } from '../settings';
-import { TuningPage } from '../tuning';
 
 import { ConnectionsComponent } from './connections.component';
 
@@ -32,7 +31,6 @@ export class MenuComponent implements OnChanges {
   exitApp: () => void = null;
 
   driversPage = DriversPage;
-  tuningPage = TuningPage;
   settingsPage = SettingsPage;
 
   initialized = false;

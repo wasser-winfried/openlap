@@ -3,7 +3,7 @@ import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
 import { ChampionshipsPage, RaceHistoryPage, RmsPage } from './rms';
 import { DriversPage } from './drivers';
-import { TuningPage } from './tuning';
+import { GaragePage } from './tuning';
 
 const routes: Routes = [
   {
@@ -28,8 +28,13 @@ const routes: Routes = [
     component: DriversPage
   },
   {
+    path: 'garage',
+    component: GaragePage
+  },
+  {
     path: 'tuning',
-    component: TuningPage
+    component: GaragePage,
+    data: {tab: 'Tuning'}
   },
   {
     path: 'settings',

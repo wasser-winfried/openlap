@@ -1,0 +1,190 @@
+<ng-container>
+  <ion-toolbar>
+    <ion-select *ngIf="models.length" [(ngModel)]="controller" [attr.aria-label]="'Controller' | translate"
+                [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+      <ion-select-option *ngFor="let model of models" [value]="model.id">#{{model.id + 1}}</ion-select-option>
+    </ion-select>
+    <ion-buttons slot="end">
+      <ion-button [disabled]="!models.length || !(connected | async)" (click)="applyAll()">
+        {{'Apply all' | translate}}
+      </ion-button>
+      <ion-button (click)="locked = !locked">
+        <ion-icon slot="icon-only" [name]="locked ? 'link-sharp' : 'unlink-sharp'"></ion-icon>
+      </ion-button>
+      <ion-button (click)="showMenu($event)">
+        <ion-icon slot="icon-only" name="ellipsis-vertical-sharp"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-item>
+    <ion-label class="ion-text-wrap">{{'Car profile' | translate}}
+      <p *ngIf="vehicle as car">{{'Speed' | translate}} {{car.values.speed ?? '—'}} ·
+        {{'Brake' | translate}} {{car.values.brake ?? '—'}} · {{'Fuel' | translate}} {{car.values.fuel ?? '—'}}</p>
+    </ion-label>
+    <ion-buttons slot="end">
+      <ion-button [disabled]="!models.length || !configured(models[controller])" (click)="saveProfile()">{{'Save' | translate}}</ion-button>
+      <ion-button [disabled]="!vehicle || !configured(vehicle.values)" (click)="loadProfile()">{{'Load' | translate}}</ion-button>
+    </ion-buttons>
+  </ion-item>
+  <ion-segment [(ngModel)]="type">
+    <ion-segment-button value="speed">
+      <ion-label>{{'Speed' | translate}}</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="brake">
+      <ion-label>{{'Brake' | translate}}</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="fuel">
+      <ion-label>{{'Fuel' | translate}}</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+  <ion-item *ngIf="options | async as config">
+    <ion-label class="ion-text-wrap">{{'Global defaults' | translate}}</ion-label>
+    <ion-range [min]="config.cumode ? 1 : 0" [max]="config.cumode ? 10 : 15" [snaps]="true"
+               [attr.aria-label]="'Global defaults' | translate" [class.pristine]="defaults[type] == null"
+               [value]="config.cumode ? toCU[type][defaults[type]] : defaults[type]"
+               (ionChange)="update(type, $event, 'default', config.cumode)">
+      <ion-badge slot="end" class="tuning" [color]="defaults[type] == null ? 'medium' : 'primary'">
+        {{defaults[type] == null ? '?' : config.cumode ? toCU[type][defaults[type]] : defaults[type]}}
+      </ion-badge>
+    </ion-range>
+    <ion-button fill="clear" [disabled]="defaults[type] == null" (click)="clearDefault()" [attr.aria-label]="'Delete' | translate">
+      <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
+    </ion-button>
+  </ion-item>
+  <ng-container *ngIf="garage.recent | async as recent">
+    <ng-container *ngIf="drivers | async as d">
+      <ion-item *ngFor="let model of models">
+        <outline slot="start" [color]="recent[model.id] ? 'var(--ion-color-success)' : d[model.id]?.color">
+          {{model.id + 1}}
+        </outline>
+        <ng-container [ngSwitch]="orientation | async">
+          <ion-label *ngSwitchCase="'landscape'">
+            {{d[model.id]?.name || (placeholder | translate:{number: model.id + 1})}}
+          </ion-label>
+          <ion-label *ngSwitchCase="'portrait'">
+            {{d[model.id]?.code || '#' + (model.id + 1)}}
+          </ion-label>
+        </ng-container>
+        <ng-container [ngSwitch]="(options | async)?.cumode">
+          <ng-container *ngSwitchCase="false">
+            <ng-container [ngSwitch]="type">
+              <ion-range *ngSwitchCase="'speed'" min="0" max="15" snaps="true"
+                aria-label=""
+                [ngClass]="{'pristine': model.speed == null}"
+                [value]="model.speed"
+                (ionChange)="update('speed', $event, locked ? undefined : model.id)"
+                >
+                <ion-badge slot="end" class="tuning" [color]="model.speed == undefined ? 'medium' : 'primary'">
+                  {{model.speed == undefined ? '?' : model.speed}}
+                </ion-badge>
+              </ion-range>
+              <ion-range *ngSwitchCase="'brake'" min="0" max="15" snaps="true"
+                aria-label=""
+                [ngClass]="{'pristine': model.brake == null}"
+                [value]="model.brake"
+                (ionChange)="update('brake', $event, locked ? undefined : model.id)"
+                >
+                <ion-badge slot="end" class="tuning" [color]="model.brake == undefined ? 'medium' : 'primary'">
+                  {{model.brake == undefined ? '?' : model.brake}}
+                </ion-badge>
+              </ion-range>
+              <ion-range *ngSwitchCase="'fuel'" min="0" max="15" snaps="true"
+                aria-label=""
+                [disabled]="model.id >= 4"
+                [ngClass]="{'pristine': model.fuel == null}"
+                [value]="model.fuel"
+                (ionChange)="update('fuel', $event, locked ? undefined : model.id)"
+                >
+                <ion-badge slot="end" class="tuning" [color]="model.fuel == undefined ? 'medium' : 'primary'">
+                  {{model.fuel == undefined ? '?' : model.fuel}}
+                </ion-badge>
+              </ion-range>
+            </ng-container>
+          </ng-container>
+          <ng-container *ngSwitchCase="true">
+            <ng-container [ngSwitch]="type">
+              <ion-range *ngSwitchCase="'speed'" min="1" max="10" snaps="true"
+                aria-label=""
+                [ngClass]="{'pristine': model.speed == null}"
+                [value]="toCU.speed[model.speed]"
+                (ionChange)="update('speed', $event, locked ? undefined : model.id, true)"
+                >
+                <ion-badge slot="end" class="tuning" [color]="model.speed == undefined ? 'medium' : 'primary'">
+                  {{model.speed == undefined ? '?' : toCU['speed'][model.speed]}}
+                </ion-badge>
+              </ion-range>
+              <ion-range *ngSwitchCase="'brake'" min="1" max="10" snaps="true"
+                aria-label=""
+                [ngClass]="{'pristine': model.brake == null}"
+                [value]="toCU.brake[model.brake]"
+                (ionChange)="update('brake', $event, locked ? undefined : model.id, true)"
+                >
+                <ion-badge slot="end" class="tuning" [color]="model.brake == undefined ? 'medium' : 'primary'">
+                  {{model.brake == undefined ? '?' : toCU['brake'][model.brake]}}
+                </ion-badge>
+              </ion-range>
+              <ion-range *ngSwitchCase="'fuel'" min="1" max="10" snaps="true"
+                aria-label=""
+                [disabled]="model.id >= 4"
+                [ngClass]="{'pristine': model.fuel == null}"
+                [value]="toCU.fuel[model.fuel]"
+                (ionChange)="update('fuel', $event, locked ? undefined : model.id, true)"
+                >
+                <ion-badge slot="end" class="tuning" [color]="model.fuel == undefined ? 'medium' : 'primary'">
+                  {{model.fuel == undefined ? '?' : toCU['fuel'][model.fuel]}}
+                </ion-badge>
+              </ion-range>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+        <ion-button fill="clear" (click)="reset(model.id)" [attr.aria-label]="('Reset to defaults' | translate) + ' #' + (model.id + 1)"
+                    [title]="'Reset to defaults' | translate">
+          <ion-icon slot="icon-only" name="refresh-sharp"></ion-icon>
+        </ion-button>
+      </ion-item>
+      <ion-item *ngIf="type == 'fuel'">
+        <ion-label>
+          <small translate>
+            Setting the fuel tank capacity for drivers 5 and 6 can only be performed directly on the Control Unit.
+          </small>
+        </ion-label>
+      </ion-item>
+    </ng-container>
+  </ng-container>
+  <ion-list *ngIf="models.length">
+    <ion-item>
+      <ion-label class="ion-text-wrap">
+        {{'Staged' | translate}} · {{'Speed' | translate}} / {{'Brake' | translate}} / {{'Fuel' | translate}}
+        <p>{{models[controller].speed ?? '—'}} / {{models[controller].brake ?? '—'}} / {{models[controller].fuel ?? '—'}}</p>
+        <ng-container *ngIf="garage.logs[controller] as log">
+          <p *ngIf="log.sent">{{'Last sent' | translate}} · {{log.date | date:'short'}} ·
+            {{log.sent.speed ?? '—'}} / {{log.sent.brake ?? '—'}} / {{log.sent.fuel ?? '—'}}</p>
+        </ng-container>
+        <p>{{'Hardware values unknown' | translate}}</p>
+      </ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-thumbnail slot="start" *ngIf="images[controller] as image"><img [src]="image" alt=""></ion-thumbnail>
+      <input hidden type="file" #file accept="image/png,image/jpeg,image/webp" (change)="upload(file)">
+      <ion-button fill="clear" (click)="file.click()">{{'Car image' | translate}} · #{{controller + 1}}</ion-button>
+      <ion-button slot="end" *ngIf="images[controller]" color="danger" fill="clear" (click)="setImage('')">{{'Delete' | translate}}</ion-button>
+    </ion-item>
+    <ion-item>
+      <ion-select [(ngModel)]="preset" [label]="'Difficulty preset' | translate"
+                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+        <ion-select-option value="">{{'None' | translate}}</ion-select-option>
+        <ion-select-option *ngFor="let p of presets" [value]="p.name">
+          {{p.name}} · {{'Speed' | translate}} {{p.speed}}/15 · {{'Brake' | translate}} {{p.brake}}/15
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-buttons slot="end">
+        <ion-button [disabled]="models[controller].speed == null || models[controller].brake == null"
+                    (click)="savePreset()">{{'Save' | translate}}</ion-button>
+        <ion-button [disabled]="!preset" (click)="loadPreset()">{{'Load' | translate}}</ion-button>
+        <ion-button [disabled]="!preset" color="danger" (click)="deletePreset()">{{'Delete' | translate}}</ion-button>
+      </ion-buttons>
+    </ion-item>
+  </ion-list>
+</ng-container>

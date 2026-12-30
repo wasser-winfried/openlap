@@ -1,2 +1,2 @@
-export * from './tuning.page';
+export * from './garage.page';
 export * from './tuning.module';

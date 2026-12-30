@@ -1,0 +1,165 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/"></ion-back-button></ion-buttons>
+    <ion-title>{{'Garage' | translate}}</ion-title>
+    <ion-buttons slot="end" *ngIf="tab == 'Details'">
+      <ion-button [disabled]="busy || !draft" (click)="select()">{{'New' | translate}}</ion-button>
+      <ion-button [disabled]="busy || !draft || !valid" (click)="save()">{{'Save' | translate}}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-item *ngIf="draft && profiles.length">
+    <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [src]="draft.image" alt=""></ion-thumbnail>
+    <ion-select [value]="selected" [disabled]="busy" [label]="'Car profile' | translate"
+                [placeholder]="draft.name || ('New' | translate)" (ionChange)="select(find($event.detail.value))"
+                [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+      <ion-select-option *ngFor="let p of profiles" [value]="p.name">{{p.name}}</ion-select-option>
+    </ion-select>
+  </ion-item>
+  <ion-segment [(ngModel)]="tab" scrollable (ionChange)="content.scrollToTop()">
+    <ion-segment-button *ngFor="let key of tabs" [value]="key">
+      <ion-label>{{key | translate}}</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+  <ion-progress-bar *ngIf="busy" type="indeterminate"></ion-progress-bar>
+</ion-header>
+<ion-content #content>
+  <ng-container *ngIf="draft">
+    <vehicle-tuning [hidden]="tab != 'Tuning'" [saved]="tuning" [vehicle]="find(selected)" [draftName]="draft.name"
+                    (tuningChange)="stage($event)" (profileSave)="save($event)"></vehicle-tuning>
+    <ion-list *ngIf="tab == 'Details'">
+      <ion-item>
+        <ion-thumbnail *ngIf="draft.image && !profiles.length" slot="start"><img referrerpolicy="no-referrer" [src]="draft.image" alt=""></ion-thumbnail>
+        <ion-input [(ngModel)]="draft.name" [readonly]="!!selected" labelPlacement="stacked"
+                   [label]="'Car name' | translate"></ion-input>
+        <input hidden type="file" #file accept="image/jpeg,image/png,image/webp" (change)="picture(file)">
+        <ion-button fill="clear" [disabled]="busy" (click)="file.click()">{{'Car image' | translate}}</ion-button>
+        <ion-button *ngIf="draft.image" [disabled]="busy" fill="clear" color="danger" (click)="draft.image = ''">
+          {{'Delete' | translate}}
+        </ion-button>
+      </ion-item>
+      <ion-item *ngIf="draft.photos?.length">
+        <ion-label class="ion-text-wrap">
+          {{'Car image' | translate}}
+          <p *ngIf="draft.image?.startsWith('https://')">{{'Online only' | translate}} · {{sourceName(draft.image)}}</p>
+        </ion-label>
+        <div>
+          <ion-button *ngFor="let photo of draft.photos; let i = index" fill="clear" size="large" [disabled]="busy"
+                      [attr.aria-label]="('Car image' | translate) + ' ' + (i + 1) + ' · ' + sourceName(photo)"
+                      [title]="sourceName(photo)" (click)="picture([photo])">
+            <img loading="lazy" referrerpolicy="no-referrer" [src]="photo" height="36" width="54" alt="">
+          </ion-button>
+        </div>
+      </ion-item>
+      <ion-note *ngIf="draft.name.trim() && !valid" class="ion-padding" color="warning">{{'Name already used' | translate}}</ion-note>
+      <ion-item>
+        <ion-select [(ngModel)]="scale" [disabled]="busy" (ionChange)="matches = undefined" aria-label="Carrera DIGITAL">
+          <ion-select-option value="132">DIGITAL 132</ion-select-option>
+          <ion-select-option value="124">DIGITAL 124</ion-select-option>
+        </ion-select>
+        <ion-input class="ion-margin-start" [(ngModel)]="query" [disabled]="busy" (ionInput)="matches = undefined"
+                   [placeholder]="'Model' | translate" [attr.aria-label]="'Model' | translate"></ion-input>
+        <ion-button [disabled]="busy || !query.trim()" (click)="search()">{{'Search' | translate}}</ion-button>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-note>{{'Model' | translate}} · {{'Team or driver' | translate}} · # · {{'Article number' | translate}} · EAN</ion-note>
+      </ion-item>
+      <ion-item *ngIf="matches && fallback"><ion-note>{{'Using local catalog' | translate}}</ion-note></ion-item>
+      <ion-item *ngIf="matches?.length == 0">{{'No results' | translate}}</ion-item>
+      <ion-item button *ngFor="let p of matches" [disabled]="busy" (click)="importProduct(p)">
+        <ion-thumbnail slot="start" *ngIf="p.photos?.length">
+          <img #preview loading="lazy" referrerpolicy="no-referrer" [src]="p.photos[0]" (error)="nextPreview(preview, p.photos)" alt="">
+        </ion-thumbnail>
+        <ion-label class="ion-text-wrap">{{p.model}}
+          <p>{{p.series}} · {{p.scale}} · {{p.article}}</p>
+          <p *ngIf="p.ean">EAN {{p.ean}}</p>
+        </ion-label>
+        <ion-note slot="end">{{'Load' | translate}}</ion-note>
+      </ion-item>
+      <ion-item *ngFor="let field of fields">
+        <ion-input [(ngModel)]="draft[field.key]" [label]="field.label | translate" labelPlacement="stacked"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-select [(ngModel)]="draft.series" [label]="'Series' | translate" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+          <ion-select-option value="">{{'None' | translate}}</ion-select-option>
+          <ion-select-option value="DIGITAL 132">DIGITAL 132</ion-select-option>
+          <ion-select-option value="DIGITAL 124">DIGITAL 124</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item *ngFor="let source of draft.sources" [href]="source" target="_blank" rel="noopener noreferrer">
+        <ion-label>{{sourceName(source)}}</ion-label>
+        <ion-icon name="open-outline" slot="end"></ion-icon>
+      </ion-item>
+      <ion-item *ngIf="selected" button [disabled]="busy" (click)="deleteProfile()">
+        <ion-label color="danger">{{'Delete' | translate}} · {{selected}}</ion-label>
+      </ion-item>
+    </ion-list>
+    <ion-item *ngIf="!selected && (tab == 'History' || tab == 'Controllers')" button (click)="tab = 'Details'">
+      <ion-label class="ion-text-wrap">{{'Select or save a car profile' | translate}}</ion-label>
+    </ion-item>
+    <ion-list *ngIf="tab == 'Controllers'">
+      <ion-list-header>{{'Controller' | translate}} · {{'Free Practice' | translate}} / {{'Qualifying' | translate}}</ion-list-header>
+      <ion-item lines="none"><ion-note>{{(garage.connected ? 'From the next session' : 'No connection') | translate}}</ion-note></ion-item>
+      <ng-container *ngIf="garage.recent | async as recent">
+        <ion-item *ngFor="let id of controllers">
+          <ion-label>#{{id + 1}} <ion-text color="success" *ngIf="recent[id]">{{'Active' | translate}}</ion-text>
+            <p>{{garage.confirmed[id] || garage.logs[id]?.car}}</p>
+          </ion-label>
+          <ion-button *ngIf="recent[id] && garage.logs[id]?.car != selected && find(garage.logs[id]?.car) as car" fill="clear"
+                      [disabled]="busy" (click)="select(car)">{{'Load' | translate}}</ion-button>
+          <ion-button *ngIf="selected" [disabled]="!garage.connected" [fill]="garage.confirmed[id] == selected ? 'solid' : 'outline'"
+                      (click)="garage.confirm(id, garage.confirmed[id] == selected ? '' : selected)">
+            {{(garage.confirmed[id] == selected ? 'Unassign' : 'Assign') | translate}}
+          </ion-button>
+        </ion-item>
+      </ng-container>
+    </ion-list>
+    <ion-list *ngIf="selected && tab == 'History'">
+      <ion-list-header>{{'Race history' | translate}}</ion-list-header>
+      <ion-item *ngIf="!history">{{'Could not load history' | translate}}</ion-item>
+      <ion-item *ngIf="history && !history.total">{{'No saved sessions' | translate}}</ion-item>
+      <ion-item *ngIf="history?.total as total">
+        <ion-label class="ion-text-wrap">
+          {{'Runs' | translate}} {{total.runs}} · {{'Laps' | translate}} {{total.laps}}
+          <p>{{'Fastest lap' | translate}} {{total.best | time:'s.sss'}} ·
+            {{'Average lap' | translate}} {{total.mean | time:'s.sss'}}</p>
+          <p *ngIf="history.measured">{{history.metres | number:'1.0-2'}} m · {{history.measured}} {{'Laps' | translate}}</p>
+          <p *ngIf="history.fuel">{{'Fuel' | translate}} {{history.fuel | number:'1.1-2'}} / {{'Lap' | translate}}</p>
+          <p *ngFor="let track of history.tracks">{{track.name}} · {{track.best | time:'s.sss'}}</p>
+        </ion-label>
+      </ion-item>
+      <ion-item *ngIf="history?.runs.length && !history.comparisons.length">
+        <ion-note>{{'No recorded setups' | translate}}</ion-note>
+      </ion-item>
+      <ng-container *ngIf="history?.comparisons.length">
+        <ion-list-header>{{'Setup comparison' | translate}}</ion-list-header>
+        <ion-item lines="none">
+          <ion-note class="ion-text-wrap">{{'Last sent' | translate}} · {{'Speed' | translate}} /
+            {{'Brake' | translate}} / {{'Fuel' | translate}} · {{'Hardware values unknown' | translate}}</ion-note>
+        </ion-item>
+        <ng-container *ngFor="let group of history.comparisons">
+          <ion-item-divider>{{group.track || ('Unknown track' | translate)}}</ion-item-divider>
+          <ion-item *ngFor="let row of group.rows; first as first">
+            <ion-label class="ion-text-wrap">
+              {{row.setup.speed ?? '—'}} / {{row.setup.brake ?? '—'}} / {{row.setup.fuel ?? '—'}}
+              <p>{{'Runs' | translate}} {{row.stats.runs}} · {{'Laps' | translate}} {{row.stats.laps}}</p>
+              <p>{{'Fastest lap' | translate}} {{row.stats.best | time:'s.sss'}}</p>
+              <p>{{'Average lap' | translate}} {{row.stats.mean | time:'s.sss'}}
+                <span *ngIf="!first">({{(row.stats.mean - group.rows[0].stats.mean) | time:'+s.sss'}})</span>
+              </p>
+            </ion-label>
+          </ion-item>
+        </ng-container>
+      </ng-container>
+      <ion-list-header *ngIf="history?.runs.length">{{'Runs' | translate}}</ion-list-header>
+      <ion-item *ngFor="let run of history?.runs">
+        <ion-label class="ion-text-wrap">#{{run.controller}} {{run.driver}} · {{run.date | date:'short'}} {{run.track}}
+          <p>{{'Average lap' | translate}} {{run.average | time:'s.sss'}}
+            <span *ngIf="run.fuel"> · {{'Fuel' | translate}} {{run.fuel | number:'1.1-2'}} / {{'Lap' | translate}}</span>
+          </p>
+          <p *ngIf="run.setup as setup">{{'Last sent' | translate}} · {{'Speed' | translate}} {{setup.speed ?? '—'}}
+            · {{'Brake' | translate}} {{setup.brake ?? '—'}} · {{'Fuel' | translate}} {{setup.fuel ?? '—'}}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-container>
+</ion-content>
