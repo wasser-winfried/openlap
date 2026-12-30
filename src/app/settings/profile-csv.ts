@@ -88,7 +88,8 @@ export function parseProfileCsv(text: string, before: ProfileData): Partial<Prof
     case 'car': {
       const local = before.vehicles.find(car => car.name == name);
       data.vehicles ??= [];
-      data.vehicles.push({...local, name, ...Object.fromEntries(carFields.map(key => [key, fields[key] || undefined])),
+      data.vehicles.push({...local, name, code: code || local?.code,
+        ...Object.fromEntries(carFields.map(key => [key, fields[key] || undefined])),
         values: {speed: value('speed'), brake: value('brake'), fuel: value('fuel')}});
       break;
     }

@@ -145,10 +145,14 @@ export class LeaderboardComponent implements OnDestroy {
     return this._items;
   }
 
+  get compactIdentity() {
+    return this.view == 'strategy' || this.platform.isPortrait();
+  }
+
   get fields() {
     const vehicles = this.nameMode != 'driver' && this.items?.some(item => item.car || this.image(item));
     const identity = vehicles ? ['controller', 'identity'] :
-      this.view == 'strategy' || this.platform.isPortrait() ? ['code'] : ['number', 'name'];
+      this.compactIdentity ? ['code'] : ['number', 'name'];
     if (this.view == 'strategy') {
       return [...identity, ...(this.mode == 'race' ? ['time'] : []), 'bestlap', 'laps',
         ...(this.pitlane ? ['pits', 'fuel'] : []), 'status'];
@@ -193,9 +197,11 @@ export class LeaderboardComponent implements OnDestroy {
     return this.profiles.get(item.car?.trim())?.image || this.images[item.id];
   }
 
-  carLabel(item: LeaderboardItem) {
-    const number = this.profiles.get(item.car?.trim())?.racingNumber?.trim().replace(/^#/, '');
-    return number ? `#${number} ${item.car}` : item.car;
+  carLabel(item: LeaderboardItem, compact = false) {
+    const profile = this.profiles.get(item.car?.trim());
+    const number = profile?.racingNumber?.trim().replace(/^#/, '');
+    const label = compact && profile?.code ? profile.code : item.car;
+    return number ? `#${number} ${label}` : label;
   }
 
   getLapTimes(item: LeaderboardItem) {

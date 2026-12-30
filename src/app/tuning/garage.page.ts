@@ -126,7 +126,9 @@ export class GaragePage {
       if (!setup && !this.selected) {
         this.draft.values = defaultTuning(this.tuning);
       }
-      const car = setup ? {...this.find(setup.name), ...setup} : {...this.draft, name: this.draft.name.trim()};
+      const car = setup ? {...this.find(setup.name), ...setup} : {
+        ...this.draft, name: this.draft.name.trim(), code: this.draft.code?.trim().toUpperCase().slice(0, 3) || undefined
+      };
       const profiles = [...this.profiles.filter(p => p.name != car.name), car];
       if (!await this.persist({profiles})) {
         return;

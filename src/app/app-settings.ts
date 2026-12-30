@@ -102,6 +102,7 @@ export interface Tuning {
 
 export interface Vehicle {
   name: string;
+  code?: string;
   values: Tuning;
   image?: string;
   photos?: string[];

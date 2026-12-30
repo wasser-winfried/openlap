@@ -5,7 +5,7 @@
     <leaderboard-item class="row" (click)="showDetails(item)"
                       [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
                       [extended]="extended" [clock]="clock"
-                      [nameMode]="nameMode" [car]="carLabel(item)" [image]="image(item)"
+                      [nameMode]="nameMode" [car]="carLabel(item, compactIdentity)" [image]="image(item)"
                       [ngClass]="isOddRow ? 'odd' : 'even'"
                       [fields]="columns" [item]="item" [ranked]="ranked" [best]="best">
     </leaderboard-item>

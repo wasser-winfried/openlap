@@ -27,7 +27,9 @@ In a nutshell, Open Lap lets you
 - **Garage** keeps the same car selected across **Details**, **Tuning**,
   **Controllers** and **History**. Switching tabs keeps unsaved edits.
   Select a vehicle tile in **Details** to edit it. Tiles show the saved
-  car image when available. Use **New car** to create a car without changing controller
+  car image and optional **Short code** (up to three uppercase characters).
+  In portrait and strategy views the leaderboard uses this code in place
+  of the car name when available. Use **New car** to create a car without changing controller
   settings. Names identify cars in saved results, so give each physical
   car a distinct name. Deleting a profile in Details keeps its history.
   The `/tuning` shortcut opens Garage on the Tuning tab.

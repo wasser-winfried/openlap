@@ -37,6 +37,7 @@
         <button type="button" class="profile" *ngFor="let car of profiles" [disabled]="busy" (click)="edit(car)">
           <span class="identity">
             <strong>{{car.name}}</strong>
+            <b *ngIf="car.code">{{car.code}}</b>
             <b *ngIf="car.racingNumber">#{{car.racingNumber}}</b>
             <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
           </span>
@@ -58,6 +59,9 @@
         <ion-button *ngIf="draft.image" [disabled]="busy" fill="clear" color="danger" (click)="draft.image = ''">
           {{'Delete' | translate}}
         </ion-button>
+      </ion-item>
+      <ion-item>
+        <ion-input [label]="'Short code' | translate" maxlength="3" [(ngModel)]="draft.code"></ion-input>
       </ion-item>
       <ion-item *ngIf="draft.photos?.length">
         <ion-label class="ion-text-wrap">
