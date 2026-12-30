@@ -147,7 +147,7 @@ export class ChampionshipsPage {
   }
 
   get canImport() {
-    return !this.busy && this.preview.conflicts.every(c => !!c.choice);
+    return !this.busy && !this.preview.lookup?.loading && this.preview.conflicts.every(c => !!c.choice);
   }
 
   cancelImport() {

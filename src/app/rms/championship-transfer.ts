@@ -223,11 +223,10 @@ export function previewImport(text: string, championships: Championship[], recor
     throw new Error('Race history belongs to another Race Event');
   }
   const races = file.records.map(source => ({...source, options: raceOptions(source.options)}));
-  if (file.profiles) {
-    checkReferences(incoming, races, file.profiles);
-  }
-  const profiles = file.profiles && includeProfiles ? previewChampionshipProfiles(file.profiles, state) : undefined;
-  if (profiles) {
+  const data = file.profiles ?? {drivers: [], vehicles: [], tracks: []};
+  const refs = checkReferences(incoming, races, data);
+  const profiles = includeProfiles ? previewChampionshipProfiles(data, state, refs.cars) : undefined;
+  if (file.profiles && profiles) {
     const linkTrack = (track?: RaceRecord['track']) => {
       if (track) {
         track.id = profiles.trackIds.get(track.id) ?? track.id;
@@ -318,7 +317,7 @@ export function previewImport(text: string, championships: Championship[], recor
   const allConflicts: Conflict[] = [...conflicts, ...profileConflicts];
   return {
     local, target, conflicts: allConflicts, newHeats, newEvents, exportedAt: file.exportedAt,
-    hasProfiles: !!file.profiles, additions: profiles?.additions ?? [], profileConflicts,
+    hasProfiles: !!file.profiles, additions: profiles?.additions ?? [], profileConflicts, lookup: profiles?.lookup,
     older: records.some(r => r.event?.championship == incoming.name && r.savedAt > file.exportedAt),
     paused: incoming.events.some(e => e.state == 'active' && !local?.events.some(l => l.id == e.id && l.state == 'active')),
     commit() {
@@ -330,7 +329,7 @@ export function previewImport(text: string, championships: Championship[], recor
           conflict.apply();
         }
       }
-      const changes = profiles?.commit();
+      const changes = file.profiles || profiles?.lookup.chosen.length ? profiles?.commit() : undefined;
       const merged = changes?.links ? changes.links.championship(target) : target;
       return {championships: local ? championships.map(c => c == local ? merged : c) : [...championships, merged],
         writes: changes?.links ? writes.map(changes.links.record) : writes, profiles: changes};

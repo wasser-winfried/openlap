@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import type { RaceOptions, TuningSettings } from '../app-settings';
+import { defaultTuning, type RaceOptions, type TuningSettings } from '../app-settings';
+import { CatalogImport } from '../tuning/catalog-import';
 import { DriverDirectory, DriverProfile } from '../driver-directory';
 import type { Tracks } from '../services/tracks.service';
 import { circuit, mergeTracks, profile, ProfileConflict, vehicle } from '../settings/profile-transfer';
@@ -128,7 +129,7 @@ export function collectProfiles(series: Championship, records: RaceRecord[], sta
   return {drivers, vehicles, tracks};
 }
 
-export function previewChampionshipProfiles(file: Profiles, state: ProfileState) {
+export function previewChampionshipProfiles(file: Profiles, state: ProfileState, names: Set<string> = new Set()) {
   const additions: {label: string, detail: string}[] = [];
   const conflicts: ProfileConflict[] = [];
   const drivers = [...(state.driverProfiles ?? [])];
@@ -178,8 +179,17 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState)
     });
   }
   const trackIds = mergeTracks(tracks, file.tracks, compare);
+  const cars = [...file.vehicles];
+  const supplied = new Set(cars.map(car => car.name));
+  for (const name of names) {
+    if (name && !supplied.has(name)) {
+      cars.push(vehicles.find(car => car.name == name) ??
+        {name, values: defaultTuning(state.tuning ?? {controllers: [], profiles: []})});
+    }
+  }
+  const lookup = new CatalogImport(cars, conflicts, state.tuning?.profiles ?? []);
   return {
-    additions, conflicts, trackIds, driverIds,
+    additions, conflicts, trackIds, driverIds, lookup,
     commit() {
       if (conflicts.some(c => !c.choice)) {
         throw new Error('Unresolved championship profile conflicts');
@@ -200,9 +210,10 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState)
         after.driverProfiles = drivers;
         after.driverNames = [...new Set([...(state.driverNames ?? []).map(updated.name), ...drivers.map(p => p.name)])];
       }
-      if (canonical(vehicles) != canonical(state.tuning?.profiles ?? [])) {
+      const enriched = lookup.apply(vehicles);
+      if (canonical(enriched) != canonical(state.tuning?.profiles ?? [])) {
         before.tuning = state.tuning;
-        after.tuning = {controllers: [], ...state.tuning, profiles: vehicles};
+        after.tuning = {controllers: [], ...state.tuning, profiles: enriched};
       }
       if (canonical(tracks) != canonical(state.tracks?.list ?? [])) {
         before.tracks = state.tracks;
