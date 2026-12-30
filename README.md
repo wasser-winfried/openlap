@@ -24,6 +24,62 @@ In a nutshell, Open Lap lets you
 
 ### Tuning, tracks and live timing
 
+- **Garage** keeps the same car selected across **Details**, **Tuning**,
+  **Controllers** and **History**. Switching tabs keeps unsaved edits.
+  Use **Details → New** to create a car without changing controller
+  settings. Names identify cars in saved results, so give each physical
+  car a distinct name. Deleting a profile in Details keeps its history.
+  The `/tuning` shortcut opens Garage on the Tuning tab.
+- In Garage, choose DIGITAL 124 or 132. Search by model, team, driver,
+  manufacturer, racing number (`#23`), article number or EAN. Try
+  `Heart of Racing`, `30995` or `4007486309951` under DIGITAL 132.
+  **Load** previews the details. Check the editable team/driver and racing
+  number inferred from the title, scale and series before saving. Source
+  links open the original listings. Tap a thumbnail to select another
+  photo before saving. The Garage tries the manufacturer's images first,
+  then retailer images when available. Shopify images are stored locally;
+  **Online only** photos are links to retailer servers and require an
+  internet connection in the Garage and leaderboard. Use **Car image**
+  to replace one with a local photo. Load an existing car from the catalog
+  again to add the new image choices.
+- Searches run locally against a merged index: the first 250 listings
+  from the current Carrera collection, plus retained models from earlier
+  updates, Carrera Slots listings and individually verified references
+  such as Slot Car-Union. The app matches short and full article numbers
+  and EANs, preferring Carrera data. It does not send search terms to
+  dealers. The bundled index remains available if the live feed fails.
+  Refresh it with `node --experimental-strip-types scripts/update-catalog.mjs`
+  on Node 22.18 or newer. The script checks official product pages for
+  missing barcodes and retains prior entries, so coverage is not exhaustive.
+- A timing sensor crossing marks controllers 1–6 active for 30 seconds.
+  The Control Unit cannot identify the physical car. In Garage, select
+  the suggested or another car and **Assign** it for the next practice
+  or qualifying session. Confirmations reset on disconnect. Races use
+  the assignments in race setup; tap **Load** to accept a suggestion.
+- **Last sent** shows the most recent speed, brake and tank commands
+  dispatched per controller for the selected device (0–15, dash if
+  unknown). The timestamp is for the latest command. Devices without
+  an address use the backend and device name. This is not a readback
+  or acknowledgement, and changing cars or using hardware buttons
+  may make the values obsolete.
+- Garage history compares saved runs by name, showing lap times, best
+  laps per track and the settings sent during this connection before
+  the first crossing. Fuel is the mean of available per-run consumption
+  estimates. Set track length in metres under **Settings → Tracks** to
+  measure distance for future runs. Sessions that change circuits or
+  track length are excluded from track and distance totals.
+- **History → Setup comparison** groups runs by track and the speed,
+  brake and tank values last sent before the first crossing. Each row
+  shows the number of runs and laps, best lap and average across all
+  laps. The gap is relative to the fastest average in that group.
+  A dash means a setting was not sent. Runs without recorded settings
+  remain in history but not in the comparison. The unknown-track group
+  may include different layouts.
+- In **Garage → Tuning**, set **Global defaults** on the speed, brake and
+  fuel tabs. New cars copy these values; existing cars stay unchanged.
+  Use the reset arrow beside a driver to stage all three defaults for
+  that controller only, even when linked. A `?` clears that setting
+  locally, not on the track.
 - **Tuning** remembers speed, brake and fuel settings per controller on
   this device. Select a controller and save its values as a named car
   profile, or load a profile onto another controller. Only **Apply all**
@@ -35,13 +91,30 @@ In a nutshell, Open Lap lets you
   Add a local JPEG, PNG or WebP image (up to 10 MB) to a controller or
   saved car profile. The leaderboard prefers the image of a profile whose
   name matches the assigned car, then the controller image. Race setup
-  offers saved car names alongside the template's car pool. Selecting a
+  offers Garage cars alongside saved grids, templates and historical cars.
+  Choose **New** to immediately create a Garage profile with the current defaults.
+  Add photos and vehicle details later in **Garage**. Selecting a
   car does not load its tuning or send settings to the Control Unit.
+- **Settings → Import / Export** transfers selected sections together or
+  separately as JSON: Garage profiles (including images, links and tuning),
+  saved driver names and controller assignments with colors, and tuning
+  defaults, presets, controller values and controller images. Online-only
+  photos remain links. Select sections before choosing a file. Review new
+  entries and choose **Local** or **File** for each conflict, then confirm
+  **Import**. Cars and presets match by name, controllers by number.
+  Local-only entries remain. No history or device connection is transferred
+  and no tuning commands are sent.
 - In **Settings → Tracks**, create or select a track to record the fastest
   completed lap overall and in each session type, with driver and date.
   Select **None** to stop recording. Clearing records does not delete
   saved sessions.
 - The race menu offers **Classic**, **Compact** and **Strategy** leaderboards.
+  Under **Show**, choose **Driver only**, **Driver + Car** (default),
+  **Car + Driver** or **Car only**. The **NO** column shows the controller
+  number and a small Garage or controller photo when available. A `#`
+  before the car name identifies its racing number, not the controller.
+  Unassigned cars fall back to the driver. Tap the row for the full name
+  and a larger image. Driver only keeps the traditional layout.
   Compact and Strategy show **AVG LAP** below **BEST LAP**, estimated
   range below **FUEL** and pit duration below the **PIT** indicator.
   Tap a driver for details, including individual pit durations measured
@@ -136,8 +209,23 @@ some cars have not finished, restarting offers **Save results**, **Discard**
 or **Cancel**. Saved unfinished drivers receive no event points. In CSV,
 unavailable lap times are blank.
 
-For single-driver qualifying,
-enter the driver's name for each run, independently of the controller's
+**Drivers**, qualifying, race assignments and templates share a driver
+picker. Choose an existing driver or **New** to save a name locally for
+future selections, without reserving a controller. The picker includes
+configured drivers, saved grids, templates and historical participants.
+Use **+ Driver** to build an ordered list and tap a name to remove it
+from that list only.
+
+For **Qualifying → One car for all drivers**, choose a controller and
+select a car or choose **New**. Only that controller is timed.
+Select drivers in running order or leave the list empty to choose
+each time. Confirm or change the suggested driver for each run.
+**Restart** after a completed lap saves the result and suggests the next
+driver, wrapping back to the first. Restarting without a lap repeats the
+same suggestion. This overrides the Garage assignment for qualifying only.
+
+For regular single-driver qualifying,
+select the driver for each run, independently of the controller's
 configured name. After at least one complete lap, finishing, choosing
 **Restart**, or pressing **START** to stop and **START** again for a new
 countdown saves the run. In free practice use **⋮ → Save results**.
@@ -219,13 +307,28 @@ cannot be merged. Keep the files private: they contain names and results.
 
 ### Race templates
 
-Choose **Race template** to save a driver pool and a car pool (one name
-per line), race rules and an optional starting grid for up to six
+Choose **Race template** to save a driver pool and a car pool using
+**+ Driver** and **+ Car**, race rules and an optional starting grid for up to six
 controllers. Pools can contain more than six names. In **Race**, while
 an event is active, choose **Load template** to reset the form to the
 saved grid and rules. Enable **Driver and car assignments** to pick from
-the pools or enter names directly. **Rotate drivers** moves only the
-selected drivers. Do not reload the template between heats unless you
+the pools or create a driver with **New**. **Rotate drivers** moves only the
+selected drivers. For automatic rotation choose **After each saved heat**:
+
+- **Rotate drivers** keeps cars on their controllers. Drivers move to
+  the next controller.
+- **Rotate cars** keeps continuing drivers on their controllers. Recode
+  the cars on the track to match the new assignments before starting.
+
+Enter one distinct driver and car per occupied controller, starting at
+number 1. Add extra drivers under **Waiting drivers** in queue order.
+After each saved heat the first waiting driver enters and one driver
+joins the back of the queue. With an unchanged grid, each driver runs
+each car once in as many heats as there are drivers. Review or edit the
+next grid via **Restart** or **Race** before pressing **Start**.
+No car settings are sent by rotation.
+
+Do not reload the template between heats unless you
 want the original grid. The fuel setting is a reminder: set the physical
 Control Unit switch at the track. Importing does not change the switch.
 
