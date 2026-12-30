@@ -10,6 +10,8 @@
           "/favicon.ico",
           "/index.html",
           "/manifest.webmanifest",
+          "/assets/digital-124.json",
+          "/assets/digital-132.json",
           "/*.css",
           "/*.js"
         ]
