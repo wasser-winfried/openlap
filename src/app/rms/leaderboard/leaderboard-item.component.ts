@@ -17,6 +17,7 @@ export class LeaderboardItemComponent {
   @Input() fields: string[];
   @Input() extended = false;
   @Input() compact = false;
+  @Input() pitAdvice: 'Box this lap' | 'No stop' | null;
   @Input() clock: Observable<number>;
   @Input() item: LeaderboardItem;
   @Input() nameMode: Options['leaderboardName'];

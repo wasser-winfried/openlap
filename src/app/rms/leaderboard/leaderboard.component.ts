@@ -110,9 +110,11 @@ export class LeaderboardComponent implements OnDestroy {
     return this.view == 'compact';
   }
 
-  showStrategy(item: LeaderboardItem) {
-    return this.extended && this.pitlane && item.range != null &&
-      (this.view == 'strategy' || (!item.finished && !item.pit && (item.stops == 0 || item.range < 2)));
+  pitAdvice(item: LeaderboardItem): 'Box this lap' | 'No stop' | null {
+    if (!this.pitlane || item.finished || item.pit || item.range == null) {
+      return null;
+    }
+    return item.stops == 0 ? 'No stop' : item.range < 2 ? 'Box this lap' : null;
   }
 
   @Input() set items(items: LeaderboardItem[]) {

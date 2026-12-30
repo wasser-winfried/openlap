@@ -75,8 +75,10 @@
     </ng-template>
     <ng-template ngSwitchCase="fuel">
         <gauge [max]="15" [value]="item.fuel">&nbsp;</gauge>
-        <small *ngIf="extended && !item.finished && item.range != null" [title]="'Laps' | translate">
-            {{'Range' | translate}} {{item.range | number:'1.1-1'}}
+        <small *ngIf="extended && !item.finished && item.range != null"
+               [class.box-now]="pitAdvice == 'Box this lap'" [title]="(pitAdvice || 'Laps') | translate">
+            {{pitAdvice == 'Box this lap' ? 'PIT' : pitAdvice == 'No stop' ? '✓' : ('Range' | translate)}}
+            {{item.range | number:'1.1-1'}}
         </small>
     </ng-template>
     <ng-template ngSwitchCase="status">

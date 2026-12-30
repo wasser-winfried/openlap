@@ -143,6 +143,9 @@ In a nutshell, Open Lap lets you
   and a larger image. Driver only keeps the traditional layout.
   Extended and Strategy show **AVG LAP** below **BEST LAP**, estimated
   range below **FUEL** and pit duration below the **PIT** indicator.
+  In Extended only, a bold **PIT** on red beside the range means to pit this lap (less
+  than two laps of fuel left). A check mark means no stop is expected
+  before the finish. Extended keeps both hints within the fuel cell.
   Tap a driver for details, including individual pit durations measured
   from pit entry to exit. Average lap time includes stops but excludes
   the delay before the first crossing.
