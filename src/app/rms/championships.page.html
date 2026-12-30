@@ -16,11 +16,22 @@
       <ion-label class="ion-text-wrap">
         <h2>{{preview.target.name}}</h2>
         <p>{{preview.exportedAt | date:'medium'}}</p>
-        <p>{{'New events' | translate}}: {{preview.newEvents}} · {{'New heats' | translate}}: {{preview.newHeats}}</p>
+        <p>{{'New Race Events' | translate}}: {{preview.newEvents}} · {{'New races' | translate}}: {{preview.newHeats}}</p>
         <p>{{'Conflicts' | translate}}: {{preview.conflicts.length}}</p>
         <p *ngIf="preview.older"><ion-text color="warning">{{'The file is older than local results.' | translate}}</ion-text></p>
-        <p *ngIf="preview.paused">{{'Resume the imported event manually.' | translate}}</p>
-        <p *ngIf="preview.local">{{'Local heats are kept. A backup is exported before changes.' | translate}}</p>
+        <p *ngIf="preview.paused">{{'Resume the imported Race Event manually.' | translate}}</p>
+        <p *ngIf="preview.local">{{'Local races are kept. A backup is exported before changes.' | translate}}</p>
+      </ion-label>
+    </ion-item>
+    <ion-item *ngIf="preview.hasProfiles">
+      <ion-label class="ion-text-wrap">
+        <ion-checkbox [checked]="includeProfiles" [disabled]="busy"
+                      (ionChange)="includeProfiles = $event.detail.checked; prepareImport()">
+          {{'Import drivers, cars and tracks' | translate}}
+        </ion-checkbox>
+        <p *ngIf="includeProfiles">{{'New' | translate}}: {{preview.additions.length}} ·
+          {{'Conflicts' | translate}}: {{preview.profileConflicts.length}}</p>
+        <p *ngFor="let addition of preview.additions">{{addition.label | translate}} · {{addition.detail}}</p>
       </ion-label>
     </ion-item>
     <ion-item *ngFor="let conflict of preview.conflicts">
@@ -29,19 +40,19 @@
         <ng-container *ngFor="let side of ['Local', 'File']; let i = index">
           <ng-container *ngIf="conflict.heats?.[i] as heat">
             <h3>{{side | translate}} · {{heat.savedAt | date:'medium'}}</h3>
-            <p *ngFor="let item of heat.results">
-              {{item.position + 1}}. {{item.driver.name}} · {{item.car || '#' + (item.id + 1)}} ·
-              {{item.laps}} {{'Laps' | translate}} · {{item.time | time:'m:ss.sss'}}
-              <span *ngIf="!item.finished"> · {{'Incomplete' | translate}}</span>
-              <span *ngIf="item.incidents != null"> · {{'Incidents' | translate}}: {{item.incidents}}</span>
-            </p>
+            <results-table [record]="heat"></results-table>
           </ng-container>
-          <details *ngIf="conflict.heats || conflict.label == 'Race template'; else shortValue">
+          <details *ngIf="conflict.heats || conflict.label == 'Race template' || conflict.label == 'Race Event setup'; else shortValue">
             <summary>{{side | translate}} · JSON</summary>
             <p>{{(i ? conflict.incoming : conflict.local) | json}}</p>
           </details>
           <ng-template #shortValue>
-            <p>{{side | translate}}: {{i ? conflict.incoming : conflict.local}}</p>
+            <ng-container *ngIf="preview.profileConflicts.includes(conflict); else scalar">
+              <p>{{side | translate}}: {{describeProfile(i ? conflict.incoming : conflict.local)}}</p>
+            </ng-container>
+            <ng-template #scalar>
+              <p>{{side | translate}}: {{(i ? conflict.incoming : conflict.local) ?? ('Automatic' | translate)}}</p>
+            </ng-template>
           </ng-template>
         </ng-container>
         <ion-select [label]="'Use' | translate" [(ngModel)]="conflict.choice" [disabled]="busy">
@@ -82,9 +93,14 @@
       </ion-button>
     </ion-item>
     <ion-item>
-      <ion-input type="number" min="1" step="1" [label]="'Best events to count' | translate" [(ngModel)]="bestN"></ion-input>
+      <ion-input type="number" min="1" step="1" labelPlacement="stacked"
+                 [label]="'Best Race Events to count' | translate" [(ngModel)]="bestN"></ion-input>
       <ion-button slot="end" [disabled]="busy || !validSettings || !settingsChanged"
                   (click)="saveSettings()">{{'Save' | translate}}</ion-button>
+    </ion-item>
+    <ion-item>
+      <ion-input type="number" min="0" step="1" inputmode="numeric" labelPlacement="stacked"
+                 [label]="'Fastest lap bonus per race' | translate" [(ngModel)]="fastestLapPoints"></ion-input>
     </ion-item>
     <ion-grid>
       <ion-row>
@@ -97,54 +113,189 @@
     <ng-container *ngIf="championship && !creating">
       <ion-button fill="clear" [disabled]="busy" (click)="editTemplate()">{{'Race template' | translate}}</ion-button>
       <ion-item>
-        <ion-input [label]="'New event' | translate" [(ngModel)]="eventName"></ion-input>
-        <ion-button slot="end" [disabled]="busy || !validEvent" (click)="startEvent()">{{'Start' | translate}}</ion-button>
+        <ion-select [(ngModel)]="setupMode" [label]="'Race Event setup' | translate" labelPlacement="stacked"
+                    [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+          <ion-select-option value="fixed">{{'Fixed cars' | translate}} · {{'Rotate drivers' | translate}}</ion-select-option>
+          <ion-select-option value="flexible">{{'Flexible assignments' | translate}}</ion-select-option>
+          <ion-select-option value="none">{{'None' | translate}}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-input labelPlacement="stacked" [label]="'New Race Event' | translate" [(ngModel)]="eventName"></ion-input>
+        <ion-button slot="end" [disabled]="busy || !validEvent" (click)="startEvent()">
+          {{(setupMode == 'none' ? 'Start' : 'Settings') | translate}}
+        </ion-button>
       </ion-item>
       <ng-container *ngIf="event">
         <ion-item>
-          <ion-select [label]="'Event' | translate" [value]="event" [disabled]="busy"
+          <ion-select labelPlacement="stacked" [label]="'Race Event' | translate" [value]="event" [disabled]="busy"
                       (ionChange)="event = $event.detail.value; calculate()">
             <ion-select-option *ngFor="let entry of championship.events" [value]="entry">{{entry.name}}</ion-select-option>
           </ion-select>
         </ion-item>
         <div class="ion-padding-horizontal">
-          <p>{{'Heats' | translate}}: {{heatCount}} ·
-            {{(event.state == 'final' ? 'Final' : 'Provisional') | translate}}</p>
+          <ng-container *ngIf="setup">
+            <h3>{{setup.date | date:'mediumDate'}} · {{setup.track.name}}</h3>
+            <p>{{(setup.fixed ? 'Fixed cars' : 'Flexible assignments') | translate}}
+              <span *ngIf="setup.options.laps"> · {{'Laps' | translate}}: {{setup.options.laps}}</span>
+              <span *ngIf="setup.options.time"> · {{setup.options.time | time:'h:mm:ss.sss'}}</span>
+            </p>
+            <ion-button *ngIf="!heatCount && event.state != 'final'" [disabled]="busy" fill="clear" (click)="startEvent(true)">
+              {{'Race Event setup' | translate}}
+            </ion-button>
+          </ng-container>
+          <h3>{{'Races' | translate}}: {{heatCount}}<span *ngIf="raceTarget"> / {{raceTarget}}</span> ·
+            {{(event.state == 'final' ? 'Final' : event.state == 'paused' ? 'Paused' : 'Active') | translate}}</h3>
+          <ion-progress-bar *ngIf="raceTarget" [value]="progress" [color]="progress == 1 ? 'success' : 'primary'"
+                            [attr.aria-label]="'Races' | translate"></ion-progress-bar>
           <ng-container *ngIf="event.state != 'final'">
-            <p *ngIf="event.state == 'active'">{{'New races count towards this event.' | translate}}</p>
+            <p *ngIf="progress == 1"><ion-text color="success">{{'Race target reached' | translate}}</ion-text></p>
+            <ion-item class="ion-no-padding">
+              <ion-input type="number" min="1" step="1" inputmode="numeric" labelPlacement="stacked"
+                         [label]="'Planned races' | translate" [clearInput]="true" [disabled]="busy"
+                         [placeholder]="('Automatic' | translate) + (automaticTarget ? ' · ' + automaticTarget : '')"
+                         [(ngModel)]="targetInput"></ion-input>
+              <ion-button slot="end" [disabled]="busy || !validTarget || targetInput == event.raceTarget"
+                          (click)="saveTarget()">{{'Save' | translate}}</ion-button>
+            </ion-item>
+            <p *ngIf="event.state == 'active'">{{'New races count towards this Race Event.' | translate}}</p>
             <ion-button size="small" [disabled]="busy" (click)="setState(event.state == 'active' ? 'paused' : 'active')">
               {{(event.state == 'active' ? 'Pause' : 'Resume') | translate}}
             </ion-button>
             <ion-button size="small" fill="outline" [disabled]="busy || !heatCount" (click)="finalize()">
-              {{'Finalize event' | translate}}
+              {{'Finalize Race Event' | translate}}
             </ion-button>
           </ng-container>
-        </div>
-        <ion-item *ngFor="let row of results">
-          <ion-label class="ion-text-wrap">
-            <h2>{{row.position || '–'}}. {{row.driver}} · {{row.points}} {{'Points' | translate}}</h2>
-            <p *ngIf="row.position">
-              {{'Time' | translate}} {{row.time | time:'h:mm:ss.sss'}} ·
-              {{'Fastest lap' | translate}} {{row.best | time:'s.sss'}}
+          <ng-template #grid let-options>
+            <p *ngFor="let row of options.assignments; index as i">
+              #{{i + 1}} · {{row.car || '—'}} · {{row.driver || '—'}}
             </p>
-            <p *ngIf="!row.position">{{'Incomplete' | translate}} · {{row.heats}}/{{heatCount}}</p>
-            <ion-buttons *ngIf="row.position">
-              {{'Bonus points' | translate}}
-              <ion-button [disabled]="busy || !row.bonus" (click)="changeBonus(row, -1)">−</ion-button>
-              {{row.bonus}}
-              <ion-button [disabled]="busy" (click)="changeBonus(row, 1)">+</ion-button>
-            </ion-buttons>
-          </ion-label>
-        </ion-item>
-        <ion-list-header>
-          {{'Standings' | translate}} <span *ngIf="provisional"> · {{'Provisional' | translate}}</span>
-        </ion-list-header>
-        <ion-item *ngFor="let row of standings">
-          <ion-label>
-            <h2>{{row.position}}. {{row.driver}} · {{row.points}} {{'Points' | translate}}</h2>
-            <p>{{'Counted finishes' | translate}}: {{row.finishes.join(', ') || '–'}}</p>
-          </ion-label>
-        </ion-item>
+            <p *ngIf="options.waiting?.length">{{'Waiting drivers' | translate}}: {{options.waiting.join(', ')}}</p>
+          </ng-template>
+          <ng-container *ngIf="event.state != 'final'">
+            <race-break *ngIf="event.state == 'active'" [eventId]="event.id"></race-break>
+            <h3>{{'Next race' | translate}} · #{{heatCount + 1}}</h3>
+            <ng-container *ngIf="upcoming[0]?.assignments?.length; else manualGrid">
+              <ng-container *ngTemplateOutlet="grid; context: {$implicit: upcoming[0]}"></ng-container>
+              <details *ngIf="upcoming.length > 1" class="ion-padding-bottom">
+                <summary>{{'Race schedule' | translate}}</summary>
+                <ng-container *ngFor="let options of upcoming; index as i">
+                  <ng-container *ngIf="i">
+                    <h4>{{'Race' | translate}} #{{heatCount + i + 1}}</h4>
+                    <ng-container *ngTemplateOutlet="grid; context: {$implicit: options}"></ng-container>
+                  </ng-container>
+                </ng-container>
+                <ion-button *ngIf="heatCount + upcoming.length < raceTarget" fill="clear"
+                            (click)="showMoreRaces()">{{'Show more' | translate}}</ion-button>
+              </details>
+            </ng-container>
+            <ng-template #manualGrid>
+              <p>{{'Race' | translate}} → {{'Driver and car assignments' | translate}}</p>
+            </ng-template>
+          </ng-container>
+          <details *ngIf="races.length">
+            <summary>{{'Saved races' | translate}} · {{heatCount}}</summary>
+            <details *ngFor="let race of races; index as i" class="ion-padding-top">
+              <summary>{{'Race' | translate}} #{{i + 1}} · {{race.heat.startedAt | date:'short'}}
+                <span *ngIf="race.heat.track"> · {{race.heat.track.name}}</span>
+              </summary>
+              <p *ngIf="race.winners">
+                <strong>{{'Winner after penalties' | translate}}:</strong> {{race.winners}} · {{race.time | time:'h:mm:ss.sss'}}
+              </p>
+              <p *ngIf="race.fastest">
+                <strong>{{'Fastest lap (classified drivers)' | translate}}:</strong> {{race.fastest}} · {{race.best | time:'s.sss'}}
+                <span *ngIf="championship.fastestLapPoints"> · +{{championship.fastestLapPoints}} {{'Points' | translate}}</span>
+              </p>
+              <results-table [record]="race.heat"></results-table>
+            </details>
+          </details>
+        </div>
+        <stats-table *ngIf="results.length" #eventTable [rows]="results"
+                     [caption]="('Race Event' | translate) + ' · ' + ('Results' | translate) +
+                       (event.state != 'final' ? ' · ' + ('Provisional' | translate) : '')"
+                     [columns]="[['Driver','driver'], ['Position',place], ['Points','points'], ['Finished','heats'],
+                       ['Time',finishTime], ['Fastest lap',bestLap], ['Fastest lap bonus','fastestBonus'], ['Manual bonus','bonus']]">
+          <tbody>
+            <tr *ngFor="let row of eventTable.ordered">
+              <th scope="row">{{row.driver}}<small *ngIf="!row.position">{{'Incomplete' | translate}}</small></th>
+              <td>{{row.position || '—'}}</td>
+              <td>{{row.points}}</td>
+              <td>{{row.heats}}/{{heatCount}}</td>
+              <td>{{(finishTime(row) | time:'h:mm:ss.sss') || '—'}}</td>
+              <td>{{(bestLap(row) | time:'s.sss') || '—'}}</td>
+              <td>
+                <span *ngIf="row.fastestBonus">{{row.fastestRaces.size}} × {{championship.fastestLapPoints}} = </span>
+                +{{row.fastestBonus}}
+              </td>
+              <td>
+                <ion-buttons *ngIf="row.position">
+                  <ion-button [disabled]="busy || !row.bonus" (click)="changeBonus(row, -1)">−</ion-button>
+                  {{row.bonus}}
+                  <ion-button [disabled]="busy" (click)="changeBonus(row, 1)">+</ion-button>
+                </ion-buttons>
+              </td>
+            </tr>
+          </tbody>
+        </stats-table>
+        <stats-table #season [rows]="standings"
+                     [caption]="('Standings' | translate) + (provisional ? ' · ' + ('Provisional' | translate) : '')"
+                     [columns]="[['Driver','driver'], ['Position','position'], ['Points','points'], ['Counted finishes','finishes']]">
+          <tbody>
+            <tr *ngFor="let row of season.ordered">
+              <th scope="row">{{row.driver}}</th>
+              <td>{{row.position}}</td><td>{{row.points}}</td><td>{{row.finishes.join(', ') || '—'}}</td>
+            </tr>
+          </tbody>
+        </stats-table>
+        <ion-list-header *ngIf="statistics.length">{{'Championship statistics by track' | translate}}</ion-list-header>
+        <ng-template #lapStats let-row>
+          <td>{{row.runs}}</td><td>{{row.laps}}</td><td>{{row.incidents}}</td>
+          <td>{{row.laps ? (row.best | time:'s.sss') + ' s' : '—'}}</td>
+          <td>{{row.laps ? (row.mean | time:'s.sss') + ' s' : '—'}}</td>
+          <td>{{row.deviation != null ? (row.deviation | time:'s.sss') + ' s' : '—'}}</td>
+        </ng-template>
+        <details *ngFor="let group of statistics" class="ion-padding">
+          <summary>{{group.track?.name || (('Unknown track' | translate) + ' · ' + group.event)}}
+            <span *ngIf="group.track?.length"> · {{group.track.length}} m</span>
+            · {{'Races' | translate}}: {{group.races}}
+          </summary>
+          <p *ngIf="group.holders">{{'Fastest lap' | translate}}: {{group.best | time:'s.sss'}} · {{group.holders}}</p>
+          <stats-table #drivers [rows]="group.drivers" [caption]="'Driver statistics' | translate"
+                       [columns]="[['Driver','name'], ['Wins','wins'], ['Podiums','podiums'], ['Fastest lap (classified drivers)','fastest'],
+                         ['Runs','runs'], ['Laps','laps'], ['Incidents','incidents'], ['Fastest lap','best'], ['Average lap','mean'], ['Std deviation','deviation']]">
+            <tbody>
+              <tr *ngFor="let driver of drivers.ordered">
+                <th scope="row">{{driver.name}}</th>
+                <td>{{driver.wins}}</td><td>{{driver.podiums}}</td><td>{{driver.fastest}}</td>
+                <ng-container *ngTemplateOutlet="lapStats; context: {$implicit: driver}"></ng-container>
+              </tr>
+            </tbody>
+          </stats-table>
+          <stats-table *ngIf="group.cars.length" #cars [rows]="group.cars" [caption]="'Car statistics' | translate"
+                       [columns]="[['Car','name'], ['Runs','runs'], ['Laps','laps'], ['Incidents','incidents'],
+                         ['Fastest lap','best'], ['Average lap','mean'], ['Std deviation','deviation']]">
+            <tbody>
+              <tr *ngFor="let car of cars.ordered">
+                <th scope="row">{{car.name}}</th>
+                <ng-container *ngTemplateOutlet="lapStats; context: {$implicit: car}"></ng-container>
+              </tr>
+            </tbody>
+          </stats-table>
+          <ng-container *ngIf="group.comparisons.length">
+            <p>{{'Faster car and average gap per lap. Only full-distance finishes by the same driver in both cars at one Race Event count.' | translate}}</p>
+            <stats-table #pairs [rows]="group.comparisons" [caption]="'Head-to-head' | translate"
+                         [columns]="[['Head-to-head','label'], ['Driver and Race Event pairs','count'],
+                           ['Faster car','faster'], ['Time difference','difference']]">
+              <tbody>
+                <tr *ngFor="let pair of pairs.ordered">
+                  <th scope="row">{{pair.label}}</th>
+                  <td>{{pair.count}}</td><td>{{pair.faster || '='}}</td>
+                  <td>{{pair.difference | time:'s.sss'}} s</td>
+                </tr>
+              </tbody>
+            </stats-table>
+          </ng-container>
+        </details>
       </ng-container>
     </ng-container>
   </ion-list>

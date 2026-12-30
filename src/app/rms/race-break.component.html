@@ -1,0 +1,38 @@
+<ng-container *ngIf="countdown.options as options">
+  <ng-container *ngIf="countdown.eventId == eventId; else setup">
+    <h2>{{(countdown.remaining ? 'Race break' : 'Break over') | translate}} · {{countdown.displayTime | time:'m:ss'}}</h2>
+    <ion-button size="small" *ngIf="countdown.remaining" (click)="countdown.paused ? countdown.resume() : countdown.pause()">
+      {{(countdown.paused ? 'Resume' : 'Pause') | translate}}
+    </ion-button>
+    <ion-button size="small" *ngIf="countdown.remaining" (click)="countdown.extend()">+60 s</ion-button>
+    <ion-button size="small" fill="outline" (click)="countdown.stop()">
+      {{(countdown.remaining ? 'Skip break' : 'Close') | translate}}
+    </ion-button>
+  </ng-container>
+  <ng-template #setup>
+    <details class="ion-padding-vertical">
+      <summary>{{'Race break' | translate}} · {{options.breakMinutes}} min ·
+        {{(options.automaticBreaks ? 'Automatic' : 'Manual') | translate}}</summary>
+      <ion-item>
+        <ion-input type="number" min="1" step="1" [label]="('Race break' | translate) + ' (min)'"
+                   [(ngModel)]="minutes" [disabled]="countdown.saving"></ion-input>
+        <ion-button slot="end" [disabled]="countdown.saving || !valid || minutes == options.breakMinutes"
+                    (click)="save()">{{'Save' | translate}}</ion-button>
+      </ion-item>
+      <ion-item>
+        <ion-toggle [checked]="options.automaticBreaks" [disabled]="countdown.saving"
+                    (ionChange)="countdown.configure({automaticBreaks: $event.detail.checked})">
+          {{'Automatic' | translate}}
+        </ion-toggle>
+      </ion-item>
+      <ion-item>
+        <ion-toggle [checked]="options.breakSpeech" [disabled]="countdown.saving"
+                    (ionChange)="countdown.configure({breakSpeech: $event.detail.checked})">
+          {{'Spoken reminders' | translate}}
+        </ion-toggle>
+      </ion-item>
+      <ion-button size="small" [disabled]="countdown.saving || minutes != options.breakMinutes"
+                  (click)="countdown.start(eventId)">{{'Start' | translate}}</ion-button>
+    </details>
+  </ng-template>
+</ng-container>

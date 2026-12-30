@@ -8,6 +8,7 @@ import { GaugeComponent } from './gauge.component';
 import { OutlineComponent } from './outline.component';
 import { TargetDirective } from './target.directive';
 import { TimePipe } from './time.pipe';
+import { StatsTableComponent } from './stats-table.component';
 
 @NgModule({
   declarations: [
@@ -15,6 +16,7 @@ import { TimePipe } from './time.pipe';
     GaugeComponent,
     OutlineComponent,
     TargetDirective,
+    StatsTableComponent,
     TimePipe
   ],
   exports: [
@@ -22,6 +24,7 @@ import { TimePipe } from './time.pipe';
     GaugeComponent,
     OutlineComponent,
     TargetDirective,
+    StatsTableComponent,
     TimePipe,
     TranslateModule
   ],

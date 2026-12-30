@@ -39,6 +39,9 @@ export class RaceAnalysisComponent implements OnInit, OnDestroy {
   readonly metrics: Metric[] = ['Lap times', 'Position', 'Gap to leader'];
   metric: Metric = 'Lap times';
   lines: {car: LeaderboardItem, values: number[], points: string}[] = [];
+  readonly driverName = (line: {car: LeaderboardItem}) => this.qualifyingDriver || line.car.driver.name;
+  readonly controllerId = (line: {car: LeaderboardItem}) => line.car.id;
+  readonly lapValue = (line: {values: number[]}) => line.values[this.lap - 1];
   highlight: number;
   lap = 0;
   laps = 0;
@@ -104,6 +107,7 @@ export class RaceAnalysisComponent implements OnInit, OnDestroy {
   selectLap(value: unknown) {
     if (typeof value == 'number') {
       this.lap = value;
+      this.lines = [...this.lines];
     }
   }
 }

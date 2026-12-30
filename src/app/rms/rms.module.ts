@@ -16,6 +16,8 @@ import { DriverProfilesComponent } from './driver-profiles.component';
 import { ChampionshipsPage } from './championships.page';
 import { RaceSettingsComponent } from './race-settings.component';
 import { RaceTitleComponent } from './race-title.component';
+import { RaceBreakComponent } from './race-break.component';
+import { ResultsTableComponent } from './results-table.component';
 import { AppRoutingModule } from '../app-routing.module';
 
 @NgModule({
@@ -28,6 +30,8 @@ import { AppRoutingModule } from '../app-routing.module';
     ChampionshipsPage,
     RaceSettingsComponent,
     RaceTitleComponent,
+    RaceBreakComponent,
+    ResultsTableComponent,
   ],
   exports: [
     RmsPage,

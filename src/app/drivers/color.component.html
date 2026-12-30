@@ -1,10 +1,10 @@
 <ion-header>
   <ion-toolbar mode="md">
     <ion-title>
-      <outline [color]="color">
+      <outline *ngIf="id != null" [color]="color">
         {{id + 1}}
       </outline>
-      {{driver.name || (placeholder | translate:{number: id + 1})}}
+      {{driver.name || (id == null ? ('New driver' | translate) : (placeholder | translate:{number: id + 1}))}}
     </ion-title>
   </ion-toolbar>
 </ion-header>

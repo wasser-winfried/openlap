@@ -1,4 +1,6 @@
 import type { RaceOptions } from '../app-settings';
+import type { EventSetup } from './championship';
+import type { RaceRecord } from './race-history.service';
 
 export function nextHeat(options: RaceOptions): RaceOptions {
   const grid = options.assignments;
@@ -19,4 +21,26 @@ export function nextHeat(options: RaceOptions): RaceOptions {
     car, driver: i ? grid[i - 1].driver : first
   }));
   return {...options, assignments, waiting: queue};
+}
+
+// History is newest first. Fixed grids belong to the event, even after a deletion or import.
+export function nextEventSetup(setup: EventSetup, heats: RaceRecord[]): EventSetup {
+  if (!setup || !heats.length) {
+    return setup;
+  }
+  if (!setup.fixed) {
+    return {...setup, options: nextHeat(heats[0].options)};
+  }
+  let grid = setup.options;
+  for (let i = 0; i < heats.length % grid.assignments.length; i++) {
+    grid = nextHeat(grid);
+  }
+  const options: RaceOptions = {...heats[0].options, assignments: grid.assignments, drivers: grid.drivers,
+    rotation: 'drivers', waiting: [], auto: false, pace: false};
+  return {...setup, options};
+}
+
+export function rotationSize(options?: RaceOptions) {
+  return options?.rotation && options.assignments?.length
+    ? options.assignments.length + (options.waiting?.length || 0) : undefined;
 }

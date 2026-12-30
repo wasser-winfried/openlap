@@ -4,11 +4,15 @@ import { TranslateService } from '@ngx-translate/core';
 import { combineLatest, Subscription } from 'rxjs';
 
 import { AppService, I18nAlertService, I18nToastService, LoggingService } from '../services';
-import { RaceOptions } from '../app-settings';
-import { Championship, ChampionshipEvent, defaultPoints, eventStandings, EventResult, newId, RaceTemplate, seasonStandings } from './championship';
+import { AppSettings, RaceOptions } from '../app-settings';
+import { DriverDirectory } from '../driver-directory';
+import { Championship, ChampionshipEvent, defaultPoints, EventSetup, eventStandings, EventResult, newId, raceSummary, RaceTemplate, seasonStandings } from './championship';
+import { championshipStatistics } from './championship-statistics';
+import { RaceBreakService } from './race-break.service';
 import type { previewImport } from './championship-transfer';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 import { RaceSettingsComponent } from './race-settings.component';
+import { nextEventSetup, nextHeat, rotationSize } from './rotation';
 
 @Component({
   templateUrl: 'championships.page.html',
@@ -19,32 +23,47 @@ export class ChampionshipsPage {
   championship: Championship;
   event: ChampionshipEvent;
   standings: ReturnType<typeof seasonStandings> = [];
+  statistics: ReturnType<typeof championshipStatistics> = [];
   results: EventResult[] = [];
-  heatCount = 0;
+  readonly place = (row: EventResult) => row.position || null;
+  readonly finishTime = (row: EventResult) => row.position ? row.time : null;
+  readonly bestLap = (row: EventResult) => row.position ? row.best : null;
+  races: ReturnType<typeof raceSummary>[] = [];
+  upcoming: RaceOptions[] = [];
+  automaticTarget?: number;
+  targetInput?: number;
   bestN: number;
+  fastestLapPoints = 1;
   points = [...defaultPoints];
   readonly places = [0, 1, 2, 3, 4, 5];
   preview: ReturnType<typeof previewImport>;
+  includeProfiles = true;
+  private previewText: string;
   private previewRecords: RaceRecord[];
   newName = '';
   eventName = '';
+  setupMode: 'fixed' | 'flexible' | 'none' = 'fixed';
+  setup?: EventSetup;
   busy = false;
   exporting = false;
   creating = false;
   provisional = false;
   private records: RaceRecord[];
+  private directory: DriverDirectory;
   private subscription: Subscription;
 
   constructor(private history: RaceHistoryService, private app: AppService, private alert: I18nAlertService,
     private logger: LoggingService, private toast: I18nToastService, private translate: TranslateService,
-    private modal: ModalController) {}
+    private modal: ModalController, private settings: AppSettings, private countdown: RaceBreakService) {}
 
   ionViewWillEnter() {
     this.subscription?.unsubscribe();
     this.busy = true;
-    this.subscription = combineLatest([this.history.championships(), this.history.records]).subscribe({
-      next: ([championships, records]) => {
+    this.subscription = combineLatest([this.history.championships(), this.history.records, this.settings.getDirectory()]).subscribe({
+      next: ([championships, records, directory]) => {
+        this.directory = directory;
         this.records = records;
+        this.checkBreak(championships);
         if (this.championships != championships) {
           this.championships = championships;
           const selected = championships.find(c => c.id == this.championship?.id) ||
@@ -74,7 +93,7 @@ export class ChampionshipsPage {
     const date = new Date().toISOString().replace(/[:.]/g, '-');
     const name = championship.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 60);
     await this.app.exportFile(`${backup ? 'backup-' : ''}${name}-${date}.openlap.json`,
-      championshipFile(championship, records));
+      championshipFile(championship, records, await this.history.profileState()));
   }
 
   async exportChampionship() {
@@ -95,12 +114,20 @@ export class ChampionshipsPage {
       return;
     }
     input.value = '';
+    this.includeProfiles = true;
+    return this.prepareImport(file);
+  }
+
+  async prepareImport(file?: File) {
     this.busy = true;
     try {
       const { previewImport } = await import('./championship-transfer');
-      const text = await file.text();
+      if (file) {
+        this.previewText = await file.text();
+      }
       this.previewRecords = this.records;
-      this.preview = previewImport(text, this.championships, this.previewRecords);
+      this.preview = previewImport(this.previewText, this.championships, this.previewRecords,
+        this.includeProfiles ? await this.history.profileState() : {}, this.includeProfiles);
     } catch (error) {
       this.cancelImport();
       this.logger.error('Invalid championship import', error);
@@ -117,6 +144,11 @@ export class ChampionshipsPage {
   cancelImport() {
     this.preview = null;
     this.previewRecords = null;
+    this.previewText = null;
+  }
+
+  describeProfile(value: unknown) {
+    return JSON.stringify(value, (_, v) => typeof v == 'string' && v.startsWith('data:image/') ? 'JPEG' : v);
   }
 
   async confirmImport() {
@@ -127,12 +159,13 @@ export class ChampionshipsPage {
     const preview = this.preview;
     const records = this.previewRecords;
     try {
-      const {championships, writes} = preview.commit();
-      if (writes.length || JSON.stringify(championships) != JSON.stringify(this.championships)) {
+      const {championships, writes, profiles} = preview.commit();
+      if (writes.length || Object.keys(profiles?.after ?? {}).length ||
+          JSON.stringify(championships) != JSON.stringify(this.championships)) {
         if (preview.local) {
           await this.download(preview.local, records, true);
         }
-        await this.history.importChampionship(this.championships, records, championships, writes);
+        await this.history.importChampionship(this.championships, records, championships, writes, profiles);
       }
       this.championship = preview.target;
       this.ionViewWillEnter();
@@ -147,7 +180,7 @@ export class ChampionshipsPage {
   }
 
   async editTemplate() {
-    const template = this.championship.template;
+    const template = this.directory.template(this.championship.template);
     const modal = await this.modal.create({
       component: RaceSettingsComponent,
       componentProps: {...(template?.options || new RaceOptions('race')), editingTemplate: true, template}
@@ -167,7 +200,8 @@ export class ChampionshipsPage {
     this.exporting = true;
     try {
       const { raceWorkbook } = await import('./race-workbook');
-      const file = await raceWorkbook(records, key => this.translate.instant(key), championship);
+      const file = await raceWorkbook(records.map(this.directory.record), key => this.translate.instant(key),
+        this.directory.championship(championship));
       const date = new Date().toISOString().replace(/[:.]/g, '-');
       await this.app.exportFile(`openlap-championship-${date}.xlsx`, file);
     } catch (error) {
@@ -180,6 +214,7 @@ export class ChampionshipsPage {
 
   newChampionship() {
     this.creating = true;
+    this.fastestLapPoints = 1;
     this.bestN = 3;
     this.points = [...defaultPoints];
   }
@@ -187,6 +222,7 @@ export class ChampionshipsPage {
   selectChampionship(championship: Championship) {
     this.championship = championship;
     this.creating = !championship;
+    this.fastestLapPoints = championship ? championship.fastestLapPoints ?? 0 : 1;
     this.bestN = championship?.bestN ?? 3;
     this.points = [...(championship?.points || defaultPoints)];
     this.newName = '';
@@ -200,32 +236,72 @@ export class ChampionshipsPage {
   }
 
   calculate() {
+    this.setup = this.directory.template(this.event?.setup);
     this.results = [];
-    this.heatCount = 0;
+    this.races = [];
+    this.upcoming = [];
+    this.targetInput = this.event?.raceTarget;
+    this.automaticTarget = rotationSize(this.setup?.options);
     this.provisional = false;
-    const events = this.championship.events.map(event => {
-      const heats = this.records.filter(record => record.event?.id == event.id);
-      const results = eventStandings(event, heats, this.championship.points);
+    const events = this.directory.championship(this.championship).events.map(event => {
+      const heats = this.records.filter(record => record.event?.id == event.id).map(this.directory.record);
+      const results = eventStandings(event, heats, this.championship.points, this.championship.fastestLapPoints);
       if (heats.length && event.state != 'final') {
         this.provisional = true;
       }
-      if (event == this.event) {
-        this.heatCount = heats.length;
+      if (event.id == this.event?.id) {
+        const next = nextEventSetup(this.setup, heats);
+        this.races = heats.reverse().map(heat => raceSummary(heat, results));
+        if (next && event.state != 'final') {
+          this.automaticTarget ??= rotationSize(next.options);
+          this.upcoming = [next.options];
+          this.showMoreRaces();
+        }
         this.results = results;
       }
-      return results;
+      return {heats, results};
     });
-    this.standings = seasonStandings(events, this.championship.bestN);
+    this.standings = seasonStandings(events.map(event => event.results), this.championship.bestN);
+    this.statistics = championshipStatistics(events);
+  }
+
+  get heatCount() {
+    return this.races.length;
+  }
+
+  get raceTarget() {
+    return this.event?.raceTarget ?? this.automaticTarget;
+  }
+
+  get progress() {
+    return this.raceTarget ? Math.min(1, this.heatCount / this.raceTarget) : 0;
+  }
+
+  get validTarget() {
+    return this.targetInput == null || (Number.isSafeInteger(this.targetInput) && this.targetInput > 0);
+  }
+
+  saveTarget() {
+    this.event.raceTarget = this.targetInput ?? undefined;
+    return this.persist();
+  }
+
+  showMoreRaces() {
+    const limit = Math.min((this.raceTarget ?? 0) - this.heatCount, this.upcoming.length + 5);
+    while (this.upcoming.length < limit) {
+      this.upcoming.push(nextHeat(this.upcoming[this.upcoming.length - 1]));
+    }
   }
 
   get validSettings() {
-    return this.points.every(p => Number.isSafeInteger(p) && p >= 0) &&
+    return [...this.points, this.fastestLapPoints].every(p => Number.isSafeInteger(p) && p >= 0) &&
       Number.isSafeInteger(this.bestN) && this.bestN > 0 && (!this.creating ||
       (this.newName?.trim() && !this.championships.some(c => c.name == this.newName.trim())));
   }
 
   get settingsChanged() {
     return this.creating || this.bestN != this.championship.bestN ||
+      this.fastestLapPoints != (this.championship.fastestLapPoints ?? 0) ||
       this.points.some((p, i) => p != this.championship.points[i]);
   }
 
@@ -235,18 +311,45 @@ export class ChampionshipsPage {
 
   saveSettings() {
     if (this.creating) {
-      const championship = {id: newId(), name: this.newName.trim(), bestN: this.bestN, points: [...this.points], events: []};
+      const championship = {id: newId(), name: this.newName.trim(), bestN: this.bestN, points: [...this.points],
+        fastestLapPoints: this.fastestLapPoints, events: []};
       this.championships.push(championship);
       this.selectChampionship(championship);
     } else {
       this.championship.bestN = this.bestN;
+      this.championship.fastestLapPoints = this.fastestLapPoints;
       this.championship.points = [...this.points];
     }
     return this.persist();
   }
 
-  startEvent() {
-    this.event = {id: newId(), name: this.eventName.trim(), state: 'active', bonuses: []};
+  async startEvent(edit = false) {
+    let setup: EventSetup;
+    if (edit || this.setupMode != 'none') {
+      const previous = edit ? this.setup : undefined;
+      const template = previous || this.directory.template(this.championship.template);
+      const fixed = previous?.fixed ?? (this.setupMode == 'fixed');
+      const options = template?.options || new RaceOptions('race');
+      const modal = await this.modal.create({
+        component: RaceSettingsComponent,
+        componentProps: {
+          ...options, template, editingTemplate: true, configuring: true, fixed,
+          eventDate: previous?.date, trackId: previous?.track.id,
+          ...(fixed ? {rotation: 'drivers', waiting: [], auto: false, pace: false} : {})
+        }
+      });
+      await modal.present();
+      const {data} = await modal.onDidDismiss<EventSetup>();
+      if (!data) {
+        return;
+      }
+      setup = data;
+    }
+    if (edit) {
+      this.event.setup = setup;
+      return this.persist();
+    }
+    this.event = {id: newId(), name: this.eventName.trim(), state: 'active', bonuses: [], setup};
     this.championship.events.push(this.event);
     this.eventName = '';
     return this.setState('active');
@@ -268,7 +371,7 @@ export class ChampionshipsPage {
 
   finalize() {
     this.alert.show({
-      message: 'Finalize this event?',
+      message: 'Finalize this Race Event?',
       buttons: [
         {text: 'Cancel', role: 'cancel'},
         {text: 'OK', handler: () => this.setState('final')}
@@ -277,7 +380,7 @@ export class ChampionshipsPage {
   }
 
   changeBonus(row: EventResult, delta: 1 | -1) {
-    const bonuses = this.event.bonuses.filter(entry => entry.driver != row.driver);
+    const bonuses = this.event.bonuses.filter(entry => this.directory.name(entry.driver) != row.driver);
     const points = row.bonus + delta;
     if (points > 0) {
       bonuses.push({driver: row.driver, points});
@@ -286,10 +389,18 @@ export class ChampionshipsPage {
     return this.persist();
   }
 
+  private checkBreak(championships: Championship[]) {
+    if (this.countdown.eventId && !championships.some(c =>
+      c.events.some(e => e.id == this.countdown.eventId && e.state == 'active'))) {
+      this.countdown.stop();
+    }
+  }
+
   private async persist() {
     this.busy = true;
     try {
       await this.history.saveChampionships(this.championships);
+      this.checkBreak(this.championships);
       this.calculate();
     } catch (error) {
       this.logger.error('Error saving championships', error);

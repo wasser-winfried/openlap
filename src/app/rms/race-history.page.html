@@ -35,17 +35,7 @@
         <h2>{{modes[record.options.mode] | translate}} · {{record.startedAt | date:'medium'}}</h2>
         <h2 *ngIf="record.qualifyingDriver">{{record.qualifyingDriver}}</h2>
         <h2 *ngIf="record.event">{{record.event.championship}} · {{record.event.name}}</h2>
-        <p *ngFor="let item of record.results">
-          {{item.position + 1}}. #{{item.id + 1}} {{item.driver.name}}
-          <span *ngIf="item.car"> · {{item.car}}</span> ·
-          <span *ngIf="record.options.mode == 'race' && !item.finished">{{'Incomplete' | translate}} · </span>
-          <span [translate]="'{{total}} Laps'" [translateParams]="{total: item.laps}"></span> ·
-          {{'Time' | translate}} {{item.time | time:'m:ss.sss'}} ·
-          {{'Fastest lap' | translate}} {{item.best[0] | time:'s.sss'}}
-          <span *ngIf="item.incidents != null">
-            · {{'Incidents' | translate}}: {{item.incidents}} (+{{penaltyMs(record, item) / 1000}} s)
-          </span>
-        </p>
+        <results-table [record]="record"></results-table>
         <ion-button *ngIf="!editing" fill="clear" (click)="analyze(record)">{{'Race analysis' | translate}}</ion-button>
         <ion-button *ngIf="record.options.countIncidents && !editing" fill="clear" (click)="editIncidents(record)">
           {{'Edit incidents' | translate}}

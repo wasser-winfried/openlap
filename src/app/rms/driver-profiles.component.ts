@@ -43,9 +43,12 @@ export function driverProfiles(records: RaceRecord[]): Profile[] {
 })
 export class DriverProfilesComponent implements OnInit {
   @Input() records: RaceRecord[];
+  @Input() selected?: string;
   profiles: Profile[] = [];
   first: Profile;
   second: Profile;
+  compared: Profile[] = [];
+  readonly finished = (profile: Profile) => profile.finishes.size;
   ahead = 0;
   behind = 0;
 
@@ -53,7 +56,8 @@ export class DriverProfilesComponent implements OnInit {
 
   ngOnInit() {
     this.profiles = driverProfiles(this.records);
-    [this.first, this.second] = this.profiles;
+    this.first = this.profiles.find(p => p.name == this.selected) ?? this.profiles[0];
+    this.second = this.profiles.find(p => p != this.first);
     this.compare();
   }
 
@@ -73,6 +77,7 @@ export class DriverProfilesComponent implements OnInit {
   }
 
   private compare() {
+    this.compared = this.second ? [this.first, this.second] : [this.first];
     this.ahead = this.behind = 0;
     if (this.first && this.second) {
       for (const [id, place] of this.first.finishes) {

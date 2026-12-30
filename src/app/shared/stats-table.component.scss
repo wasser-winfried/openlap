@@ -1,0 +1,74 @@
+stats-table {
+  display: block;
+  min-width: 0;
+  margin: 1em 0;
+
+  > div {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  caption {
+    width: max-content;
+    max-width: 85vw;
+    overflow-wrap: anywhere;
+    font-weight: bold;
+    padding-block: 0.6em;
+  }
+
+  th, td {
+    padding: 0.65em 0.8em;
+    border-bottom: 1px solid var(--ion-color-step-150);
+  }
+
+  td {
+    white-space: nowrap;
+  }
+
+  th:first-child, caption {
+    position: sticky;
+    inset-inline-start: 0;
+    text-align: start;
+    background: var(--ion-background-color);
+  }
+
+  th:first-child {
+    min-width: min(9em, 40vw);
+    max-width: 40vw;
+    overflow-wrap: anywhere;
+  }
+
+  thead th, .car th, .car td {
+    background: var(--ion-color-step-100);
+    font-size: 0.9em;
+  }
+
+  .car th {
+    padding-inline-start: 2em;
+  }
+
+  button, small {
+    display: block;
+    color: var(--ion-color-primary-tint);
+    padding: 0.5em 0;
+    background: transparent;
+    text-align: start;
+  }
+  thead button {
+    width: 100%;
+    text-align: inherit;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  th[aria-sort] button, button[aria-pressed=true] {
+    color: var(--ion-color-primary-tint);
+    text-decoration: underline;
+  }
+}

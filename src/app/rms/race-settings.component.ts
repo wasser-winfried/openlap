@@ -4,9 +4,10 @@ import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, Form
 
 import { IonInput, IonToggle, ModalController } from '@ionic/angular';
 
-import { RaceAssignment, RaceOptions } from '../app-settings';
-import { AssignmentPickerService, GarageService } from '../services';
-import { RaceTemplate } from './championship';
+import { firstValueFrom } from 'rxjs';
+import { AppSettings, RaceAssignment, RaceOptions } from '../app-settings';
+import { AssignmentPickerService, GarageService, I18nToastService, LoggingService, TracksService } from '../services';
+import { EventSetup, RaceTemplate } from './championship';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 
 function formatTime(milliseconds: number) {
@@ -64,7 +65,7 @@ function createRaceForm(fb: FormBuilder, params: RaceSettingsComponent) {
     driverPool: fb.control(params.template?.drivers || []),
     carPool: fb.control(params.template?.cars || []),
     fuel: params.template?.fuel || '',
-    useAssignments: !!params.assignments?.length,
+    useAssignments: params.fixed || !!params.assignments?.length,
     rotation: params.rotation || '',
     waiting: fb.control(params.waiting || []),
     assignments: fb.array(Array.from({length: 6}, (_, i) => fb.group({
@@ -118,9 +119,16 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @Input() auto: boolean;
   @Input() pace: boolean;
   @Input() editingTemplate = false;
+  @Input() configuring = false;
+  @Input() fixed = false;
+  @Input() eventDate?: string;
+  @Input() trackId?: string;
   @Input() template?: RaceTemplate;
 
   form: FormGroup;
+  setup?: EventSetup;
+  loading = false;
+  starting = false;
   activeEvent: Promise<RaceRecord['event']>;
 
   @ViewChild('time') timeInput: IonInput;
@@ -132,19 +140,39 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @ViewChild('slotmode') slotmodeToggle: IonToggle;
   
   constructor(private fb: FormBuilder, private mod: ModalController, private history: RaceHistoryService,
-    public garage: GarageService, private picker: AssignmentPickerService) {
+    public garage: GarageService, private picker: AssignmentPickerService, public tracks: TracksService,
+    private settings: AppSettings, private logger: LoggingService, private toast: I18nToastService) {
   }
 
-  ngOnInit() {
+  async ngOnInit() {
     if (this.mode == 'race') {
       if (!this.editingTemplate) {
-        this.activeEvent = this.history.activeRace().then(({event, template}) => {
-          this.template = template;
+        this.loading = true;
+        this.activeEvent = this.history.activeRace().then(async ({event, template, setup}) => {
+          const directory = await firstValueFrom(this.settings.getDirectory());
+          this.setup = directory.template(setup);
+          this.template = this.setup || directory.template(template);
+          if (this.setup) {
+            this.fixed = this.setup.fixed;
+            this.loadTemplate();
+          }
+          this.loading = false;
           return event;
+        }).catch(error => {
+          this.logger.error('Loading active race', error);
+          this.toast.showLongCenter('Could not load history');
+          this.mod.dismiss();
+          return undefined;
         });
       }
       this.form = createRaceForm(this.fb, this);
       this.togglePenalty(this.countIncidents);
+      if (this.configuring) {
+        const now = new Date();
+        this.eventDate ??= new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        const {active, list} = await firstValueFrom(this.tracks.tracks);
+        this.trackId = list.find(t => t.id == (this.trackId ?? active))?.id;
+      }
     } else {
       this.form = createQualifyingForm(this.fb, this);
     }
@@ -306,7 +334,17 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     this.lapsInput.getInputElement().then(e => e.blur());
   }
 
-  onSubmit(options) {
+  async onSubmit(options) {
+    if (this.starting) {
+      return;
+    }
+    if (this.trackId != null && !this.configuring && !this.setup) {
+      this.starting = true;
+      if (!await this.tracks.select(this.trackId)) {
+        this.starting = false;
+        return;
+      }
+    }
     const assignments: RaceAssignment[] = options.assignments;
     const settings = Object.assign(new RaceOptions(this.mode), {
       assignments: options.useAssignments ? assignments.slice(0, this.gridSize).map(row => ({
@@ -341,8 +379,24 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
         ...this.pool(key), ...(settings.assignments || []).map(row => row[key]).filter(Boolean),
         ...(key == 'driver' ? settings.waiting || [] : [])
       ])];
-      this.mod.dismiss({options: settings, drivers: names('driver'), cars: names('car'), fuel: options.fuel});
+      const template = {options: settings, drivers: names('driver'), cars: names('car'), fuel: options.fuel};
+      if (this.configuring) {
+        const {list} = await firstValueFrom(this.tracks.tracks);
+        const track = list.find(track => track.id == this.trackId);
+        if (!track) {
+          this.trackId = undefined;
+          this.toast.showLongCenter('Unknown track');
+          return;
+        }
+        const {id, name, length} = track;
+        this.mod.dismiss({...template, date: this.eventDate, track: {id, name, length}, fixed: this.fixed});
+      } else {
+        this.mod.dismiss(template);
+      }
     } else {
+      if (this.setup) {
+        settings.evening = {event: await this.activeEvent, track: this.setup.track};
+      }
       this.mod.dismiss(settings);
     }
   }

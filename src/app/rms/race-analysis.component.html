@@ -34,11 +34,20 @@
       <ion-range *ngIf="laps > 1" [min]="1" [max]="laps" [value]="lap" [aria-label]="'Lap' | translate"
                  (ionInput)="selectLap($event.detail.value)"></ion-range>
     </ion-item>
-    <ion-item *ngFor="let line of lines" button [detail]="false"
-              (click)="highlight = highlight == line.car.id ? null : line.car.id">
-      <outline slot="start" [color]="line.car.driver.color">{{line.car.id + 1}}</outline>
-      <ion-label [color]="highlight == line.car.id ? 'primary' : null">{{qualifyingDriver || line.car.driver.name}}</ion-label>
-      <ion-note slot="end">{{(metric == 'Position' ? line.values[lap - 1] : (line.values[lap - 1] | time:'s.sss')) ?? '—'}}</ion-note>
-    </ion-item>
+    <stats-table #table [caption]="('Lap' | translate) + ' ' + lap" [rows]="lines"
+                 [columns]="[['Driver',driverName], ['Controller',controllerId], [metric,lapValue]]">
+      <tbody>
+        <tr *ngFor="let line of table.ordered">
+          <th scope="row">
+            <button type="button" [attr.aria-pressed]="highlight == line.car.id"
+                    (click)="highlight = highlight == line.car.id ? null : line.car.id">
+              {{driverName(line)}}
+            </button>
+          </th>
+          <td><outline [color]="line.car.driver.color">{{line.car.id + 1}}</outline></td>
+          <td>{{(metric == 'Position' ? lapValue(line) : (lapValue(line) | time:'s.sss')) ?? '—'}}</td>
+        </tr>
+      </tbody>
+    </stats-table>
   </ng-container>
 </ion-content>

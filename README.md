@@ -97,7 +97,8 @@ In a nutshell, Open Lap lets you
   car does not load its tuning or send settings to the Control Unit.
 - **Settings → Import / Export** transfers selected sections together or
   separately as JSON: Garage profiles (including images, links and tuning),
-  saved driver names and controller assignments with colors, and tuning
+  driver profiles (including previous names, notes and archived drivers),
+  controller assignments with colors, and tuning
   defaults, presets, controller values and controller images. Online-only
   photos remain links. Select sections before choosing a file. Review new
   entries and choose **Local** or **File** for each conflict, then confirm
@@ -106,8 +107,11 @@ In a nutshell, Open Lap lets you
   and no tuning commands are sent.
 - In **Settings → Tracks**, create or select a track to record the fastest
   completed lap overall and in each session type, with driver and date.
-  Select **None** to stop recording. Clearing records does not delete
-  saved sessions.
+  Choose a track directly in **Free Practice** before the first crossing,
+  or in **Qualifying** and **Race** setup before selecting **Start**.
+  The selection is remembered. **None** disables track records. A running
+  session keeps its track, including the original name and length, until
+  restart. Clearing records does not delete saved sessions.
 - The race menu offers **Classic**, **Compact** and **Strategy** leaderboards.
   Under **Show**, choose **Driver only**, **Driver + Car** (default),
   **Car + Driver** or **Car only**. The **NO** column shows the controller
@@ -165,7 +169,7 @@ on the [App
 Store](https://itunes.apple.com/us/app/open-lap/id1448048406).
 
 
-For a hardware rehearsal and a five-heat rotation sheet, use the
+For a hardware rehearsal and a five-race rotation sheet, use the
 [race-evening checklist](examples/race-evening-checklist.md).
 
 Copying race results to Excel
@@ -177,8 +181,8 @@ Each controller contributes eight rows in number order: position, controller
 number, name, winner's time or gap, best lap, last lap, laps and pit stops.
 
 In the [example championship workbook](examples/championship.xlsm), copy the
-`Vorlage` sheet and paste each heat into row 24, starting at `Y24` for the
-first heat, `Z24` for the second, through `AD24` for the sixth. The name
+`Vorlage` sheet and paste each race into row 24, starting at `Y24` for the
+first race, `Z24` for the second, through `AD24` for the sixth. The name
 cell uses the assigned car name, or the driver name if no car was entered.
 The example uses generic drivers, cars, tracks and dates. Match car
 names exactly in the workbook.
@@ -192,7 +196,7 @@ In race setup, enable **Driver and car assignments** to enter names for
 each controller. Blank driver fields use the configured controller names.
 **Rotate drivers** moves each entered driver to the next named slot,
 wrapping the last to the first. Cars stay with their controllers. Choose
-this in race setup before starting the next heat; **Restart** keeps the
+this in race setup before starting the next race; **Restart** keeps the
 same assignments and resets incident counts.
 
 Enable **Count incidents** to show **− / +** controls below each race
@@ -208,6 +212,37 @@ Completed races are saved automatically. If the finish flag is out but
 some cars have not finished, restarting offers **Save results**, **Discard**
 or **Cancel**. Saved unfinished drivers receive no event points. In CSV,
 unavailable lap times are blank.
+
+In **Drivers → Details**, select a driver card to edit a profile. Cards
+show the preferred colour, short code and totals from all saved races.
+Archived drivers appear last. Select **New** to create a driver without
+assigning a controller. Save a name, short code, preferred color, nickname
+and notes. **Controllers** assigns drivers to hardware; **History** lists
+their sessions and opens the statistics and head-to-head comparison.
+**Drivers → Statistics** includes standalone and championship races by
+default. **All drivers** compares drivers with race results in the current
+filter. Select a driver to see championship points and track times.
+Expand **Car statistics** under a track to compare cars in the same columns.
+Choose one championship to filter the tab without changing the
+cards. Practice and qualifying remain in History. Each unique human driver
+entry counts as a start, including incomplete races. Finishes require full
+distance. Wins and podiums include incident penalties and allow ties. Win
+rate is wins divided by starts. Track and car summaries use positive timed
+laps, including those from incomplete races. Lower standard deviation means
+more consistent laps. Championship points use the best-N rule, while fastest
+lap counts and their bonuses cover all Race Events, including discarded ones.
+
+In statistics and results tables, select a column heading to sort ascending,
+again for descending, and a third time to restore the original order.
+Sorting only changes the display, not saved positions, scoring or exports.
+On narrow screens, scroll horizontally; the first column stays visible.
+
+Opening **Drivers** creates profiles from existing names in controllers,
+saved grids, templates and history. Matching ignores surrounding spaces
+but preserves case and spelling. Renaming reserves the old name for that
+driver so past results and bonuses stay linked without rewriting history.
+Enable **Archived** and save to hide a driver from new selections without
+removing existing assignments or results. Disable it to restore the driver.
 
 **Drivers**, qualifying, race assignments and templates share a driver
 picker. Choose an existing driver or **New** to save a name locally for
@@ -239,7 +274,7 @@ can remove them. Resetting preferences does not clear history.
 Exports are ordered oldest first and numbered from 1 within the selection.
 The browser downloads a file; the native app opens the share sheet.
 
-- **CSV**: UTF-8, semicolon-separated, one row per controller per heat.
+- **CSV**: UTF-8, semicolon-separated, one row per controller per race.
   `Driver` identifies the assigned or qualifying driver; `Name` is the
   controller name. `Car`, `Incidents` and `PenaltyMs` report the assignment,
   count and total penalty. Times are milliseconds. Lapped cars have a lap
@@ -255,50 +290,151 @@ The browser downloads a file; the native app opens the share sheet.
 Championships
 ------------------------------------------------------------------------
 
-Open **Championships**, enter a name and the number of best events to
-count per driver, then save. Name an event and choose **Start**. Completed
-races are assigned to the event active when they are saved. Race setup
-shows that event. Starting or resuming another event pauses the previous
-one. Pause to run standalone races. Practice and qualifying never count.
+**Championship → Race Event → Race → Lap**
+
+A **Race Event** is one race evening. It groups the individual races
+that count towards that evening's standings.
+
+Open **Championships**, enter a name, set **Best Race Events to count**
+per driver and save. Enter a unique **New Race Event** name and choose
+one of these modes under **Race Event setup**:
+
+- **Fixed cars · Rotate drivers** (default): choose **Settings**, select
+  the date and track, and assign one distinct driver and car to each
+  occupied controller, starting at #1. Cars stay on their controllers.
+  Each saved race advances the drivers one place. Race setup shows the
+  next grid without letting you accidentally change it.
+- **Flexible assignments**: choose **Settings** and select a date and
+  track. Assignments are optional. You can change the grid and rotation
+  between races, including using waiting drivers or rotating cars.
+- **None**: choose **Start** for the original workflow. Select the track
+  and grid in Race, and optionally load the championship template.
+  Races without a configured evening count towards the active Race Event
+  at save time if it also uses **None**.
+
+For the first two modes, create tracks under **Settings → Tracks** first.
+You can reuse a track on multiple dates. **Save** starts the evening
+with its own copy of the championship template. Use **Race Event setup** to
+edit it before the first saved race. Open **Race** to review and start
+each race. The race keeps the evening and track selected at start, even
+if global track settings change. Returning to an evening picks up from
+its last saved race, not from another evening's grid.
+
+Starting or resuming another Race Event pauses the previous one. Pause before
+starting standalone races. Practice and qualifying never count.
+
+### Race Event dashboard
+
+Select a Race Event under **Championships** to see saved races, progress
+and the next controller, car and driver assignments. **Race schedule**
+previews later grids, including waiting drivers. Flexible assignments
+can change; the preview updates after a race is saved. Expand **Saved
+races** to check each result, including incomplete finishes and incidents.
+
+**Planned races** defaults to one rotation (one race per driver, including
+waiting drivers). Without a rotation, the count is open-ended. Enter a
+positive whole number and select **Save** to override it, or clear the
+field and save to restore automatic counting. The target travels with
+the Race Event in championship exports. Reaching it does not affect
+scoring or prevent further races. Choose **Finalize Race Event** when done.
+
+### Race breaks
+
+Open **Race break** in an active Race Event or after a completed race.
+The default is **Manual**, five minutes. Save a different whole number
+of minutes or enable **Automatic** to begin a break after each fully
+finished, saved Race Event race until the race target is reached.
+Settings are local to this device and apply across Race Events.
+
+Use **Start**, **Pause**, **Resume**, **+60 s** or **Skip break** while
+checking the upcoming assignments. Optional **Spoken reminders** announce
+one minute, ten seconds and the end of the break when speech is unmuted.
+Keep the app open for reminders. The countdown is shared between the race
+screen and the dashboard, but does not survive an app reload. Pausing or
+finalizing the Race Event ends its break. The next race always starts
+manually, even when the timer reaches zero.
+
+### Race Event scoring
 
 Use the same driver names across rotations (spaces at the ends are
-ignored). Each driver must appear exactly once in every heat, finish it
-and match that heat's highest lap count among controllers 1–6. Incomplete
+ignored). Each driver must appear exactly once in every race, finish it
+and match that race's highest lap count among controllers 1–6. Incomplete
 entries receive no points. Lowest total time including penalties wins;
 fastest lap breaks ties. An exact tie shares the place and points, skipping
 the next place. Places 1–6 default to 6–1 points respectively. Set the
 six nonnegative integer values in **Championships** and save to apply
-them to the entire season, including earlier events. Use **Bonus points**
-to add or remove extra points per driver.
+them to the entire season, including earlier events.
 
-Event and overall standings are provisional while counting open events.
-**Finalize event** stops new heats being assigned. Editing incidents or
-deleting a heat in race history still recalculates finalized standings.
+**Fastest lap bonus per race** defaults to 1 point for new championships.
+Existing championships and older imports start at 0 (disabled). Save a
+nonnegative whole number to apply it to every race in the championship.
+Only drivers classified for the entire Race Event compete for the bonus.
+If the fastest driver misses a race, the point goes to the fastest
+classified driver instead. Exact ties earn the full bonus for each driver.
+A race without a valid lap by a classified driver awards no bonus.
+
+Expand **Saved races** to see the winning time after incident penalties
+and the fastest eligible lap. Winning a race earns no extra points.
+Automatic bonuses and **Manual bonus** adjustments add to the driver's
+Race Event points without changing their finishing position. Manual
+adjustments stay separate when results or scoring settings change.
+
+Race Event and championship standings are provisional while counting open events.
+**Finalize Race Event** stops new races being assigned. Editing incidents or
+deleting a race in race history still recalculates finalized standings.
 Each driver's highest-scoring N events count, preferring better finishes
 for equal scores. Equal totals are resolved by most wins, then most
 second places and so on, using only counted events. Remaining ties share
 the position.
 
+### Championship statistics by track
+
+Below the standings, expand a track to see all saved championship races
+on that layout, including provisional and discarded results. Different
+recorded lengths stay separate. Races with no track are grouped by Race
+Event and excluded from car comparisons.
+
+Wins and podiums use full-distance race times including penalties. Ties
+share a place. Fastest-lap counts use Race Event eligibility even when
+the bonus is disabled. Lap statistics include positive timed laps from
+unfinished runs, but exclude special controllers and ambiguous driver
+names. A lower standard deviation means more consistent lap times.
+
+**Head-to-head** shows the faster car and its average advantage per lap.
+Each driver who finished at full distance in both cars in the same Race
+Event contributes one comparison of their two average lap times. Repeated
+runs count towards those averages, not as extra comparisons. Times exclude
+added penalties. Small samples, incidents and track conditions can affect
+the result. These statistics never change championship points.
+
 ### Moving one championship between computers
 
-1. Finish saving the evening's heats. In **Championships**, select the
+1. Finish saving the evening's races. In **Championships**, select the
    series and choose **Export championship**. Take the `.openlap.json`
    file to the next computer. It contains only this series, its events,
    bonuses, scoring, template and associated races, including assignments,
-   incidents, timestamps and sectors. It does not transfer unrelated
-   history, practice, qualifying, device settings or local driver profiles.
+   incidents, timestamps and sectors. It also includes referenced driver
+   profiles (current race name, ID, code and colour only), Garage cars
+   with photos and tuning, and tracks. Only lap records held by championship
+   drivers travel with a track. Other session history and device settings
+   stay on the original device.
 2. On the other computer choose **Championships → Import championship**,
    even if there are no championships yet. Do not create a second series
-   with the same name. Review the new events and heats. Choose **Local**
+   with the same name. Review the new Race Events and races. Clear **Import
+   drivers, cars and tracks** to skip profile changes. Older files without
+   profiles still work. Matching drivers and tracks keep their local IDs.
+   Driver notes, nicknames and previous names stay local. For tracks,
+   **File** keeps the faster record in each category and retains categories
+   missing from the file. The active track does not change. Choose **Local**
    or **File** for each conflict, then confirm. Cancel leaves storage
    unchanged. A newly imported active event is paused: choose **Resume**
    to continue it or start a new event at the next venue.
 3. Export again after racing. When returning to the first computer,
-   import the newer file. Identical heats are skipped. Local-only heats
-   and events stay; deletions are not synchronized. A changed heat is
-   replaced only if you choose **File** for that heat. Before updating
+   import the newer file. Identical races are skipped. Local-only races
+   and events stay; deletions are not synchronized. A changed race is
+   replaced only if you choose **File** for that race. Before updating
    an existing series Open Lap exports a `backup-` file; keep that copy.
-   Importing a backup also merges rather than deleting newer heats.
+   Importing a backup also merges rather than deleting newer races.
 
 The transfer is offline, not a live synchronization service. Use the
 dedicated championship file, not Excel or the **Race history** JSON
@@ -310,10 +446,10 @@ cannot be merged. Keep the files private: they contain names and results.
 Choose **Race template** to save a driver pool and a car pool using
 **+ Driver** and **+ Car**, race rules and an optional starting grid for up to six
 controllers. Pools can contain more than six names. In **Race**, while
-an event is active, choose **Load template** to reset the form to the
+a Race Event without a setup is active, choose **Load template** to reset the form to the
 saved grid and rules. Enable **Driver and car assignments** to pick from
 the pools or create a driver with **New**. **Rotate drivers** moves only the
-selected drivers. For automatic rotation choose **After each saved heat**:
+selected drivers. For automatic rotation choose **After each saved race**:
 
 - **Rotate drivers** keeps cars on their controllers. Drivers move to
   the next controller.
@@ -322,13 +458,13 @@ selected drivers. For automatic rotation choose **After each saved heat**:
 
 Enter one distinct driver and car per occupied controller, starting at
 number 1. Add extra drivers under **Waiting drivers** in queue order.
-After each saved heat the first waiting driver enters and one driver
+After each saved race the first waiting driver enters and one driver
 joins the back of the queue. With an unchanged grid, each driver runs
-each car once in as many heats as there are drivers. Review or edit the
+each car once in as many races as there are drivers. Review or edit the
 next grid via **Restart** or **Race** before pressing **Start**.
 No car settings are sent by rotation.
 
-Do not reload the template between heats unless you
+Do not reload the template between races unless you
 want the original grid. The fuel setting is a reminder: set the physical
 Control Unit switch at the track. Importing does not change the switch.
 
@@ -336,17 +472,19 @@ Control Unit switch at the track. Importing does not change the switch.
 
 Choose **Excel** on **Championships** to export the selected championship,
 including paused and provisional events. The workbook includes the same
-detail as a history export, plus overall standings, a sheet per event
-with car assignments and raw heat times, and points progression after
+detail as a history export, plus overall standings, a sheet per Race Event
+with car assignments and raw race times, and points progression after
 each event. Event totals include penalties. Crossed-out scores are outside
-the best N. Event sheets number heats within the event; the overview and
+the best N. Race Event sheets number races within the event; the overview and
 detail sheets number all exported sessions chronologically.
 
 Both Excel reports use the app language and numeric Excel durations.
 The charts are native, editable Excel charts linked to lap times and
 points progression. To try a scoring change, edit the incident count or
 per-incident duration on **Incidents**, the raw time on **Results**, the
-place values on **Points**, or the bonus on an event sheet. Formulas update penalties, event totals,
+place values or fastest lap bonus on **Points**, or the manual bonus on
+a Race Event sheet. **Results** shows the automatic bonus for each race.
+Formulas update penalties, event totals,
 places, points, best-N selection and championship standings. The six
 place columns count finishes used for tie-breaking.
 

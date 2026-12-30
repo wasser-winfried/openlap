@@ -63,7 +63,7 @@ export function vehicleHistory(records: RaceRecord[], name: string) {
   }
   return {total: groups.get(''), runs, metres, measured, fuel: samples ? fuel / samples : undefined,
     comparisons: Array.from(comparisons, ([id, rows]) => ({
-      track: circuits.get(id), rows: rows.sort((a, b) => a.stats.mean - b.stats.mean)
+      track: circuits.get(id), rows: rows.map(row => ({...row.setup, ...row.stats})).sort((a, b) => a.mean - b.mean)
     })),
-    tracks: Array.from(circuits, ([id, name]) => ({name, best: groups.get(id).best}))};
+    tracks: Array.from(circuits, ([id, name]) => ({name, ...groups.get(id)}))};
 }

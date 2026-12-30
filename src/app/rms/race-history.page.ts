@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
-import { of, Subscription } from 'rxjs';
+import { firstValueFrom, of, Subscription } from 'rxjs';
+import { AppSettings } from '../app-settings';
 
 import { AppService, I18nAlertService, I18nToastService, LoggingService } from '../services';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
@@ -25,11 +26,12 @@ export class RaceHistoryPage {
 
   constructor(private history: RaceHistoryService, private app: AppService,
     private alert: I18nAlertService, private toast: I18nToastService, private logger: LoggingService,
-    private translate: TranslateService, private modal: ModalController) {}
+    private translate: TranslateService, private modal: ModalController, private settings: AppSettings) {}
 
   async profiles() {
+    const directory = await firstValueFrom(this.settings.getDirectory());
     const modal = await this.modal.create({
-      component: DriverProfilesComponent, componentProps: {records: this.records}
+      component: DriverProfilesComponent, componentProps: {records: this.records.map(directory.record)}
     });
     await modal.present();
   }

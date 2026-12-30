@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AppSettings, defaultTuning } from '../app-settings';
-import { RaceHistoryService } from '../rms/race-history.service';
+import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { I18nAlertService } from './i18n-alert.service';
 import { I18nToastService } from './i18n-toast.service';
 import { LoggingService } from './logging.service';
@@ -22,10 +22,10 @@ export class AssignmentPickerService {
     private alert: I18nAlertService, private translate: TranslateService,
     private logger: LoggingService, private toast: I18nToastService) {}
 
-  private async names(field: 'driver' | 'car', extra: string[]) {
+  async names(field: 'driver' | 'car', extra: string[] = [], history?: RaceRecord[]) {
     const [race, qualifying, championships, records] = await Promise.all([
       firstValueFrom(this.settings.getRaceSettings()), firstValueFrom(this.settings.getQualifyingSettings()),
-      this.history.championships(), this.history.list()
+      this.history.championships(), history ?? this.history.list()
     ]);
     const names = new Set<string>();
     const add = (name: string) => {
@@ -38,13 +38,22 @@ export class AssignmentPickerService {
       tuning.profiles.forEach(profile => add(profile.name));
       add(qualifying.sharedCar?.car);
       championships.forEach(c => c.template?.cars.forEach(add));
+      championships.forEach(c => c.events.forEach(event => event.setup?.cars.forEach(add)));
     } else {
       (await this.settings.driverNames()).forEach(add);
       const controllers = await firstValueFrom(this.settings.getDrivers());
       controllers.slice(0, 6).forEach(driver => add(driver.name));
       race.waiting?.forEach(add);
       qualifying.sharedCar?.drivers.forEach(add);
-      championships.forEach(c => c.template?.drivers.forEach(add));
+      championships.forEach(c => {
+        c.template?.drivers.forEach(add);
+        c.template?.options.assignments?.forEach(row => add(row.driver));
+        c.template?.options.waiting?.forEach(add);
+        c.events.forEach(event => {
+          event.setup?.drivers.forEach(add);
+          event.bonuses.forEach(bonus => add(bonus.driver));
+        });
+      });
     }
     race.assignments?.forEach(row => add(row[field]));
     for (const record of records) {
@@ -57,6 +66,12 @@ export class AssignmentPickerService {
       }
     }
     extra.forEach(add);
+    if (field == 'driver') {
+      const directory = await firstValueFrom(this.settings.getDirectory());
+      directory.profiles.forEach(profile => add(profile.name));
+      return [...new Set([...names].map(directory.name))].filter(name => !directory.find(name)?.archived)
+        .sort((a, b) => a.localeCompare(b));
+    }
     return [...names].sort((a, b) => a.localeCompare(b));
   }
 
@@ -111,13 +126,19 @@ export class AssignmentPickerService {
           if (!name) {
             return false;
           }
-          const canonical = names.find(n => n.toLowerCase() == name.toLowerCase()) || name;
+          const canonical = field == 'driver' ? name : names.find(n => n.toLowerCase() == name.toLowerCase()) || name;
           if (options.exclude?.includes(canonical)) {
             this.toast.showShortCenter('Name already used');
             return false;
           }
           try {
             if (field == 'driver') {
+              const directory = await firstValueFrom(this.settings.getDirectory());
+              const profile = directory.find(name);
+              if (profile && (profile.archived || profile.name != name)) {
+                this.toast.showShortCenter('Name already used');
+                return false;
+              }
               await this.settings.addDriver(canonical);
             } else if (!options.saveSetup) {
               const tuning = await firstValueFrom(this.settings.getTuning());

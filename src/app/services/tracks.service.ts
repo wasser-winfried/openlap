@@ -21,7 +21,7 @@ export interface Track {
   records: Partial<Record<RaceOptions['mode'] | 'overall', LapRecord>>;
 }
 
-interface Tracks {
+export interface Tracks {
   active: string;
   list: Track[];
 }
@@ -38,20 +38,29 @@ export class TracksService {
 
   // Compare against the latest record even when two cars cross before storage finishes.
   private change(update: (tracks: Tracks) => Tracks) {
-    this.pending = this.pending.then(async () => {
+    const task = this.pending.then(async () => {
       const before = await firstValueFrom(this.tracks);
       const after = update(before);
       if (after != before) {
         await this.settings.set('tracks', after);
       }
+      return true;
     }).catch(error => {
       this.logger.error('Saving tracks', error);
       this.toast.showLongCenter('Could not save settings');
+      return false;
     });
+    this.pending = task.then(() => undefined);
+    return task;
   }
 
   select(id: string) {
-    this.change(({list}) => ({active: id, list}));
+    return this.change(tracks => {
+      if (id && !tracks.list.some(track => track.id == id)) {
+        throw new Error('Track no longer exists');
+      }
+      return tracks.active == id ? tracks : {...tracks, active: id};
+    });
   }
 
   save(name: string, track?: Track, length?: number) {
@@ -72,9 +81,9 @@ export class TracksService {
     this.change(({active, list}) => ({active, list: list.map(t => t.id == id ? {...t, records: {}} : t)}));
   }
 
-  record(id: string, mode: RaceOptions['mode'], lap: LapRecord) {
+  record(circuit: Track, mode: RaceOptions['mode'], lap: LapRecord) {
     this.change(tracks => {
-      const track = tracks.list.find(t => t.id == id);
+      const track = tracks.list.find(t => t.id == circuit.id && t.length == circuit.length);
       if (!track || lap.time >= (track.records[mode]?.time ?? Infinity)) {
         return tracks;
       }

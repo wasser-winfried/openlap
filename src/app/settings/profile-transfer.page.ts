@@ -28,14 +28,15 @@ export class ProfileTransferPage {
   }
 
   private async snapshot(): Promise<ProfileData> {
-    const [saved, controllers, names] = await Promise.all([
-      firstValueFrom(this.settings.getTuning()), firstValueFrom(this.settings.getDrivers()), this.settings.driverNames()
+    const [saved, controllers, names, directory] = await Promise.all([
+      firstValueFrom(this.settings.getTuning()), firstValueFrom(this.settings.getDrivers()), this.settings.driverNames(),
+      firstValueFrom(this.settings.getDirectory())
     ]);
     const {profiles, ...tuning} = saved;
     const assigned = controllers.slice(0, 6).map(d => d.name?.trim()).filter(Boolean);
     return {
       vehicles: profiles,
-      drivers: {controllers, names: [...new Set([...names, ...assigned])]},
+      drivers: {controllers, names: [...new Set([...names, ...assigned])], profiles: directory.profiles},
       tuning: {...tuning, images: Array.from(tuning.images || [], image => image || ''),
         presets: tuning.presets ?? defaultPresets(key => this.translate.instant(key))}
     };
@@ -114,7 +115,7 @@ export class ProfileTransferPage {
       const vehiclesChanged = canonical(vehicles) != canonical(this.before.vehicles);
       const current = await firstValueFrom(this.settings.getTuning());
       await this.settings.importProfiles({
-        ...(driversChanged ? {drivers: drivers.controllers, driverNames: drivers.names} : {}),
+        ...(driversChanged ? {drivers: drivers.controllers, driverNames: drivers.names, driverProfiles: drivers.profiles} : {}),
         ...(vehiclesChanged || tuningChanged ? {tuning: {...(tuningChanged ? tuning : current), profiles: vehicles}} : {})
       });
       this.cancel();

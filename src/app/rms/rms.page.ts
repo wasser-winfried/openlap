@@ -5,7 +5,7 @@ import { PopoverController, MenuController, AlertController, ModalController } f
 
 import { TranslateService } from '@ngx-translate/core';
 
-import { BehaviorSubject, Observable, Subscription, combineLatest, from, of, merge } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription, combineLatest, firstValueFrom, from, of, merge } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, shareReplay, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { AppSettings, Options, RaceOptions } from '../app-settings';
@@ -17,6 +17,7 @@ import { RaceAnalysisComponent } from './race-analysis.component';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 import { RaceSettingsComponent } from './race-settings.component';
 import { nextHeat } from './rotation';
+import { RaceBreakService } from './race-break.service';
 import { RmsMenu } from './rms.menu';
 import { Session } from './session';
 
@@ -38,6 +39,8 @@ export class RmsPage implements OnDestroy, OnInit {
   mode: 'practice' | 'qualifying' | 'race';
 
   session: Session;
+  sessionTrack?: Track;
+  trackLocked = false;
 
   options: Options;
   
@@ -59,6 +62,8 @@ export class RmsPage implements OnDestroy, OnInit {
   private sessionSubscription: Subscription;
   private saveResults: () => Promise<boolean>;
   private savedHeat: Session;
+  breakEvent?: string;
+  nextGrid?: RaceOptions;
   private readonly liveResults = new BehaviorSubject<LeaderboardItem[]>([]);
   private get latest() {
     return this.liveResults.value;
@@ -73,7 +78,7 @@ export class RmsPage implements OnDestroy, OnInit {
     private popover: PopoverController, private translate: TranslateService, route: ActivatedRoute,
     private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,
     private history: RaceHistoryService, private toast: I18nToastService, private garage: GarageService,
-    private picker: AssignmentPickerService)
+    private picker: AssignmentPickerService, public countdown: RaceBreakService)
   {
     const mode = route.snapshot.paramMap.get('mode');
     switch (mode) {
@@ -133,6 +138,8 @@ export class RmsPage implements OnDestroy, OnInit {
       } else {
         this.sessionSubscription?.unsubscribe();
         this.session = null;
+        this.trackLocked = false;
+        this.sessionTrack = undefined;
         this.liveResults.next([]);
       }
     }));
@@ -142,6 +149,11 @@ export class RmsPage implements OnDestroy, OnInit {
   }
 
   startSession(cu: ControlUnit, options: RaceOptions) {
+    if (options.mode == 'race') {
+      this.countdown.stop();
+      this.breakEvent = undefined;
+      this.nextGrid = undefined;
+    }
     const session = new Session(cu, options);
 
     this.lapcount = session.currentLap.pipe(
@@ -158,21 +170,29 @@ export class RmsPage implements OnDestroy, OnInit {
     );
 
     const qualifying = options.mode == 'qualifying' ? this.qualifyingDriver(options.sharedCar) : undefined;
-    const drivers = this.settings.getDrivers().pipe(switchMap(drivers => {
+    const drivers = combineLatest([this.settings.getDrivers(), this.settings.getDirectory()]).pipe(switchMap(([drivers, directory]) => {
       const observables = drivers.map((obj, index) => {
         const code = obj.code || '#' + (index + 1);
+        const identity = (name: string, assigned = false) => {
+          const profile = index < 6 ? directory.find(name) : undefined;
+          return {
+            name: profile?.name || name, profileId: profile?.id,
+            code: profile?.code || code, color: assigned && profile?.color || obj.color,
+            controllerName: assigned ? directory.name(obj.name) || code : undefined
+          };
+        };
         if (options.sharedCar?.controller == index) {
           return from(qualifying).pipe(
             startWith(options.sharedCar.drivers[0] || obj.name || code),
-            map(name => ({name, controllerName: obj.name || code, code, color: obj.color}))
+            map(name => identity(name, true))
           );
         }
         const assigned = options.assignments?.[index]?.driver;
         if (assigned) {
-          return of({name: assigned, controllerName: obj.name || code, code, color: obj.color});
+          return of(identity(assigned, true));
         }
         if (obj.name) {
-          return of({name: obj.name, code: code, color: obj.color});
+          return of(identity(obj.name));
         } else {
           return this.getTranslations('Driver {{number}}', {number: index + 1}).pipe(map((name: string) => {
             return {name: name, code: code, color: obj.color}
@@ -383,6 +403,7 @@ export class RmsPage implements OnDestroy, OnInit {
       this.sessionSubscription.add(start.pipe(pairwise()).subscribe(([prev, curr]) => {
         if (!session.started && prev != 0 && curr == 0) {
           this.logger.info('Start ' + options.mode + ' mode');
+          this.trackLocked = true;
           session.start();
         } else if (options.mode == 'qualifying' && session.started && prev == 1 && curr >= 2 && curr <= 7) {
           // START stops the cars; only the next countdown starts another run.
@@ -399,16 +420,22 @@ export class RmsPage implements OnDestroy, OnInit {
     const mode = session.options.mode;
     const createdAt = new Date().toISOString();
     const id = createdAt + '-' + Math.random().toString(36).slice(2);
-    let track: Track;
-    let circuit: Track;
-    let mixed = false;
+    const evening = session.options.evening;
+    this.trackLocked = !!evening;
+    this.sessionTrack = evening ? {...evening.track, records: {}} : undefined;
     const setups: LeaderboardItem['setup'][] = [];
     const crossings = new Map<number, {time: number, track: string}>();
-    this.sessionSubscription.add(this.tracks.current.subscribe(value => {
-      if (crossings.size && (value?.id != circuit?.id || value?.length != circuit?.length)) {
-        mixed = true;
+    let initialized = !!evening;
+    this.sessionSubscription.add(this.tracks.tracks.subscribe(({active, list}) => {
+      if (!initialized || !this.trackLocked) {
+        this.sessionTrack = list.find(t => t.id == active);
+        initialized = true;
+      } else if (this.sessionTrack) {
+        const current = list.find(t => t.id == this.sessionTrack.id);
+        if (current && current.length == this.sessionTrack.length) {
+          this.sessionTrack = {...this.sessionTrack, records: current.records};
+        }
       }
-      track = value;
     }));
     this.liveResults.next([]);
     let saving: Promise<boolean>;
@@ -425,9 +452,12 @@ export class RmsPage implements OnDestroy, OnInit {
         return Promise.resolve(false);
       }
       const results = (mode == 'race' ? this.latest : active).slice().sort(compare.position);
+      const circuit = this.sessionTrack;
+      const {evening, ...options} = session.options;
       const record: RaceRecord = {
-        id, startedAt: session.startedAt || createdAt, savedAt: new Date().toISOString(), options: {...session.options},
-        track: !mixed && circuit ? {id: circuit.id, name: circuit.name, length: circuit.length} : undefined,
+        id, startedAt: session.startedAt || createdAt, savedAt: new Date().toISOString(), options,
+        event: evening?.event,
+        track: circuit ? {id: circuit.id, name: circuit.name, length: circuit.length} : undefined,
         results: results.map(item => ({
           ...item, setup: setups[item.id], driver: {...item.driver}, last: [...item.last], best: [...item.best],
           times: item.times.map(row => [...row])
@@ -437,6 +467,9 @@ export class RmsPage implements OnDestroy, OnInit {
       saving = this.storeResults(record, driver).then(() => {
         if (mode == 'race') {
           this.savedHeat = session;
+          if (record.event && this.session == session && results.every(item => item.finished)) {
+            this.prepareBreak(session, record);
+          }
         }
         if (mode == 'practice') {
           saving = null;
@@ -457,10 +490,9 @@ export class RmsPage implements OnDestroy, OnInit {
         if (item.time == null || item.time == previous?.time) {
           continue;
         }
+        this.trackLocked = true;
+        const track = this.sessionTrack;
         const id = track?.id;
-        if (!crossings.size) {
-          circuit = track;
-        }
         if (!previous && item.car) {
           if (mode == 'race') {
             this.garage.remember(item.id, item.car);
@@ -472,7 +504,7 @@ export class RmsPage implements OnDestroy, OnInit {
         if (id && previous?.track == id && time > 0 && time < (track.records[mode]?.time ?? Infinity)) {
           const date = new Date().toISOString();
           Promise.resolve(driver ?? item.driver.name).then(name => {
-            this.tracks.record(id, mode, {driver: name, time, date});
+            this.tracks.record(track, mode, {driver: name, time, date});
           });
         }
       }
@@ -487,6 +519,25 @@ export class RmsPage implements OnDestroy, OnInit {
     }));
   }
 
+  private async prepareBreak(session: Session, record: RaceRecord) {
+    try {
+      const [{event, setup, targetReached}, directory] = await Promise.all([
+        this.history.activeRace(true), firstValueFrom(this.settings.getDirectory())
+      ]);
+      if (this.subscription.closed || session != this.session || event?.id != record.event.id || targetReached) {
+        return;
+      }
+      this.breakEvent = event.id;
+      this.nextGrid = directory.options(setup?.options ?? nextHeat(record.options));
+      if (this.options?.automaticBreaks) {
+        this.countdown.start(event.id);
+      }
+    } catch (error) {
+      this.logger.error('Loading next race for break', error);
+      await this.toast.showLongCenter('Could not load history');
+    }
+  }
+
   private qualifyingDriver(shared?: RaceOptions['sharedCar']) {
     return this.picker.pick('driver', shared?.drivers[0], shared?.drivers, {
       qualifying: true, subHeader: shared ? `#${shared.controller + 1} · ${shared.car}` : undefined
@@ -494,8 +545,12 @@ export class RmsPage implements OnDestroy, OnInit {
   }
 
   private async storeResults(record: RaceRecord, driver?: Promise<string>) {
-    if (record.options.mode == 'race') {
-      record.event = await this.history.activeEvent();
+    const configured = !!record.event;
+    if (record.options.mode == 'race' && !record.event) {
+      const {event, setup} = await this.history.activeRace();
+      if (!setup) {
+        record.event = event;
+      }
     }
     if (driver) {
       record.qualifyingDriver = await driver;
@@ -504,7 +559,7 @@ export class RmsPage implements OnDestroy, OnInit {
       }
     }
     await this.history.save(record);
-    if (record.options.rotation) {
+    if (record.options.rotation && !configured) {
       await this.settings.stageNextRace(nextHeat(record.options));
     }
     this.toast.showShortCenter('Results saved').catch(error => {
@@ -567,7 +622,7 @@ export class RmsPage implements OnDestroy, OnInit {
         this.decidingRestart = session;
         try {
           const alert = await this.alert.create({
-            message: 'Some cars have not finished. Save this heat before restarting?',
+            message: 'Some cars have not finished. Save this race before restarting?',
             buttons: [
               {text: 'Cancel', role: 'cancel'},
               {text: 'Discard', role: 'destructive'},

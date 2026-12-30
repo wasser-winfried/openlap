@@ -117,16 +117,27 @@
       <ion-list-header>{{'Race history' | translate}}</ion-list-header>
       <ion-item *ngIf="!history">{{'Could not load history' | translate}}</ion-item>
       <ion-item *ngIf="history && !history.total">{{'No saved sessions' | translate}}</ion-item>
-      <ion-item *ngIf="history?.total as total">
-        <ion-label class="ion-text-wrap">
-          {{'Runs' | translate}} {{total.runs}} · {{'Laps' | translate}} {{total.laps}}
-          <p>{{'Fastest lap' | translate}} {{total.best | time:'s.sss'}} ·
-            {{'Average lap' | translate}} {{total.mean | time:'s.sss'}}</p>
-          <p *ngIf="history.measured">{{history.metres | number:'1.0-2'}} m · {{history.measured}} {{'Laps' | translate}}</p>
-          <p *ngIf="history.fuel">{{'Fuel' | translate}} {{history.fuel | number:'1.1-2'}} / {{'Lap' | translate}}</p>
-          <p *ngFor="let track of history.tracks">{{track.name}} · {{track.best | time:'s.sss'}}</p>
-        </ion-label>
-      </ion-item>
+      <ng-container *ngIf="history?.total as total">
+        <stats-table #tracks [caption]="'Tracks' | translate" [rows]="history.tracks"
+                     [columns]="[['Track','name'], ['Runs','runs'], ['Laps','laps'], ['Fastest lap','best'], ['Average lap','mean']]">
+          <tbody>
+            <tr *ngFor="let track of tracks.ordered">
+              <th scope="row">{{track.name}}</th>
+              <td>{{track.runs}}</td><td>{{track.laps}}</td>
+              <td>{{track.best | time:'s.sss'}} s</td><td>{{track.mean | time:'s.sss'}} s</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{{'Overall' | translate}}</th>
+              <td>{{total.runs}}</td><td>{{total.laps}}</td>
+              <td>{{total.best | time:'s.sss'}} s</td><td>{{total.mean | time:'s.sss'}} s</td>
+            </tr>
+          </tfoot>
+        </stats-table>
+        <p *ngIf="history.measured">{{history.metres | number:'1.0-2'}} m · {{history.measured}} {{'Laps' | translate}}</p>
+        <p *ngIf="history.fuel">{{'Fuel' | translate}} {{history.fuel | number:'1.1-2'}} / {{'Lap' | translate}}</p>
+      </ng-container>
       <ion-item *ngIf="history?.runs.length && !history.comparisons.length">
         <ion-note>{{'No recorded setups' | translate}}</ion-note>
       </ion-item>
@@ -136,30 +147,32 @@
           <ion-note class="ion-text-wrap">{{'Last sent' | translate}} · {{'Speed' | translate}} /
             {{'Brake' | translate}} / {{'Fuel' | translate}} · {{'Hardware values unknown' | translate}}</ion-note>
         </ion-item>
-        <ng-container *ngFor="let group of history.comparisons">
-          <ion-item-divider>{{group.track || ('Unknown track' | translate)}}</ion-item-divider>
-          <ion-item *ngFor="let row of group.rows; first as first">
-            <ion-label class="ion-text-wrap">
-              {{row.setup.speed ?? '—'}} / {{row.setup.brake ?? '—'}} / {{row.setup.fuel ?? '—'}}
-              <p>{{'Runs' | translate}} {{row.stats.runs}} · {{'Laps' | translate}} {{row.stats.laps}}</p>
-              <p>{{'Fastest lap' | translate}} {{row.stats.best | time:'s.sss'}}</p>
-              <p>{{'Average lap' | translate}} {{row.stats.mean | time:'s.sss'}}
-                <span *ngIf="!first">({{(row.stats.mean - group.rows[0].stats.mean) | time:'+s.sss'}})</span>
-              </p>
-            </ion-label>
-          </ion-item>
-        </ng-container>
+        <stats-table *ngFor="let group of history.comparisons" #setups [rows]="group.rows"
+                     [caption]="group.track || ('Unknown track' | translate)"
+                     [columns]="[['Speed','speed'], ['Brake','brake'], ['Fuel','fuel'], ['Runs','runs'], ['Laps','laps'],
+                       ['Fastest lap','best'], ['Average lap','mean'], ['Time difference','mean']]">
+          <tbody>
+            <tr *ngFor="let row of setups.ordered">
+              <th scope="row">{{row.speed ?? '—'}}</th><td>{{row.brake ?? '—'}}</td><td>{{row.fuel ?? '—'}}</td>
+              <td>{{row.runs}}</td><td>{{row.laps}}</td><td>{{row.best | time:'s.sss'}} s</td>
+              <td>{{row.mean | time:'s.sss'}} s</td><td>{{(row.mean - group.rows[0].mean) | time:'+s.sss'}} s</td>
+            </tr>
+          </tbody>
+        </stats-table>
       </ng-container>
-      <ion-list-header *ngIf="history?.runs.length">{{'Runs' | translate}}</ion-list-header>
-      <ion-item *ngFor="let run of history?.runs">
-        <ion-label class="ion-text-wrap">#{{run.controller}} {{run.driver}} · {{run.date | date:'short'}} {{run.track}}
-          <p>{{'Average lap' | translate}} {{run.average | time:'s.sss'}}
-            <span *ngIf="run.fuel"> · {{'Fuel' | translate}} {{run.fuel | number:'1.1-2'}} / {{'Lap' | translate}}</span>
-          </p>
-          <p *ngIf="run.setup as setup">{{'Last sent' | translate}} · {{'Speed' | translate}} {{setup.speed ?? '—'}}
-            · {{'Brake' | translate}} {{setup.brake ?? '—'}} · {{'Fuel' | translate}} {{setup.fuel ?? '—'}}</p>
-        </ion-label>
-      </ion-item>
+      <stats-table *ngIf="history?.runs.length" #runs [rows]="history.runs" [caption]="'Runs' | translate"
+                   [columns]="[['Driver','driver'], ['Controller','controller'], ['Date','date'], ['Track','track'],
+                     ['Average lap','average'], ['Fuel','fuel'], ['Last sent',lastSent]]">
+        <tbody>
+          <tr *ngFor="let run of runs.ordered">
+            <th scope="row">{{run.driver}}</th><td>#{{run.controller}}</td>
+            <td>{{run.date | date:'short'}}</td><td>{{run.track || '—'}}</td>
+            <td>{{run.average | time:'s.sss'}} s</td>
+            <td>{{run.fuel != null ? (run.fuel | number:'1.1-2') + ' / ' + ('Lap' | translate) : '—'}}</td>
+            <td>{{lastSent(run) || '—'}}</td>
+          </tr>
+        </tbody>
+      </stats-table>
     </ion-list>
   </ng-container>
 </ion-content>

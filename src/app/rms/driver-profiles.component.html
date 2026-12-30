@@ -27,13 +27,17 @@
       <ion-label class="ion-text-wrap">{{'Shared finishes' | translate}}: {{ahead + behind}}</ion-label>
       <strong slot="end">{{ahead}} : {{behind}}</strong>
     </ion-item>
-    <ion-item *ngFor="let p of second ? [first, second] : [first]">
-      <ion-label class="ion-text-wrap">
-        <h2>{{p.name}}</h2>
-        <p>{{'Runs' | translate}}: {{p.runs}} · {{'Laps' | translate}}: {{p.laps}} · {{'Incidents' | translate}}: {{p.incidents}}</p>
-        <p>{{'Finished' | translate}}: {{p.finishes.size}} · {{'Wins' | translate}}: {{p.wins}} · {{'Podiums' | translate}}: {{p.podiums}}</p>
-        <p>{{'Fastest lap' | translate}}: {{p.best | time:'s.sss'}} · {{'Average lap' | translate}}: {{p.mean | time:'s.sss'}}</p>
-      </ion-label>
-    </ion-item>
+    <stats-table #table [caption]="'Driver statistics' | translate" [rows]="compared"
+                 [columns]="[['Driver','name'], ['Runs','runs'], ['Laps','laps'], ['Incidents','incidents'],
+                   ['Finished',finished], ['Wins','wins'], ['Podiums','podiums'], ['Fastest lap','best'], ['Average lap','mean']]">
+      <tbody>
+        <tr *ngFor="let p of table.ordered">
+          <th scope="row">{{p.name}}</th>
+          <td>{{p.runs}}</td><td>{{p.laps}}</td><td>{{p.incidents}}</td>
+          <td>{{p.finishes.size}}</td><td>{{p.wins}}</td><td>{{p.podiums}}</td>
+          <td>{{p.best | time:'s.sss'}} s</td><td>{{p.mean | time:'s.sss'}} s</td>
+        </tr>
+      </tbody>
+    </stats-table>
   </ion-list>
 </ion-content>

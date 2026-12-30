@@ -45,7 +45,7 @@ const DETAIL_FIELDS = [
 
 export interface LeaderboardItem extends Telemetry {
   id: number;
-  driver: { name: string, code: string, color: string, controllerName?: string };
+  driver: { name: string, code: string, color: string, controllerName?: string, profileId?: string };
   car?: string;
   setup?: Partial<Tuning>;
   incidents?: number;

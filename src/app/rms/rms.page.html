@@ -16,13 +16,36 @@
 </ion-header>
 
 <ion-content>
-  <div *ngIf="cu | async; else nocu">
-    <ion-item *ngIf="tracks.current | async as track" routerLink="/settings/tracks">
-      <ion-label>{{track.name}}</ion-label>
-      <ion-note slot="end" *ngIf="track.records.overall as record">
+  <ng-container *ngIf="mode == 'practice' || (cu | async)">
+    <ion-item *ngIf="tracks.tracks | async as data">
+      <ion-select *ngIf="mode == 'practice' && !trackLocked; else currentTrack"
+                  [label]="'Track' | translate" [value]="data.active" (ionChange)="tracks.select($event.detail.value)"
+                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+        <ion-select-option value="">{{'None' | translate}}</ion-select-option>
+        <ion-select-option *ngFor="let track of data.list" [value]="track.id">{{track.name}}</ion-select-option>
+      </ion-select>
+      <ng-template #currentTrack>
+        <ion-label>{{sessionTrack?.name || ('Unknown track' | translate)}}</ion-label>
+      </ng-template>
+      <ion-note slot="end" *ngIf="sessionTrack?.records?.overall as record">
         {{record.driver}} · {{record.time | time:'s.sss'}}
       </ion-note>
+      <ion-button *ngIf="!trackLocked" routerLink="/settings/tracks" slot="end" fill="clear" [attr.aria-label]="'Tracks' | translate">
+        <ion-icon slot="icon-only" name="settings-sharp"></ion-icon>
+      </ion-button>
     </ion-item>
+  </ng-container>
+  <div *ngIf="cu | async; else nocu">
+    <div *ngIf="breakEvent" class="ion-padding-horizontal">
+      <race-break [eventId]="breakEvent"></race-break>
+      <ng-container *ngIf="countdown.eventId == breakEvent && nextGrid?.assignments?.length">
+        <strong>{{'Next race' | translate}}</strong>
+        <p *ngFor="let row of nextGrid.assignments; index as i">
+          #{{i + 1}} · {{row.car || '—'}} · {{row.driver || '—'}}
+        </p>
+        <p *ngIf="nextGrid.waiting?.length">{{'Waiting drivers' | translate}}: {{nextGrid.waiting.join(', ')}}</p>
+      </ng-container>
+    </div>
     <leaderboard [mode]="mode" [view]="options?.leaderboard" [items]="items | async" [pitlane]="pitlane | async" [sectors]="sectors | async"
                  [nameMode]="options?.leaderboardName"
                  (incidentChange)="session.changeIncidents($event.id, $event.delta)">

@@ -4,7 +4,11 @@ import { Subject } from 'rxjs';
 import { startWith, switchMap } from 'rxjs/operators';
 
 import { RaceOptions } from '../app-settings';
-import { Championship, defaultPoints, RaceTemplate } from './championship';
+import { SettingsService } from '../services/settings.service';
+import { canonical } from '../shared/canonical';
+import { Championship, defaultPoints, EventSetup, RaceTemplate } from './championship';
+import type { ProfileState } from './championship-profiles';
+import { nextEventSetup, rotationSize } from './rotation';
 import { LeaderboardItem } from './leaderboard';
 
 const CHAMPIONSHIPS = 'championships';
@@ -13,6 +17,7 @@ const IMPORT = 'pending-import';
 interface ImportJournal {
   championships: Championship[];
   previous: {id: string, record?: RaceRecord}[];
+  profiles?: ProfileState;
 }
 
 export interface RaceRecord {
@@ -28,6 +33,8 @@ export interface RaceRecord {
 
 @Injectable({ providedIn: 'root' })
 export class RaceHistoryService {
+  constructor(private settings: SettingsService) {}
+
   private database = this.open();
   private changed = new Subject<void>();
   private pending = Promise.resolve();
@@ -52,6 +59,9 @@ export class RaceHistoryService {
   }
 
   private async restore(db: Storage, journal: ImportJournal) {
+    if (journal.profiles) {
+      await this.settings.setMany({...journal.profiles});
+    }
     for (const {id, record} of journal.previous) {
       if (record) {
         await db.set(id, record);
@@ -70,7 +80,17 @@ export class RaceHistoryService {
     return task;
   }
 
-  async importChampionship(before: Championship[], records: RaceRecord[], after: Championship[], writes: RaceRecord[]) {
+  async profileState(): Promise<ProfileState> {
+    await this.database;
+    const [driverProfiles, driverNames, tuning, tracks] = await Promise.all([
+      this.settings.get('driverProfiles'), this.settings.get('driverNames'),
+      this.settings.get('tuning'), this.settings.get('tracks')
+    ]);
+    return {driverProfiles, driverNames, tuning, tracks};
+  }
+
+  async importChampionship(before: Championship[], records: RaceRecord[], after: Championship[], writes: RaceRecord[],
+      profiles?: {before: ProfileState, after: ProfileState}) {
     await this.write(async db => {
       const previous = new Map(records.map(record => [record.id, record]));
       if (JSON.stringify(await db.get(CHAMPIONSHIPS) ?? []) != JSON.stringify(before)) {
@@ -84,12 +104,23 @@ export class RaceHistoryService {
         }
         journal.previous.push({id, record});
       }
+      if (profiles && Object.keys(profiles.after).length) {
+        for (const [key, value] of Object.entries(profiles.before)) {
+          if (canonical(await this.settings.get(key)) != canonical(value)) {
+            throw new Error('Profiles changed during preview');
+          }
+        }
+        journal.profiles = profiles.before;
+      }
       await db.set(IMPORT, journal);
       try {
         for (const record of writes) {
           await db.set(record.id, record);
         }
         await db.set(CHAMPIONSHIPS, after);
+        if (journal.profiles) {
+          await this.settings.setMany({...profiles.after});
+        }
         await db.remove(IMPORT);
       } catch (error) {
         await this.restore(db, journal);
@@ -108,15 +139,21 @@ export class RaceHistoryService {
     await this.write(async db => { await db.set(CHAMPIONSHIPS, championships); });
   }
 
-  async activeEvent(): Promise<RaceRecord['event']> {
-    return (await this.activeRace()).event;
-  }
-
-  async activeRace(): Promise<{event?: RaceRecord['event'], template?: RaceTemplate}> {
+  async activeRace(checkTarget = false): Promise<{
+    event?: RaceRecord['event'], template?: RaceTemplate, setup?: EventSetup, targetReached?: boolean
+  }> {
     for (const championship of await this.championships()) {
       const event = championship.events.find(entry => entry.state == 'active');
       if (event) {
-        return {event: {id: event.id, name: event.name, championship: championship.name}, template: championship.template};
+        const setup = event.setup;
+        const heats = setup || checkTarget ? (await this.list()).filter(record => record.event?.id == event.id) : [];
+        const next = nextEventSetup(setup, heats);
+        const target = event.raceTarget ?? rotationSize(setup?.options) ?? rotationSize(next?.options);
+        return {
+          event: {id: event.id, name: event.name, championship: championship.name},
+          template: championship.template,
+          setup: next, targetReached: target != null && heats.length >= target
+        };
       }
     }
     return {};

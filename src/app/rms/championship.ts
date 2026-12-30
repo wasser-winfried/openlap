@@ -11,11 +11,18 @@ export interface RaceTemplate {
   fuel: string;
 }
 
+export interface EventSetup extends RaceTemplate {
+  date: string;
+  track: RaceRecord['track'];
+  fixed: boolean;
+}
+
 export interface Championship {
   id: string;
   name: string;
   bestN: number;
   points: number[];
+  fastestLapPoints?: number;
   template?: RaceTemplate;
   events: ChampionshipEvent[];
 }
@@ -28,6 +35,8 @@ export interface ChampionshipEvent {
   id: string;
   name: string;
   state: 'active' | 'paused' | 'final';
+  setup?: EventSetup;
+  raceTarget?: number;
   bonuses: {driver: string, points: number}[];
 }
 
@@ -38,30 +47,67 @@ export interface EventResult {
   heats: number;
   position: number;
   bonus: number;
+  fastestRaces: Set<string>;
+  fastestBonus: number;
   points: number;
 }
 
-export function eventStandings(event: ChampionshipEvent, heats: RaceRecord[], points = defaultPoints): EventResult[] {
+export function raceEntries(heat: RaceRecord) {
+  const cars = heat.results.filter(item => item.id < 6);
+  const laps = Math.max(...cars.map(item => item.laps));
+  return cars.map(item => {
+    const driver = item.driver.name.trim();
+    const unique = driver && !cars.some(other => other != item && other.driver.name.trim() == driver);
+    const finished = unique && item.finished && laps > 0 && item.laps == laps && Number.isFinite(item.time);
+    return {
+      driver, item, unique,
+      time: finished ? item.time + (penaltyMs(heat, item) ?? 0) : Infinity,
+      best: item.best[0] > 0 ? item.best[0] : Infinity
+    };
+  });
+}
+
+export function raceSummary(heat: RaceRecord, rows: EventResult[]) {
+  const entries = raceEntries(heat);
+  const time = Math.min(...entries.map(entry => entry.time));
+  const winners = entries.filter(entry => Number.isFinite(time) && entry.time == time);
+  const fastest = entries.filter(entry => rows.some(row => row.driver == entry.driver && row.fastestRaces.has(heat.id)));
+  return {
+    heat, time, winners: winners.map(entry => entry.driver).join(', '),
+    best: fastest[0]?.best, fastest: fastest.map(entry => entry.driver).join(', ')
+  };
+}
+
+export function eventStandings(event: ChampionshipEvent, heats: RaceRecord[], points = defaultPoints,
+    fastestLapPoints = 0): EventResult[] {
   const drivers = new Map<string, EventResult>();
-  for (const heat of heats) {
-    const cars = heat.results.filter(item => item.id < 6);
-    const laps = Math.max(...cars.map(item => item.laps));
-    for (const item of cars) {
-      const driver = item.driver.name.trim();
+  const races = heats.map(raceEntries);
+  for (const entries of races) {
+    for (const {driver, time, best} of entries) {
       const row = drivers.get(driver) || {
-        driver, time: 0, best: Infinity, heats: 0, position: 0, bonus: 0, points: 0
+        driver, time: 0, best: Infinity, heats: 0, position: 0, bonus: 0, fastestRaces: new Set<string>(),
+        fastestBonus: 0, points: 0
       };
       drivers.set(driver, row);
-      // A duplicate name cannot identify a unique driver in this heat.
-      if (!driver || cars.some(other => other != item && other.driver.name.trim() == driver) ||
-          !item.finished || !laps || item.laps != laps || !Number.isFinite(item.time)) {
+      if (!Number.isFinite(time)) {
         continue;
       }
       row.heats++;
-      row.time += item.time + (penaltyMs(heat, item) ?? 0);
-      row.best = Math.min(row.best, item.best[0] || Infinity);
+      row.time += time;
+      row.best = Math.min(row.best, best);
     }
   }
+
+  // Eligibility depends on the whole event, so even an earlier race's bonus can change.
+  races.forEach((entries, i) => {
+    const eligible = entries.filter(entry => drivers.get(entry.driver).heats == heats.length && Number.isFinite(entry.best));
+    const best = Math.min(...eligible.map(entry => entry.best));
+    for (const entry of eligible) {
+      if (entry.best == best) {
+        drivers.get(entry.driver).fastestRaces.add(heats[i].id);
+      }
+    }
+  });
 
   const rows = [...drivers.values()].sort((a, b) =>
     b.heats - a.heats || a.time - b.time || a.best - b.best || a.driver.localeCompare(b.driver)
@@ -74,7 +120,8 @@ export function eventStandings(event: ChampionshipEvent, heats: RaceRecord[], po
     row.position = previous && previous.time == row.time && previous.best == row.best
       ? previous.position : index + 1;
     row.bonus = event.bonuses.find(bonus => bonus.driver == row.driver)?.points ?? 0;
-    row.points = points[row.position - 1] + row.bonus;
+    row.fastestBonus = row.fastestRaces.size * fastestLapPoints;
+    row.points = points[row.position - 1] + row.bonus + row.fastestBonus;
   });
   return rows;
 }

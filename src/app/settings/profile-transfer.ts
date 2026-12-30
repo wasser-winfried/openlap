@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { Driver, TuningSettings } from '../app-settings';
+import { DriverDirectory, DriverProfile } from '../driver-directory';
 import { canonical } from '../shared/canonical';
 
 const name = z.string().trim().min(1);
@@ -11,12 +12,16 @@ const text = z.string().optional();
 const photo = z.url({protocol: /^https$/, hostname: /^(cdn\.shopify\.com|www\.carreraslots\.com|www\.slotcar-union\.com)$/});
 const source = z.url({protocol: /^https$/, hostname: /^(carrera-toys\.com|www\.carreraslots\.com|www\.slotcar-union\.com)$/});
 const image = z.union([z.literal(''), z.string().regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/)]);
-const vehicle = z.strictObject({
+export const vehicle = z.strictObject({
   name, values, image: z.union([image, photo]).optional(), photos: z.array(photo).optional(),
   manufacturer: text, model: text, article: text, series: text, scale: text, racingNumber: text,
   team: text, ean: text, sources: z.array(source).optional(), decoder: text
 });
 const driver = z.strictObject({name: text, code: text, color: z.string().regex(/^#[a-f\d]{6}$/i)});
+export const profile = z.strictObject({
+  id: name, name, aliases: z.array(name), code: text, color: driver.shape.color.optional(),
+  nickname: text, notes: text, archived: z.boolean().optional()
+});
 const preset = z.strictObject({name, speed: level, brake: level});
 
 function unique(items: {name: string}[]) {
@@ -26,7 +31,8 @@ function unique(items: {name: string}[]) {
 const archive = z.strictObject({
   format: z.literal('openlap-profiles'), version: z.literal(1), exportedAt: z.iso.datetime(),
   vehicles: z.array(vehicle).refine(unique).optional(),
-  drivers: z.strictObject({names: z.array(name), controllers: z.array(driver).length(8)}).optional(),
+  drivers: z.strictObject({names: z.array(name), controllers: z.array(driver).length(8),
+    profiles: z.array(profile).optional()}).optional(),
   tuning: z.strictObject({
     defaults: values.optional(),
     controllers: z.array(values).max(6).refine(rows => rows.slice(4).every(row => row.fuel == null)),
@@ -35,7 +41,7 @@ const archive = z.strictObject({
 }).refine(file => !!(file.vehicles || file.drivers || file.tuning));
 
 export interface ProfileData {
-  drivers: {names: string[], controllers: Driver[]};
+  drivers: {names: string[], controllers: Driver[], profiles: DriverProfile[]};
   vehicles: TuningSettings['profiles'];
   tuning: Omit<TuningSettings, 'profiles'>;
 }
@@ -91,6 +97,21 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
   }
   if (included.includes('drivers')) {
     const drivers = result.drivers;
+    const profiles = file.drivers.profiles ?? [];
+    new DriverDirectory(profiles);
+    for (const incoming of profiles) {
+      const index = drivers.profiles.findIndex(p => p.id == incoming.id || p.name == incoming.name);
+      const local = drivers.profiles[index];
+      compare('Driver', incoming.name, local, incoming, () => {
+        if (!local) {
+          drivers.profiles.push(incoming);
+        } else {
+          const aliases = new Set([...local.aliases, local.name, ...incoming.aliases]);
+          aliases.delete(incoming.name);
+          drivers.profiles[index] = {...incoming, id: local.id, aliases: [...aliases]};
+        }
+      });
+    }
     const names = new Set(drivers.names);
     for (const value of file.drivers.names) {
       if (!names.has(value)) {
@@ -133,6 +154,8 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
         throw new Error('Unresolved profile conflicts');
       }
       conflicts.filter(c => c.choice == 'file').forEach(c => c.apply());
+      const directory = new DriverDirectory(result.drivers.profiles);
+      result.drivers.names = [...new Set(result.drivers.names.map(directory.name))];
       return result;
     }
   };

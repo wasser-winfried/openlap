@@ -1,10 +1,13 @@
 import { Injectable, isDevMode } from '@angular/core';
 
 import { SettingsService } from './services/settings.service';
+import { DriverDirectory, DriverProfile } from './driver-directory';
+import { newId } from './rms/championship';
+import type { RaceRecord } from './rms/race-history.service';
 
-import { Observable } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, Observable, of } from 'rxjs';
 
-import { map } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 
 const DRIVERS = isDevMode() ? [
   {name: 'Max', code: 'MAX', color: '#3670c6'},
@@ -81,6 +84,9 @@ export class Options {
   fixedorder = false;
   language = '';
   speech = true;
+  breakMinutes = 5;
+  automaticBreaks = false;
+  breakSpeech = false;
   sectors = false;
   voice = '';
   rate = 1000;
@@ -172,6 +178,7 @@ export class RaceOptions {
   stopfin = false;
   drivers?: number;
   assignments?: RaceAssignment[];
+  evening?: {event: RaceRecord['event'], track: RaceRecord['track']};
   rotation?: 'drivers' | 'cars';
   waiting?: string[];
   changeSeat?: number;
@@ -187,6 +194,7 @@ export class RaceOptions {
   providedIn: 'root'
 })
 export class AppSettings {
+  private eveningRace = new BehaviorSubject<RaceOptions>(undefined);
 
   constructor(private settings: SettingsService) {}
 
@@ -224,10 +232,24 @@ export class AppSettings {
     return await this.settings.get('driverNames') ?? [];
   }
 
+  getDirectory(): Observable<DriverDirectory> {
+    return this.settings.observe('driverProfiles').pipe(map(profiles => new DriverDirectory(profiles ?? [])));
+  }
+
+  saveProfiles(profiles: DriverProfile[], drivers?: Driver[]) {
+    return this.settings.setMany({
+      driverProfiles: profiles, driverNames: profiles.map(p => p.name), ...(drivers ? {drivers} : {})
+    });
+  }
+
   async addDriver(name: string) {
-    const names = await this.driverNames();
-    if (!names.includes(name)) {
-      await this.settings.set('driverNames', [...names, name]);
+    const directory = await firstValueFrom(this.getDirectory());
+    if (!directory.find(name)) {
+      const names = await this.driverNames();
+      await this.settings.setMany({
+        driverProfiles: [...directory.profiles, {id: newId(), name, aliases: []}],
+        driverNames: [...new Set([...names, name])]
+      });
     }
   }
 
@@ -241,7 +263,7 @@ export class AppSettings {
     return this.settings.set('tuning', value);
   }
 
-  importProfiles(changes: {drivers?: Driver[], driverNames?: string[], tuning?: TuningSettings}) {
+  importProfiles(changes: {drivers?: Driver[], driverNames?: string[], driverProfiles?: DriverProfile[], tuning?: TuningSettings}) {
     return this.settings.setMany(changes);
   }
 
@@ -271,25 +293,31 @@ export class AppSettings {
     return this.settings.set('options', value);
   }
 
-  getQualifyingSettings(): Observable<RaceOptions> {
-    return this.settings.observe('qualifying').pipe(
-      map(value => Object.assign(new RaceOptions('qualifying'), value))
+  private sessionSettings(mode: 'qualifying' | 'race'): Observable<RaceOptions> {
+    // A profile edit must not emit new settings and restart a live session.
+    return this.settings.observe(mode).pipe(
+      switchMap(value => this.getDirectory().pipe(
+        take(1), map(directory => directory.options(Object.assign(new RaceOptions(mode), value)))
+      ))
     );
+  }
+
+  getQualifyingSettings() {
+    return this.sessionSettings('qualifying');
   }
 
   setQualifyingSettings(value: RaceOptions) {
     return this.settings.set('qualifying', value);
   }
 
-  getRaceSettings(): Observable<RaceOptions> {
-    return this.settings.observe('race').pipe(
-      map(value => Object.assign(new RaceOptions('race'), value))
-    );
+  getRaceSettings() {
+    return this.eveningRace.pipe(switchMap(options => options ? of(options) : this.sessionSettings('race')));
   }
 
   async nextRaceSettings() {
     const next = await this.settings.get('nextRace');
-    return Object.assign(new RaceOptions('race'), next || await this.settings.get('race'));
+    const directory = await firstValueFrom(this.getDirectory());
+    return directory.options(Object.assign(new RaceOptions('race'), next || await this.settings.get('race')));
   }
 
   stageNextRace(value: RaceOptions) {
@@ -297,7 +325,15 @@ export class AppSettings {
   }
 
   async setRaceSettings(value: RaceOptions) {
+    // Evening grids resume from their own heats, not the standalone race settings.
+    if (value.evening) {
+      this.eveningRace.next(value);
+      return;
+    }
     await this.settings.remove('nextRace');
-    return this.settings.set('race', value);
+    await this.settings.set('race', value);
+    if (this.eveningRace.value) {
+      this.eveningRace.next(undefined);
+    }
   }
 }

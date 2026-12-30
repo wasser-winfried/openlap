@@ -24,6 +24,8 @@ export class GaragePage {
   selected = '';
   draft: Vehicle;
   history: ReturnType<typeof vehicleHistory>;
+  readonly lastSent = (run: {setup?: Partial<Vehicle['values']>}) =>
+    run.setup && [run.setup.speed, run.setup.brake, run.setup.fuel].map(value => value ?? '—').join(' / ');
   private records: RaceRecord[];
   readonly controllers = [0, 1, 2, 3, 4, 5];
   readonly fields = [

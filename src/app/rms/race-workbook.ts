@@ -57,11 +57,13 @@ function highlight(sheet: Worksheet, column: string, fastest = false) {
 }
 
 function eventSheet(book: Workbook, t: Translate, pointsRef: string, number: number, name: string, heats: RaceRecord[],
-    rows: ReturnType<typeof eventStandings>, sources: Map<Item, number>, resultRef: string) {
-  const sheet = table(book, `${t('Event')} ${number}`, [
-    ...['Position', 'Driver', 'Total', 'Fastest lap', 'Incidents', 'Penalty', 'Bonus points', 'Points'].map(t),
-    ...heats.flatMap((_, j) => [`${t('Car')} ${j + 1}`, `${t('Heat')} ${j + 1}`])
-  ], [3, 4, 6, ...heats.map((_, j) => 10 + j * 2)], `${name} · ${t('Heats')}: ${heats.length}`);
+    rows: ReturnType<typeof eventStandings>, sources: Map<Item, number>, results: Worksheet) {
+  const resultRef = sheetRef(results);
+  const sheet = table(book, `${t('Race Event')} ${number}`, [
+    ...['Position', 'Driver', 'Total', 'Fastest lap', 'Incidents', 'Penalty', 'Manual bonus', 'Points'].map(t),
+    ...heats.flatMap((_, j) => [`${t('Car')} ${j + 1}`, `${t('Race')} ${j + 1}`]), t('Fastest lap bonus')
+  ], [3, 4, 6, ...heats.map((_, j) => 10 + j * 2)], `${name} · ${t('Races')}: ${heats.length}`);
+  const bonusColumn = sheet.getColumn(sheet.columnCount).letter;
   const last = rows.length + 2;
   const totals = `C$3:C$${last}`;
   for (const row of rows) {
@@ -76,6 +78,9 @@ function eventSheet(book: Workbook, t: Translate, pointsRef: string, number: num
       }
       const item = matches[0];
       const source = sources.get(item);
+      if (row.fastestRaces.has(heat.id)) {
+        results.getCell(`O${source}`).value = calc(`${pointsRef}$B$8`, row.fastestBonus / row.fastestRaces.size);
+      }
       refs.push(source);
       incidents += item.incidents ?? 0;
       penalty += penaltyMs(heat, item) ?? 0;
@@ -93,7 +98,8 @@ function eventSheet(book: Workbook, t: Translate, pointsRef: string, number: num
       row.position ? calc(rank, row.position) : t('Incomplete'), row.driver,
       row.position ? calc(`ROUND((${rawTimes}+F${n})*86400000,0)/86400000`, duration(row.time)) : null,
       duration(row.best), sum('L', incidents), sum('M', duration(penalty)), row.bonus,
-      row.position ? calc(`INDEX(${pointsRef},A${n})+G${n}`, row.points) : 0, ...cells
+      row.position ? calc(`INDEX(${pointsRef}$B$2:$B$7,A${n})+G${n}+${bonusColumn}${n}`, row.points) : 0,
+      ...cells, sum('O', row.fastestBonus)
     ]);
   }
   highlight(sheet, 'A');
@@ -102,23 +108,24 @@ function eventSheet(book: Workbook, t: Translate, pointsRef: string, number: num
 }
 
 function championshipSheets(book: Workbook, t: Translate, championship: Championship, records: RaceRecord[],
-    charts: Chart[], sources: Map<Item, number>, resultRef: string) {
+    charts: Chart[], sources: Map<Item, number>, resultSheet: Worksheet) {
   const {bestN, events} = championship;
   const heats = events.map(event => records.filter(record => record.event?.id == event.id));
-  const results = events.map((event, i) => eventStandings(event, heats[i], championship.points));
+  const results = events.map((event, i) => eventStandings(event, heats[i], championship.points, championship.fastestLapPoints));
   const standings = seasonStandings(results, bestN);
   const state = events.some((e, i) => heats[i].length && e.state != 'final') ? 'Provisional' : 'Final';
   const places = ['D', 'E', 'F', 'G', 'H', 'I'];
   const season = table(book, t('Championship'), [t('Position'), t('Driver'), t('Points'),
     ...places.map((_, i) => `${t('Position')} ${i + 1}`), ...events.map((event, i) => `${i + 1}. ${event.name}`)], [],
-    `${championship.name} · ${t(state)} · ${t('Best events to count')}: ${bestN} · ${t('Crossed out = dropped')}`);
+    `${championship.name} · ${t(state)} · ${t('Best Race Events to count')}: ${bestN} · ${t('Crossed out = dropped')}`);
   book.views = [{x: 0, y: 0, width: 24000, height: 14000, firstSheet: 0, activeTab: season.id - 1, visibility: 'visible'}];
   const points = table(book, t('Points'), [t('Position'), t('Points')]);
   championship.points.forEach((value, i) => points.addRow([i + 1, value]));
-  const sheets = events.map((event, i) => eventSheet(book, t, `${sheetRef(points)}$B$2:$B$7`, i + 1,
+  points.addRow([t('Fastest lap bonus per race'), championship.fastestLapPoints ?? 0]);
+  const sheets = events.map((event, i) => eventSheet(book, t, sheetRef(points), i + 1,
     `${event.name} · ${t({active: 'Active', paused: 'Paused', final: 'Final'}[event.state])}`,
-    heats[i], results[i], sources, resultRef));
-  const progress = table(book, t('Points progression'), [t('Event'), ...standings.map(row => row.driver)]);
+    heats[i], results[i], sources, resultSheet));
+  const progress = table(book, t('Points progression'), [t('Race Event'), ...standings.map(row => row.driver)]);
   const history = events.map((event, i) => {
     progress.addRow([event.name]);
     return seasonStandings(results.slice(0, i + 1), bestN);
@@ -196,10 +203,11 @@ export async function raceWorkbook(records: RaceRecord[], t: Translate, champion
   book.creator = 'Open Lap';
   book.calcProperties.fullCalcOnLoad = true;
   const charts: Chart[] = [];
-  const results = table(book, t('Results'), ['Heat', 'Controller', 'Driver', 'Car', 'Position', 'Laps', 'Time',
-    'Fastest lap', 'Last lap', 'Pits', 'Finished', 'Incidents', 'Penalty', 'Controller name'].map(t), [7, 8, 9, 13]);
-  const overview = table(book, t('Overview'), ['Heat', 'Started (UTC)', 'Mode', 'Entries', 'Championship', 'Event', 'Session ID'].map(t));
-  const identityHeaders = ['Heat', 'Controller', 'Driver', 'Car'].map(t);
+  const results = table(book, t('Results'), ['Race', 'Controller', 'Driver', 'Car', 'Position', 'Laps', 'Time',
+    'Fastest lap', 'Last lap', 'Pits', 'Finished', 'Incidents', 'Penalty', 'Controller name',
+    ...(championship ? ['Fastest lap bonus'] : [])].map(t), [7, 8, 9, 13]);
+  const overview = table(book, t('Overview'), ['Race', 'Started (UTC)', 'Mode', 'Entries', 'Championship', 'Race Event', 'Session ID'].map(t));
+  const identityHeaders = ['Race', 'Controller', 'Driver', 'Car'].map(t);
   const laps = table(book, t('Lap times'), [...identityHeaders, t('Lap'), t('Time')], [6]);
   const sectors = table(book, t('Sector times'), [...identityHeaders, t('Lap'), t('Sector'), t('Time')], [7]);
   const incidents = table(book, t('Incidents'), [...identityHeaders, t('Incidents'), t('Per incident'), t('Penalty')], [6, 7]);
@@ -244,13 +252,13 @@ export async function raceWorkbook(records: RaceRecord[], t: Translate, champion
       pairs.set(driver, byCar);
     }
     if (series.length) {
-      charts.push({title: `${t('Heat')} ${heat} · ${t('Lap times')}`, series, format: '[s].000'});
+      charts.push({title: `${t('Race')} ${heat} · ${t('Lap times')}`, series, format: '[s].000'});
     }
   });
   highlight(results, 'E');
   highlight(laps, 'F', true);
   if (championship) {
-    championshipSheets(book, t, championship, records, charts, sources, sheetRef(results));
+    championshipSheets(book, t, championship, records, charts, sources, results);
   }
   const headers = ['Runs', 'Laps', 'Fastest lap', 'Average lap', 'Std deviation', 'Incidents'].map(t);
   for (const [name, groups, column] of [['Driver', drivers, 'C'], ['Car', cars, 'D']] as const) {

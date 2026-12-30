@@ -1,0 +1,20 @@
+<stats-table #table [caption]="'Results' | translate" [rows]="record.results"
+             [columns]="[['Driver',name], ['Position','position'], ['Controller','id'], ['Car','car'],
+               ['Laps','laps'], ['Time','time'], ['Fastest lap',best], ['Incidents','incidents'], ['Penalty',penalty]]">
+  <tbody>
+    <tr *ngFor="let item of table.ordered">
+      <th scope="row">
+        {{item.driver.name}}
+        <small *ngIf="record.options.mode == 'race' && !item.finished">{{'Incomplete' | translate}}</small>
+      </th>
+      <td>{{item.position + 1}}</td>
+      <td>#{{item.id + 1}}</td>
+      <td>{{item.car || '—'}}</td>
+      <td>{{item.laps}}</td>
+      <td>{{(item.time | time:'m:ss.sss') || '—'}}</td>
+      <td>{{(item.best[0] | time:'s.sss') || '—'}}</td>
+      <td>{{item.incidents ?? '—'}}</td>
+      <td>{{penalty(item) != null ? '+' + penalty(item) / 1000 + ' s' : '—'}}</td>
+    </tr>
+  </tbody>
+</stats-table>

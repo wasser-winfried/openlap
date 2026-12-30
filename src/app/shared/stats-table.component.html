@@ -1,0 +1,17 @@
+<div tabindex="0" role="region" [attr.aria-label]="caption">
+  <table>
+    <caption>{{caption}}</caption>
+    <thead>
+      <tr>
+        <th scope="col" *ngFor="let column of columns; index as i"
+            [attr.aria-sort]="index == i ? (descending ? 'descending' : 'ascending') : null">
+          <button *ngIf="nested || rows.length > 1; else label" type="button" (click)="sort(i)">
+            {{column[0] | translate}} <span aria-hidden="true">{{index != i ? '↕' : descending ? '↓' : '↑'}}</span>
+          </button>
+          <ng-template #label>{{column[0] | translate}}</ng-template>
+        </th>
+      </tr>
+    </thead>
+    <ng-content></ng-content>
+  </table>
+</div>
