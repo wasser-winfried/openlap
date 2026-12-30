@@ -24,6 +24,14 @@ Garage details, photos, catalogue links and tuning, plus track records held
 by championship drivers only. Check car photos and details before sharing.
 Importing stores that data locally unless you deselect profile import;
 race results and assignments still contain names.
+Optional Carrera catalog searches during import download the DIGITAL 132 and
+124 listings from carrera-toys.com. Matching happens on the device; neither
+the import file nor search terms are sent by automatic search. The additional
+multi-brand index is bundled with the app. Opening an external search link
+sends the displayed terms to the selected site (www.slotcar-union.com,
+slotcarcorner.com or www.slot.it). Imported online photos are links.
+Displaying them contacts the image host (Shopify, Carrera Slots, Slot Car-Union,
+Slot.it, NSR or the Scalextric image host on CloudFront).
 Before merging changes into an existing championship, the app exports a
 backup of that championship.
 Keep transfer and backup files private; deleting local sessions does not

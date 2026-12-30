@@ -24,9 +24,14 @@ In a nutshell, Open Lap lets you
 
 ### Tuning, tracks and live timing
 
+The main menu groups **Drivers**, **Garage**, **Championships** and
+**Race history** above **Settings**. All four are available without a
+Control Unit connection, including while selecting a device.
+
 - **Garage** keeps the same car selected across **Details**, **Tuning**,
   **Controllers** and **History**. Switching tabs keeps unsaved edits.
-  Select a vehicle tile in **Details** to edit it. Tiles show the saved
+  Select a vehicle tile to edit it and reveal the tabs. If the Garage
+  is empty, **Tuning** is available beside **New car**. Tiles show the saved
   car image and a unique **Short code**. Open Lap combines the first three
   letters or digits of the model (or car name) with the race number if
   available: `POR07`, `POR23`, `POR123`. Duplicates get a suffix such as
@@ -38,27 +43,53 @@ In a nutshell, Open Lap lets you
   settings. Names identify cars in saved results, so give each physical
   car a distinct name. Deleting a profile in Details keeps its history.
   The `/tuning` shortcut opens Garage on the Tuning tab.
-- In Garage, choose DIGITAL 124 or 132. Search by model, team, driver,
-  manufacturer, racing number (`#23`), article number or EAN. Try
-  `Heart of Racing`, `30995` or `4007486309951` under DIGITAL 132.
+- Garage searches DIGITAL 124, DIGITAL 132, EVOLUTION and other manufacturers together.
+  Enter a model, team, driver, racing number (`#23`), article number or EAN.
+  No manufacturer or scale is required. Try `Vantage GT3`, `30995` or `4007486309951`.
   **Load** previews the details. Check the editable team/driver and racing
   number inferred from the title, scale and series before saving. Source
   links open the original listings. Tap a thumbnail to select another
   photo before saving. The Garage tries the manufacturer's images first,
   then retailer images when available. Shopify images are stored locally;
-  **Online only** photos are links to retailer servers and require an
+  **Online only** photos are links to external servers and require an
   internet connection in the Garage and leaderboard. Use **Car image**
   to replace one with a local photo. Load an existing car from the catalog
   again to add the new image choices.
-- Searches run locally against a merged index: the first 250 listings
-  from the current Carrera collection, plus retained models from earlier
+- **Remove white background** is on by default in Garage. The Garage and
+  leaderboard make near-white areas connected to the image border transparent
+  for display only. Turn it off for a car if white bodywork disappears. The
+  stored image is unchanged. New PNG and WebP uploads retain transparency.
+  Online photos are shown unchanged if their host blocks pixel access.
+- Searches run locally against a merged index: the paginated Carrera
+  DIGITAL car collections, bundled EVOLUTION cars, retained models from earlier
   updates, Carrera Slots listings and individually verified references
   such as Slot Car-Union. The app matches short and full article numbers
   and EANs, preferring Carrera data. It does not send search terms to
   dealers. The bundled index remains available if the live feed fails.
   Refresh it with `node --experimental-strip-types scripts/update-catalog.mjs`
   on Node 22.18 or newer. The script checks official product pages for
-  missing barcodes and retains prior entries, so coverage is not exhaustive.
+  missing barcodes (use `--skip-barcodes` to skip this step) and retains
+  prior entries. Coverage is not exhaustive.
+- The same search includes a bundled selection from Slot Car-Union,
+  Slot Car Corner and the official Scalextric, NSR and Slot.it sites. It includes Scalextric, NSR,
+  Slot.it, RevoSlot, Sideways, Scaleauto, Policar, SCX, MR Slotcar and Thunder Slot.
+  Listings for the same manufacturer and article share photos and source links.
+  Try `CA52a` for a Porsche with driver details and photos from all three sources.
+  The 1:32 models share [one catalog](src/assets/digital-132.json) with DIGITAL 132.
+  Refresh the non-Carrera selection with `node scripts/update-special-catalog.mjs`.
+  The script retains discontinued models and skips previously indexed Scalextric
+  product pages. The first run can take several minutes because it checks individual
+  pages. It reports progress and saves before each batch of 25 Scalextric pages,
+  so rerunning after interruption skips saved listings.
+  Run the two refresh scripts separately, not concurrently, since both update this file.
+  `Aston No. 47` matches a **Scalextric Aston Martin Vantage GT3** marked
+  **Assumed model**. Its article number, EAN and photo are unverified and left blank.
+  Aston Martin Vantage searches also include NSR and Sideways models sold as ASV.
+  For an unknown racing number, choose a similar livery manually to use its
+  details and photos without adopting its racing number, article or EAN.
+  The external search links open the selected website with your query for more listings.
+  A known article such as `30779` takes priority over spelling
+  differences in older names (Audi RS 5 DTM, T. Scheider, No. 10).
 - A timing sensor crossing marks controllers 1–6 active for 30 seconds.
   The Control Unit cannot identify the physical car. In Garage, select
   the suggested or another car and **Assign** it for the next practice
@@ -119,6 +150,20 @@ In a nutshell, Open Lap lets you
   order, one `driver`, `car` or `track` per row. CSV excludes previous
   names, controller configuration, photos, links and lap records; local
   copies of those fields are retained.
+- In the Garage JSON/CSV, championship or Race Event import preview, enable
+  **Search vehicle catalogs** to look up cars in DIGITAL 132, DIGITAL 124, EVOLUTION
+  and the bundled multi-brand selection. This is
+  off for each new import. Keep profile import enabled for championship files.
+  A unique match is preselected; for other cars, refine the search (e.g.
+  `Porsche #23` or an article number) and choose a listing, or leave **None**.
+  A missing live feed falls back to the bundled catalog.
+  The import fills blank details and adds photo and source links. Select
+  **Replace existing specifications** per car to prefer the catalog's nonempty
+  specifications. Names, tuning, custom codes, decoders and selected images
+  are not replaced by the catalog. **Local** skips catalog changes for that car.
+  For older championships with car names only, selected matches update the
+  corresponding Garage car or create one with default tuning. Changes are
+  saved only when you confirm the import.
 - **New track** in practice, qualifying, race or Race Event setup saves the
   track immediately. Cancelling setup keeps the new track in the list
   without switching the active track.
@@ -133,6 +178,16 @@ In a nutshell, Open Lap lets you
   and championship data. Automatic uses the viewport: mobile below 600 px wide or
   500 px high, tablet below 1200 px wide, otherwise desktop. Select **TV** manually
   for viewing at a distance, including on Full HD or 4K displays.
+  Garage, driver and championship overviews fit at least 2 × 2 tiles on
+  mobile, 3 × 3 on tablet, 5 × 4 on desktop and 8 × 6 at 4K (from 3200 CSS
+  pixels wide). Tiles are sorted by short code or, if absent, by name,
+  with numbers in natural order (e.g. `AST2` before `AST10`).
+  Garage tiles show the vehicle code and model above the photo,
+  followed by the racing number and team, then manufacturer and series.
+  Open a tile for the full name and details.
+  In Garage, Drivers and Championships, **Overview** at the top left returns
+  to the tiles without saving profile edits. Use Back from the tile overview
+  to leave the page.
 - Adjust text size (75–150%), row density and car images independently of the
   leaderboard profile. **Fit all drivers** limits text size to the available area.
   On phones, some columns are omitted; tap a driver for details. Scroll within the
@@ -251,7 +306,8 @@ some cars have not finished, restarting offers **Save results**, **Discard**
 or **Cancel**. Saved unfinished drivers receive no event points. In CSV,
 unavailable lap times are blank.
 
-In **Drivers → Details**, select a driver card to edit a profile. Cards
+In **Drivers**, select a driver card to edit a profile and reveal the tabs.
+With no profiles, **Controllers** is available beside **New**. Cards
 show the preferred colour, short code and totals from all saved races.
 Archived drivers appear last. Select **New** to create a driver without
 assigning a controller. Save a name, short code, preferred color, nickname
@@ -343,7 +399,12 @@ enter a name, set **Best Race Events to count** per driver and save.
 series and its Race Events after confirmation but keeps saved races in
 Race history. Export JSON first to keep a copy of the rules and events.
 
-Enter a unique **New Race Event** name and choose
+The main tabs are **Details** (championship settings), **Race Events**,
+**Standings** and **Statistics**. Under **Race Events**, the sub-tabs show
+the date below each name, earliest first, with **+ New** at the right.
+Events without a configured date use the first saved race date. Undated
+events appear last with a dash. Long names appear in full above the event details.
+Choose **+ New**, enter a unique **New Race Event** name and choose
 one of these modes under **Race Event setup**:
 
 - **Fixed cars · Rotate drivers** (default): choose **Settings**, select
@@ -359,6 +420,14 @@ one of these modes under **Race Event setup**:
   Races without a configured evening count towards the active Race Event
   at save time if it also uses **None**.
 
+For the first two modes, **Copy drivers and cars from** defaults to the last
+configured Race Event in this championship. Choose another evening or the
+race template instead (or **None** if no template exists). **Settings** opens
+an editable copy of the initial grid and participant pools. Waiting drivers
+are used only for flexible assignments. Race rules come from the championship
+template or defaults, not the previous evening. Check today's date and the
+active track before saving. Cancelling leaves the previous evening unchanged.
+
 For the first two modes, create tracks under **Settings → Tracks** first.
 You can reuse a track on multiple dates. **Save** starts the evening
 with its own copy of the championship template. Use **Race Event setup** to
@@ -372,8 +441,9 @@ starting standalone races. Practice and qualifying never count.
 
 ### Race Event dashboard
 
-Select a Race Event under **Championships** to see saved races, progress
-and the next controller, car and driver assignments. **Race schedule**
+Select a Race Event under **Championships** to see event details, event
+results and saved races stacked in that order at every screen size.
+The details include progress and the next controller, car and driver assignments. **Race schedule**
 previews later grids, including waiting drivers. Flexible assignments
 can change; the preview updates after a race is saved. Expand **Saved
 races** to check each result, including incomplete finishes and incidents.
