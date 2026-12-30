@@ -1,18 +1,20 @@
-<leaderboard-head class="row" [extended]="extended" [fields]="fields" [pos]="true"></leaderboard-head>
+<ng-container *ngIf="fields as columns">
+<leaderboard-head class="row" [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
+                  [extended]="extended" [fields]="columns" [pos]="true"></leaderboard-head>
 <ng-container *ngFor="let item of items; odd as isOddRow; trackBy: controllerId">
     <leaderboard-item class="row" (click)="showDetails(item)"
+                      [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
                       [extended]="extended" [clock]="clock"
+                      [nameMode]="nameMode" [car]="carLabel(item)" [image]="image(item)"
                       [ngClass]="isOddRow ? 'odd' : 'even'"
-                      [fields]="fields" [item]="item" [ranked]="ranked" [best]="best">
+                      [fields]="columns" [item]="item" [ranked]="ranked" [best]="best">
     </leaderboard-item>
     <div class="telemetry" *ngIf="showStrategy(item)"
          [ngClass]="isOddRow ? 'odd' : 'even'" (click)="showDetails(item)">
         <ng-container *ngTemplateOutlet="stats; context: {$implicit: item, full: view == 'strategy'}"></ng-container>
     </div>
-    <div class="race-info" *ngIf="item.car || item.incidents != null || image(item)">
-        <img *ngIf="image(item) as src" [src]="src" [alt]="item.car || item.driver.name" (click)="showDetails(item)">
-        <span class="cell">#{{item.id + 1}} {{item.car}}</span>
-        <ion-buttons *ngIf="item.incidents != null">
+    <div class="race-info" *ngIf="item.incidents != null">
+        <ion-buttons>
             {{'Incidents' | translate}}
             <ion-button [disabled]="allFinished || !item.incidents"
                         (click)="incidentChange.emit({id: item.id, delta: -1})">−</ion-button>
@@ -21,6 +23,7 @@
                         (click)="incidentChange.emit({id: item.id, delta: 1})">+</ion-button>
         </ion-buttons>
     </div>
+</ng-container>
 </ng-container>
 <ion-modal [isOpen]="detail != null" (willDismiss)="onWillDismissDetails($event)">
     <!-- FIXME: ng-template necessary? -->
@@ -42,7 +45,9 @@
         </ion-header>
         <ion-content class="ion-padding">
             <div class="telemetry" *ngIf="detail">
-                <img *ngIf="image(detail) as src" [src]="src" [alt]="detail.car || detail.driver.name">
+                <img *ngIf="image(detail) as src" referrerpolicy="no-referrer" [src]="src" [alt]="detail.car || detail.driver.name">
+                <span>{{'Controller' | translate}} {{detail.id + 1}}</span>
+                <span *ngIf="detail.car">{{carLabel(detail)}}</span>
                 <ng-container *ngTemplateOutlet="stats; context: {$implicit: detail, full: true, modal: true}"></ng-container>
                 <span *ngFor="let duration of detail.pitTimes; index as i">
                     PIT {{i + 1}}: {{duration | time:'s.sss'}} s

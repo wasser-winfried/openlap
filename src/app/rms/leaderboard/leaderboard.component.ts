@@ -5,7 +5,7 @@ import { IonModal, Platform } from '@ionic/angular';
 import { Subscription, timer } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { AppSettings, Options, TuningSettings } from '../../app-settings';
+import { AppSettings, Options, Tuning, Vehicle } from '../../app-settings';
 import type { Telemetry } from '../telemetry';
 
 const FIELDS = [{
@@ -47,6 +47,7 @@ export interface LeaderboardItem extends Telemetry {
   id: number;
   driver: { name: string, code: string, color: string, controllerName?: string };
   car?: string;
+  setup?: Partial<Tuning>;
   incidents?: number;
   position: number;
   time: number;
@@ -88,6 +89,8 @@ export class LeaderboardComponent implements OnDestroy {
   @Input() pitlane: boolean;
 
   @Input() view: Options['leaderboard'];
+
+  @Input() nameMode: Options['leaderboardName'];
 
   readonly clock = timer(0, 250).pipe(map(() => Date.now()));
 
@@ -143,12 +146,15 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   get fields() {
+    const vehicles = this.nameMode != 'driver' && this.items?.some(item => item.car || this.image(item));
+    const identity = vehicles ? ['controller', 'identity'] :
+      this.view == 'strategy' || this.platform.isPortrait() ? ['code'] : ['number', 'name'];
     if (this.view == 'strategy') {
-      return ['code', ...(this.mode == 'race' ? ['time'] : []), 'bestlap', 'laps',
+      return [...identity, ...(this.mode == 'race' ? ['time'] : []), 'bestlap', 'laps',
         ...(this.pitlane ? ['pits', 'fuel'] : []), 'status'];
     }
     const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.sectors ? 1 : 0];
-    const fields = ((this.platform.isPortrait() ? 'code' : 'number name') + ' ' + f).split(/\s+/);
+    const fields = [...identity, ...f.split(/\s+/)];
     if (this.view == 'compact' && !fields.includes('bestlap')) {
       fields.splice(fields.indexOf('time') + 1, 0, 'bestlap');
     }
@@ -171,18 +177,25 @@ export class LeaderboardComponent implements OnDestroy {
 
   private subscription: Subscription;
 
-  private tuning: TuningSettings;
+  private profiles = new Map<string, Vehicle>();
+  private images: string[] = [];
 
   constructor(ref: ChangeDetectorRef, private platform: Platform, settings: AppSettings) {
     this.subscription = platform.resize.subscribe(() => ref.markForCheck());
     this.subscription.add(settings.getTuning().subscribe(tuning => {
-      this.tuning = tuning;
+      this.profiles = new Map(tuning.profiles.map(car => [car.name, car]));
+      this.images = tuning.images ?? [];
       ref.markForCheck();
     }));
   }
 
   image(item: LeaderboardItem) {
-    return this.tuning?.profiles.find(p => p.name == item.car?.trim())?.image || this.tuning?.images?.[item.id];
+    return this.profiles.get(item.car?.trim())?.image || this.images[item.id];
+  }
+
+  carLabel(item: LeaderboardItem) {
+    const number = this.profiles.get(item.car?.trim())?.racingNumber?.trim().replace(/^#/, '');
+    return number ? `#${number} ${item.car}` : item.car;
   }
 
   getLapTimes(item: LeaderboardItem) {

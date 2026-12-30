@@ -28,15 +28,9 @@ leaderboard-item {
 .race-info {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding: 0 0.5em 0.25em;
     font-size: 0.9em;
-
-    img {
-        height: 1.6em;
-        max-width: 4em;
-        object-fit: contain;
-    }
 
     ion-buttons {
         flex-shrink: 0;
@@ -76,6 +70,33 @@ leaderboard-lap {
     text-align: left;
     width: 1.8em;
 }
+.controller {
+    width: 2.2em;
+    text-align: center;
+    padding: 0;
+    flex-shrink: 0;
+    span {
+        font-size: 0.75em;
+    }
+    img {
+        display: block;
+        width: 100%;
+        height: 1.1em;
+        object-fit: contain;
+    }
+}
+.identity {
+    flex: 1 0 6em;
+    line-height: 1.12;
+    span, small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    small {
+        font-size: 0.7em;
+    }
+}
 .lap {
     text-align: left;
     width: 2.5em;
@@ -106,6 +127,12 @@ leaderboard-lap {
     font-size: 0.8em;
     font-variant-numeric: tabular-nums;
 
+    img {
+        max-width: 6em;
+        max-height: 3em;
+        object-fit: contain;
+    }
+
     &.odd, &.even {
         margin: -4px 2px 4px;
     }
@@ -126,7 +153,18 @@ leaderboard-lap {
     text-align: left;
     width: 4.5em;
 }
-:host(.extended) {
+:host(.vehicles) {
+    width: calc(100% - 4px);
+    .time {
+        min-width: 5em;
+    }
+    @media (orientation: portrait) {
+        &.sectors {
+            font-size: 0.8em;
+        }
+    }
+}
+:host(.extended), :host(.vehicles) {
     font-size: 0.9em;
 
     .cell {
@@ -142,11 +180,13 @@ leaderboard-lap {
         width: 2.5em;
         flex-shrink: 0;
     }
+}
+:host(.extended) {
     .status, .bestlap, .fuel {
         display: grid;
         grid-template-rows: 1.2em auto;
     }
-    small {
+    .cell:not(.identity) small {
         grid-row: 2;
         font-size: 0.5em;
         line-height: 1.1;

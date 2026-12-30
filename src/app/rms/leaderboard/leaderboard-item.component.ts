@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import type { Options } from '../../app-settings';
 import { LeaderboardItem } from './leaderboard.component';
 
 @Component({
@@ -17,8 +18,22 @@ export class LeaderboardItemComponent {
   @Input() extended = false;
   @Input() clock: Observable<number>;
   @Input() item: LeaderboardItem;
+  @Input() nameMode: Options['leaderboardName'];
+  @Input() car: string;
+  @Input() image: string;
   @Input() ranked: LeaderboardItem[];
   @Input() best: number[];
+
+  get primary() {
+    return this.car && (this.nameMode == 'car' || this.nameMode == 'carDriver') ? this.car : this.item.driver.name;
+  }
+
+  get secondary() {
+    if (this.car) {
+      return this.nameMode == 'carDriver' ? this.item.driver.name : this.nameMode == 'driverCar' ? this.car : null;
+    }
+    return null;
+  }
 
   abs(n: number) {
     return n < 0 ? -n : n;

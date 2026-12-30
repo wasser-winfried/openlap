@@ -24,6 +24,7 @@
       </ion-note>
     </ion-item>
     <leaderboard [mode]="mode" [view]="options?.leaderboard" [items]="items | async" [pitlane]="pitlane | async" [sectors]="sectors | async"
+                 [nameMode]="options?.leaderboardName"
                  (incidentChange)="session.changeIncidents($event.id, $event.delta)">
     </leaderboard>
   </div>

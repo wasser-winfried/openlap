@@ -5,6 +5,14 @@
     <ng-template ngSwitchCase="number">
         {{item.id + 1}}
     </ng-template>
+    <ng-template ngSwitchCase="controller">
+        <span [title]="'Controller' | translate">{{item.id + 1}}</span>
+        <img *ngIf="image" referrerpolicy="no-referrer" [src]="image" alt="">
+    </ng-template>
+    <ng-template ngSwitchCase="identity">
+        <span [title]="primary">{{primary}}</span>
+        <small *ngIf="secondary as label" [title]="label">{{label}}</small>
+    </ng-template>
     <ng-template ngSwitchCase="name">
         {{item.driver?.name}}
     </ng-template>

@@ -45,6 +45,11 @@ export class RmsMenu implements OnDestroy, OnInit  {
     await this.dismiss();
   }
 
+  async setName(leaderboardName: Options['leaderboardName']) {
+    await this.settings.setOptions({...this.options, leaderboardName});
+    await this.dismiss();
+  }
+
   get sectors() {
     return this.options.sectors;
   }

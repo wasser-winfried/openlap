@@ -3,6 +3,8 @@
 </div>
 <div *ngFor="let field of fields" [ngSwitch]="field" [ngClass]="[field, 'cell']">
     <span class="title" *ngSwitchCase="'number'">NO</span>
+    <span class="title" *ngSwitchCase="'controller'" [title]="'Controller' | translate">NO</span>
+    <span class="title" *ngSwitchCase="'identity'">NAME</span>
     <span class="title" *ngSwitchCase="'name'">NAME</span>
     <span class="title" *ngSwitchCase="'code'">NAME</span>
     <span class="title" *ngSwitchCase="'time'">TIME</span>

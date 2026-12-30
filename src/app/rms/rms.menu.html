@@ -8,6 +8,15 @@
     </ion-select>
   </ion-item>
   <ion-item>
+    <ion-select [label]="'Show' | translate" [value]="options.leaderboardName"
+                (ionChange)="setName($event.detail.value)" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+      <ion-select-option value="driver">{{'Driver only' | translate}}</ion-select-option>
+      <ion-select-option value="driverCar">{{'Driver' | translate}} + {{'Car' | translate}}</ion-select-option>
+      <ion-select-option value="carDriver">{{'Car' | translate}} + {{'Driver' | translate}}</ion-select-option>
+      <ion-select-option value="car">{{'Car only' | translate}}</ion-select-option>
+    </ion-select>
+  </ion-item>
+  <ion-item>
     <ion-checkbox [(ngModel)]="fixedOrder" translate>Order by number</ion-checkbox>
   </ion-item>
   <ion-item>
