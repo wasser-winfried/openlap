@@ -1,5 +1,6 @@
 export * from './app.service';
 export * from './control-unit.service';
+export * from './garage.service';
 export * from './i18n-alert.service';
 export * from './i18n-toast.service';
 export * from './logging.service';
