@@ -7,7 +7,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 import { AppSettings, Driver } from '../app-settings';
-import { AppService, ControlUnitService, LoggingService, SpeechService } from '../services';
+import { AppService, AssignmentPickerService, ControlUnitService, LoggingService, SpeechService } from '../services';
 
 import { ColorComponent } from './color.component';
 
@@ -32,6 +32,7 @@ export class DriversPage implements OnDestroy, OnInit {
     private cu: ControlUnitService, 
     private logger: LoggingService,
     private settings: AppSettings,
+    private picker: AssignmentPickerService,
     private mc: ModalController,
     private speech: SpeechService,
     private translate: TranslateService) 
@@ -67,6 +68,19 @@ export class DriversPage implements OnDestroy, OnInit {
       }
     }
     return undefined;
+  }
+
+  async chooseDriver(id: number) {
+    const driver = this.drivers[id];
+    const name = await this.picker.pick('driver', driver.name, this.drivers.slice(0, 6).map(d => d.name),
+      {clearable: true, subHeader: '#' + (id + 1)});
+    if (name != null && name != driver.name) {
+      if (driver.name?.trim()) {
+        await this.settings.addDriver(driver.name.trim());
+      }
+      driver.name = name;
+      driver.code = this.getCode(name, id);
+    }
   }
 
   reorderItems(event: any) {

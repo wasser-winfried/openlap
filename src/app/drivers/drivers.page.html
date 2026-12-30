@@ -22,7 +22,11 @@
           {{id + 1}}
         </outline>
       </ion-button>
-      <ion-input clearInput
+      <ion-button *ngIf="id < 6" fill="clear" (click)="chooseDriver(id)">
+        {{driver.name || (placeholder | translate:{number: id + 1})}}
+        <ion-icon slot="end" name="chevron-down-sharp"></ion-icon>
+      </ion-button>
+      <ion-input *ngIf="id >= 6" clearInput
         [ngModel]="driver.name"
         (ngModelChange)="driver.code = getCode(driver.name = $event, id)"
         [placeholder]="placeholder | translate:{number: id + 1}"

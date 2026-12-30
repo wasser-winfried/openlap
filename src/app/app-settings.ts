@@ -172,6 +172,10 @@ export class RaceOptions {
   stopfin = false;
   drivers?: number;
   assignments?: RaceAssignment[];
+  rotation?: 'drivers' | 'cars';
+  waiting?: string[];
+  changeSeat?: number;
+  sharedCar?: {controller: number, car: string, drivers: string[]};
   countIncidents = false;
   penaltyMs = 2000;
   auto = false;
@@ -214,6 +218,17 @@ export class AppSettings {
 
   setDrivers(value: Array<Driver>) {
     return this.settings.set('drivers', value);
+  }
+
+  async driverNames(): Promise<string[]> {
+    return await this.settings.get('driverNames') ?? [];
+  }
+
+  async addDriver(name: string) {
+    const names = await this.driverNames();
+    if (!names.includes(name)) {
+      await this.settings.set('driverNames', [...names, name]);
+    }
   }
 
   getTuning(): Observable<TuningSettings> {
