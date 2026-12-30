@@ -13,6 +13,9 @@ const options = z.strictObject({
   mode: z.literal('race'), laps: count, time: count, pause: flag.optional(), slotmode: flag.optional(),
   stopfin: flag, drivers: z.int().min(1).max(6).optional(), auto: flag, pace: flag, minLapTime: count,
   assignments: z.array(z.strictObject({driver: z.string(), car: z.string()})).max(6).optional(),
+  rotation: z.enum(['drivers', 'cars']).optional(),
+  waiting: z.array(name).optional(),
+  changeSeat: count.max(5).optional(),
   countIncidents: flag, penaltyMs: count
 }).refine(o => o.laps > 0 || o.time > 0);
 

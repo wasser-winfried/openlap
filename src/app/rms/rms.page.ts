@@ -15,6 +15,8 @@ import { AppService, AssignmentPickerService, ControlUnitService, GarageService,
 import { LeaderboardItem } from './leaderboard';
 import { RaceAnalysisComponent } from './race-analysis.component';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
+import { RaceSettingsComponent } from './race-settings.component';
+import { nextHeat } from './rotation';
 import { RmsMenu } from './rms.menu';
 import { Session } from './session';
 
@@ -56,6 +58,7 @@ export class RmsPage implements OnDestroy, OnInit {
 
   private sessionSubscription: Subscription;
   private saveResults: () => Promise<boolean>;
+  private savedHeat: Session;
   private readonly liveResults = new BehaviorSubject<LeaderboardItem[]>([]);
   private get latest() {
     return this.liveResults.value;
@@ -432,6 +435,9 @@ export class RmsPage implements OnDestroy, OnInit {
       };
       attempted = true;
       saving = this.storeResults(record, driver).then(() => {
+        if (mode == 'race') {
+          this.savedHeat = session;
+        }
         if (mode == 'practice') {
           saving = null;
         }
@@ -498,6 +504,9 @@ export class RmsPage implements OnDestroy, OnInit {
       }
     }
     await this.history.save(record);
+    if (record.options.rotation) {
+      await this.settings.stageNextRace(nextHeat(record.options));
+    }
     this.toast.showShortCenter('Results saved').catch(error => {
       this.logger.error('Error showing toast', error);
     });
@@ -553,7 +562,7 @@ export class RmsPage implements OnDestroy, OnInit {
       return;
     }
     if (this.mode == 'race' && session.finished.value && !session.cancelled && this.latest.some(item => item.laps)) {
-      if (!this.latest.every(item => item.finished)) {
+      if (this.savedHeat != session && !this.latest.every(item => item.finished)) {
         // A late crossing must not autosave a heat the user is deciding whether to discard.
         this.decidingRestart = session;
         try {
@@ -585,6 +594,24 @@ export class RmsPage implements OnDestroy, OnInit {
         }
       }
       if (!await this.saveResults() || this.session != session) {
+        return;
+      }
+      if (options == session.options && options.rotation) {
+        this.decidingRestart = session;
+        try {
+          const modal = await this.modalCtrl.create({
+            component: RaceSettingsComponent, componentProps: await this.settings.nextRaceSettings()
+          });
+          await modal.present();
+          const {data} = await modal.onDidDismiss<RaceOptions>();
+          if (!data || this.session != session) {
+            return;
+          }
+          options = data;
+        } finally {
+          this.decidingRestart = null;
+        }
+        await this.settings.setRaceSettings(options);
         return;
       }
     } else if (this.mode == 'qualifying') {

@@ -283,7 +283,17 @@ export class AppSettings {
     );
   }
 
-  setRaceSettings(value: RaceOptions) {
+  async nextRaceSettings() {
+    const next = await this.settings.get('nextRace');
+    return Object.assign(new RaceOptions('race'), next || await this.settings.get('race'));
+  }
+
+  stageNextRace(value: RaceOptions) {
+    return this.settings.set('nextRace', value);
+  }
+
+  async setRaceSettings(value: RaceOptions) {
+    await this.settings.remove('nextRace');
     return this.settings.set('race', value);
   }
 }

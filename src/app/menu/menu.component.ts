@@ -109,7 +109,7 @@ export class MenuComponent implements OnChanges {
   }
 
   startRace() {
-    this.settings.getRaceSettings().pipe(take(1)).subscribe((options) => {
+    this.settings.nextRaceSettings().then(options => {
       return this.mod.create({
         component: RaceSettingsComponent,
         componentProps: options
