@@ -14,7 +14,7 @@
     <ion-radio-group [value]="data.active" (ionChange)="tracks.select($event.detail.value)">
       <ion-item><ion-radio value="">{{'None' | translate}}</ion-radio></ion-item>
       <ion-item *ngFor="let track of data.list">
-        <ion-radio [value]="track.id">{{track.name}}</ion-radio>
+        <ion-radio [value]="track.id">{{track.name}} <span *ngIf="track.length">· {{track.length}} m</span></ion-radio>
       </ion-item>
     </ion-radio-group>
     <ng-container *ngIf="tracks.current | async as track">
@@ -26,7 +26,7 @@
         </ion-label>
         <ion-note slot="end">{{(track.records[mode]?.time | time:'s.sss') || '—'}}</ion-note>
       </ion-item>
-      <ion-item button (click)="edit(data.list, track)"><ion-label>{{'Rename' | translate}}</ion-label></ion-item>
+      <ion-item button (click)="edit(data.list, track)"><ion-label>{{'Edit track' | translate}}</ion-label></ion-item>
       <ion-item button (click)="confirm(track, false)"><ion-label>{{'Clear records' | translate}}</ion-label></ion-item>
       <ion-item button (click)="confirm(track, true)"><ion-label color="danger">{{'Delete' | translate}}</ion-label></ion-item>
     </ng-container>

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 import { I18nAlertService, Track, TracksService } from '../services';
 
@@ -10,19 +11,24 @@ export class TracksPage {
   readonly modes = ['overall', 'practice', 'qualifying', 'race'] as const;
   readonly labels = {overall: 'Overall', practice: 'Free Practice', qualifying: 'Qualifying', race: 'Race'};
 
-  constructor(public tracks: TracksService, private alert: I18nAlertService) {}
+  constructor(public tracks: TracksService, private alert: I18nAlertService, private translate: TranslateService) {}
 
   edit(list: Track[], track?: Track) {
     this.alert.show({
-      header: track ? 'Rename' : 'New track',
-      inputs: [{name: 'name', value: track?.name}],
+      header: track ? 'Edit track' : 'New track',
+      inputs: [{name: 'name', value: track?.name},
+        {name: 'length', type: 'number', value: track?.length, placeholder: this.translate.instant('Track length (m)'),
+          attributes: {step: 'any', min: 0}}],
       buttons: [{text: 'Cancel', role: 'cancel'}, {
-        text: 'Save', handler: ({name}: {name: string}) => {
+        text: 'Save', handler: ({name, length}: {name: string, length: string}) => {
           name = name?.trim();
           if (!name || list.some(t => t.id != track?.id && t.name.toLowerCase() == name.toLowerCase())) {
             return false;
           }
-          this.tracks.save(name, track);
+          if (length && !(Number.isFinite(+length) && +length > 0)) {
+            return false;
+          }
+          this.tracks.save(name, track, length ? +length : undefined);
           return true;
         }
       }]

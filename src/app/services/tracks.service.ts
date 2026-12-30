@@ -17,6 +17,7 @@ interface LapRecord {
 export interface Track {
   id: string;
   name: string;
+  length?: number;
   records: Partial<Record<RaceOptions['mode'] | 'overall', LapRecord>>;
 }
 
@@ -53,13 +54,13 @@ export class TracksService {
     this.change(({list}) => ({active: id, list}));
   }
 
-  save(name: string, track?: Track) {
+  save(name: string, track?: Track, length?: number) {
     this.change(({active, list}) => {
       if (track) {
-        return {active, list: list.map(t => t.id == track.id ? {...t, name} : t)};
+        return {active, list: list.map(t => t.id == track.id ? {...t, name, length} : t)};
       }
       const id = newId();
-      return {active: id, list: [...list, {id, name, records: {}}]};
+      return {active: id, list: [...list, {id, name, length, records: {}}]};
     });
   }
 
