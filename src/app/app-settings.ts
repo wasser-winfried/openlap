@@ -92,11 +92,41 @@ export interface Tuning {
   fuel: number | null;
 }
 
+export interface Vehicle {
+  name: string;
+  values: Tuning;
+  image?: string;
+  photos?: string[];
+  manufacturer?: string;
+  model?: string;
+  article?: string;
+  series?: string;
+  scale?: string;
+  racingNumber?: string;
+  team?: string;
+  ean?: string;
+  sources?: string[];
+  decoder?: string;
+}
+
 export interface TuningSettings {
+  defaults?: Tuning;
   controllers: Tuning[];
-  profiles: {name: string, values: Tuning, image?: string}[];
+  profiles: Vehicle[];
   images?: string[];
   presets?: {name: string, speed: number, brake: number}[];
+}
+
+export function defaultTuning(settings: TuningSettings): Tuning {
+  return {...(settings.defaults ?? {speed: null, brake: null, fuel: null})};
+}
+
+export function defaultPresets(translate: (key: string) => string) {
+  return [
+    {name: translate('Beginner'), speed: 6, brake: 15},
+    {name: translate('Intermediate'), speed: 11, brake: 11},
+    {name: translate('Expert'), speed: 15, brake: 8}
+  ];
 }
 
 export interface Notification {
