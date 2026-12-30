@@ -251,6 +251,7 @@
   "The file is older than local results.": "A fájl régebbi a helyi eredményeknél.",
   "Resume the imported Race Event manually.": "Folytasd kézzel az importált versenynapot.",
   "Local races are kept. A backup is exported before changes.": "A helyi versenyek megmaradnak. A módosítások előtt biztonsági másolatot exportálunk.",
+  "Copy drivers and cars from": "Versenyzők és autók másolása innen",
   "Race template": "Versenysablon",
   "Load template": "Sablon betöltése",
   "Driver pool": "Versenyzők",

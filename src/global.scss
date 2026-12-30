@@ -185,18 +185,22 @@ ion-app {
 }
 
 .dashboard, .break-grid {
-  display: grid;
-  grid-template-columns: var(--dashboard-columns);
-  gap: 1em;
   font-size: var(--display-text);
   overflow-wrap: anywhere;
-  > * {
-    min-width: 0;
-  }
+}
+
+.dashboard stats-table thead th, .dashboard stats-table thead button {
+  white-space: nowrap;
 }
 
 .break-grid {
+  display: grid;
+  grid-template-columns: var(--dashboard-columns);
+  gap: 1em;
   align-items: center;
+  > * {
+    min-width: 0;
+  }
   p { margin: 0.4em 0; }
 }
 

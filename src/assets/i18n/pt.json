@@ -251,6 +251,7 @@
   "The file is older than local results.": "O ficheiro é anterior aos resultados locais.",
   "Resume the imported Race Event manually.": "Retome manualmente o evento de corridas importado.",
   "Local races are kept. A backup is exported before changes.": "As corridas locais são mantidas. É exportada uma cópia de segurança antes das alterações.",
+  "Copy drivers and cars from": "Copiar pilotos e carros de",
   "Race template": "Modelo de corrida",
   "Load template": "Carregar modelo",
   "Driver pool": "Pilotos",

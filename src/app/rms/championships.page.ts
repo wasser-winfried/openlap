@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
@@ -17,7 +18,7 @@ import { nextEventSetup, nextHeat, rotationSize } from './rotation';
 
 @Component({
   templateUrl: 'championships.page.html',
-  styleUrls: ['../shared/profile-tiles.scss'],
+  styleUrls: ['../shared/profile-tiles.scss', 'championships.page.scss'],
   standalone: false
 })
 export class ChampionshipsPage {
@@ -45,6 +46,12 @@ export class ChampionshipsPage {
   private previewRecords: RaceRecord[];
   newName = '';
   eventName = '';
+  tab = 'Race Events';
+  eventTab = 'New';
+  eventTabs: {event: ChampionshipEvent, date: string}[] = [];
+  readonly eventKey = (_: number, tab: {event: ChampionshipEvent}) => tab.event.id;
+  sources: ChampionshipEvent[] = [];
+  sourceId = '';
   setupMode: 'fixed' | 'flexible' | 'none' = 'fixed';
   setup?: EventSetup;
   busy = false;
@@ -244,10 +251,23 @@ export class ChampionshipsPage {
       const events = championship.events;
       this.event = events.find(event => event.id == this.event?.id) ||
         events.find(event => event.state == 'active') || events[events.length - 1];
+      this.tab = 'Race Events';
+      this.eventTab = this.event ? 'event:' + this.event.id : 'New';
       this.calculate();
+      this.sourceId = this.sources[0]?.id ?? '';
     } else {
       this.event = undefined;
       this.updateTiles();
+    }
+  }
+
+  selectEventTab(tab: string) {
+    this.eventTab = tab;
+    if (tab == 'New') {
+      this.sourceId = this.sources[0]?.id ?? '';
+    } else if (tab.startsWith('event:')) {
+      this.event = this.championship.events.find(entry => 'event:' + entry.id == tab);
+      this.calculate();
     }
   }
 
@@ -277,6 +297,7 @@ export class ChampionshipsPage {
   }
 
   calculate() {
+    this.sources = this.championship.events.filter(entry => entry.setup).reverse();
     this.setup = this.directory.template(this.event?.setup);
     this.results = [];
     this.races = [];
@@ -284,8 +305,11 @@ export class ChampionshipsPage {
     this.targetInput = this.event?.raceTarget;
     this.automaticTarget = rotationSize(this.setup?.options);
     this.provisional = false;
+    this.eventTabs = [];
     const events = this.directory.championship(this.championship).events.map(event => {
       const heats = this.records.filter(record => record.event?.id == event.id).map(this.directory.record);
+      const date = event.setup?.date || (heats.length ? formatDate(heats[heats.length - 1].startedAt, 'yyyy-MM-dd', 'en') : '');
+      this.eventTabs.push({event, date});
       const results = eventStandings(event, heats, this.championship.points, this.championship.fastestLapPoints);
       if (heats.length && event.state != 'final') {
         this.provisional = true;
@@ -302,6 +326,7 @@ export class ChampionshipsPage {
       }
       return {heats, results};
     });
+    this.eventTabs.sort((a, b) => Number(!a.date) - Number(!b.date) || a.date.localeCompare(b.date));
     this.standings = seasonStandings(events.map(event => event.results), this.championship.bestN);
     this.statistics = championshipStatistics(events);
   }
@@ -368,13 +393,20 @@ export class ChampionshipsPage {
     let setup: EventSetup;
     if (edit || this.setupMode != 'none') {
       const previous = edit ? this.setup : undefined;
-      const template = previous || this.directory.template(this.championship.template);
+      const source = edit ? undefined : this.sources.find(entry => entry.id == this.sourceId)?.setup;
+      const base = previous || this.directory.template(this.championship.template);
+      const grid = this.directory.template(source);
+      const options = base?.options || new RaceOptions('race');
+      const template: RaceTemplate = grid ? {
+        drivers: grid.drivers, cars: [...grid.cars], fuel: base?.fuel || '',
+        options: {...options, assignments: grid.options.assignments, drivers: grid.options.drivers,
+          rotation: grid.options.rotation, waiting: grid.options.waiting, changeSeat: grid.options.changeSeat}
+      } : base;
       const fixed = previous?.fixed ?? (this.setupMode == 'fixed');
-      const options = template?.options || new RaceOptions('race');
       const modal = await this.modal.create({
         component: RaceSettingsComponent, cssClass: 'wide-dialog',
         componentProps: {
-          ...options, template, editingTemplate: true, configuring: true, fixed,
+          ...(template?.options || options), template, editingTemplate: true, configuring: true, fixed,
           eventDate: previous?.date, trackId: previous?.track.id,
           ...(fixed ? {rotation: 'drivers', waiting: [], auto: false, pace: false} : {})
         }
@@ -392,6 +424,7 @@ export class ChampionshipsPage {
     }
     this.event = {id: newId(), name: this.eventName.trim(), state: 'active', bonuses: [], setup};
     this.championship.events.push(this.event);
+    this.eventTab = 'event:' + this.event.id;
     this.eventName = '';
     return this.setState('active');
   }

@@ -1,0 +1,28 @@
+.events ion-segment-button {
+  max-width: min(16em, 55vw);
+
+  ion-label {
+    max-width: 100%;
+    margin-block: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 0.8em;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  ion-badge {
+    font-size: inherit;
+  }
+}
+
+h1, h2 {
+  overflow-wrap: anywhere;
+}
