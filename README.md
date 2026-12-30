@@ -129,10 +129,10 @@ In a nutshell, Open Lap lets you
   The selection is remembered. **None** disables track records. A running
   session keeps its track, including the original name and length, until
   restart. Clearing records does not delete saved sessions.
-- The race menu offers **Classic**, **Compact**, **Compact+** (default) and **Strategy**.
+- The race menu offers **Classic**, **Compact**, **Extended** (default) and **Strategy**.
   **Compact** restores the original driver-only leaderboard: driver codes
   in portrait, numbers and names in landscape, and the original lap detail
-  table. Tap a driver to record incidents when enabled. **Compact+** keeps
+  table. Tap a driver to record incidents when enabled. **Extended** keeps
   the previous Compact layout with vehicle information and telemetry.
   The following **Show** options apply to all views except **Compact**.
   Under **Show**, choose **Driver only**, **Driver + Car** (default),
@@ -141,7 +141,7 @@ In a nutshell, Open Lap lets you
   before the car name identifies its racing number, not the controller.
   Unassigned cars fall back to the driver. Tap the row for the full name
   and a larger image. Driver only keeps the traditional layout.
-  Compact+ and Strategy show **AVG LAP** below **BEST LAP**, estimated
+  Extended and Strategy show **AVG LAP** below **BEST LAP**, estimated
   range below **FUEL** and pit duration below the **PIT** indicator.
   Tap a driver for details, including individual pit durations measured
   from pit entry to exit. Average lap time includes stops but excludes
