@@ -8,6 +8,7 @@ import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { carImage } from './car-image';
 import { catalog, mergeProducts, Product, searchProducts } from './catalog';
 import { vehicleHistory } from './vehicle-history';
+import { vehicleCode, vehicleCodes } from '../vehicle-codes';
 
 @Component({
   templateUrl: 'garage.page.html',
@@ -23,6 +24,7 @@ export class GaragePage {
     return this.tuning.profiles;
   }
   selected = '';
+  private usedCodes = new Set<string>();
   editing = false;
   draft: Vehicle;
   history: ReturnType<typeof vehicleHistory>;
@@ -74,6 +76,7 @@ export class GaragePage {
 
   select(profile?: Vehicle) {
     this.selected = profile?.name || '';
+    this.usedCodes = new Set(this.profiles.filter(car => car.name != this.selected).map(car => car.code));
     this.draft = profile ? {...profile} : {name: '', values: defaultTuning(this.tuning)};
     this.scale = profile?.series == 'DIGITAL 124' ? '124' : '132';
     this.history = this.records && vehicleHistory(this.records, this.selected);
@@ -96,9 +99,25 @@ export class GaragePage {
     return response.json();
   }
 
-  get valid() {
+  get automaticCode() {
+    return this.draft.name.trim() ? vehicleCode(this.draft.name, this.usedCodes) : '';
+  }
+
+  get code() {
+    return this.draft.code?.trim().toUpperCase().slice(0, 5) || this.automaticCode;
+  }
+
+  get codeTaken() {
+    return this.usedCodes.has(this.code);
+  }
+
+  get validName() {
     const name = this.draft.name.trim();
     return !!name && (this.selected ? name == this.selected : !this.find(name));
+  }
+
+  get valid() {
+    return this.validName && !this.codeTaken;
   }
 
   private persist(change: Partial<TuningSettings>) {
@@ -126,8 +145,8 @@ export class GaragePage {
       if (!setup && !this.selected) {
         this.draft.values = defaultTuning(this.tuning);
       }
-      const car = setup ? {...this.find(setup.name), ...setup} : {
-        ...this.draft, name: this.draft.name.trim(), code: this.draft.code?.trim().toUpperCase().slice(0, 3) || undefined
+      const car = setup ? vehicleCodes([{...this.find(setup.name), ...setup}], this.profiles)[0] : {
+        ...this.draft, name: this.draft.name.trim(), code: this.code
       };
       const profiles = [...this.profiles.filter(p => p.name != car.name), car];
       if (!await this.persist({profiles})) {

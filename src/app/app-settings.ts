@@ -3,6 +3,7 @@ import { Injectable, isDevMode } from '@angular/core';
 import { SettingsService } from './services/settings.service';
 import type { Tracks } from './services/tracks.service';
 import { DriverDirectory, DriverProfile } from './driver-directory';
+import { vehicleCodes } from './vehicle-codes';
 import { newId } from './rms/championship';
 import type { RaceRecord } from './rms/race-history.service';
 
@@ -257,12 +258,13 @@ export class AppSettings {
 
   getTuning(): Observable<TuningSettings> {
     return this.settings.observe('tuning').pipe(
-      map(value => value ?? {controllers: [], profiles: []})
+      map((value: TuningSettings) => value ? {...value, profiles: vehicleCodes(value.profiles ?? [])} :
+        {controllers: [], profiles: []})
     );
   }
 
   setTuning(value: TuningSettings) {
-    return this.settings.set('tuning', value);
+    return this.settings.set('tuning', {...value, profiles: vehicleCodes(value.profiles)});
   }
 
   importProfiles(changes: {drivers?: Driver[], driverNames?: string[], driverProfiles?: DriverProfile[],

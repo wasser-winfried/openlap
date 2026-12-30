@@ -4,6 +4,7 @@ import type { RaceOptions, TuningSettings } from '../app-settings';
 import { DriverDirectory, DriverProfile } from '../driver-directory';
 import type { Tracks } from '../services/tracks.service';
 import { circuit, mergeTracks, profile, ProfileConflict, vehicle } from '../settings/profile-transfer';
+import { vehicleCodes } from '../vehicle-codes';
 import { canonical } from '../shared/canonical';
 import type { Championship, RaceTemplate } from './championship';
 import type { RaceRecord } from './race-history.service';
@@ -105,7 +106,7 @@ export function collectProfiles(series: Championship, records: RaceRecord[], sta
   const refs = references(series, records);
   const directory = new DriverDirectory(state.driverProfiles ?? []);
   const drivers = directory.profiles.filter(p => refs.drivers.has(p.name)).map(publicDriver);
-  const vehicles = (state.tuning?.profiles ?? []).filter(p => refs.cars.has(p.name)).map(p => ({
+  const vehicles = vehicleCodes(state.tuning?.profiles ?? []).filter(p => refs.cars.has(p.name)).map(p => ({
     ...p, image: p.image && !p.image.startsWith('data:') ? catalogLink(p.image) : p.image,
     photos: p.photos?.map(catalogLink), sources: p.sources?.map(catalogLink)
   }));
@@ -131,7 +132,7 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState)
   const additions: {label: string, detail: string}[] = [];
   const conflicts: ProfileConflict[] = [];
   const drivers = [...(state.driverProfiles ?? [])];
-  const vehicles = [...(state.tuning?.profiles ?? [])];
+  const vehicles = vehicleCodes(state.tuning?.profiles ?? []);
   const tracks = [...(state.tracks?.list ?? [])];
   const directory = new DriverDirectory(drivers);
   const driverIds = new Map<string, string>();
@@ -170,7 +171,7 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState)
       }
     });
   }
-  for (const incoming of file.vehicles) {
+  for (const incoming of vehicleCodes(file.vehicles, vehicles)) {
     const index = vehicles.findIndex(p => p.name == incoming.name);
     compare('Car', incoming.name, vehicles[index], incoming, () => {
       vehicles[index < 0 ? vehicles.length : index] = incoming;

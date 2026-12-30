@@ -37,7 +37,7 @@
         <button type="button" class="profile" *ngFor="let car of profiles" [disabled]="busy" (click)="edit(car)">
           <span class="identity">
             <strong>{{car.name}}</strong>
-            <b *ngIf="car.code">{{car.code}}</b>
+            <b>{{car.code}}</b>
             <b *ngIf="car.racingNumber">#{{car.racingNumber}}</b>
             <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
           </span>
@@ -61,7 +61,9 @@
         </ion-button>
       </ion-item>
       <ion-item>
-        <ion-input [label]="'Short code' | translate" maxlength="3" [(ngModel)]="draft.code"></ion-input>
+        <ion-input [label]="'Short code' | translate" maxlength="5" [(ngModel)]="draft.code"
+                   [placeholder]="automaticCode || ('Automatic' | translate)" autocapitalize="characters"></ion-input>
+        <ion-note slot="end" color="warning" *ngIf="codeTaken">{{'Short code already used' | translate}}</ion-note>
       </ion-item>
       <ion-item *ngIf="draft.photos?.length">
         <ion-label class="ion-text-wrap">
@@ -76,7 +78,7 @@
           </ion-button>
         </div>
       </ion-item>
-      <ion-note *ngIf="draft.name.trim() && !valid" class="ion-padding" color="warning">{{'Name already used' | translate}}</ion-note>
+      <ion-note *ngIf="draft.name.trim() && !validName" class="ion-padding" color="warning">{{'Name already used' | translate}}</ion-note>
       <ion-item>
         <ion-select [(ngModel)]="scale" [disabled]="busy" (ionChange)="matches = undefined" aria-label="Carrera DIGITAL">
           <ion-select-option value="132">DIGITAL 132</ion-select-option>
