@@ -3,9 +3,9 @@ import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/cor
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
 import { IonInput, IonToggle, ModalController } from '@ionic/angular';
-import { firstValueFrom } from 'rxjs';
 
-import { AppSettings, RaceAssignment, RaceOptions } from '../app-settings';
+import { RaceAssignment, RaceOptions } from '../app-settings';
+import { AssignmentPickerService, GarageService } from '../services';
 import { RaceTemplate } from './championship';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 
@@ -41,8 +41,12 @@ function lapsOrTimeRequired(group: FormGroup): {[key: string]: any} {
   return {'required': true};
 }
 
-function createQualifyingForm(fb: FormBuilder, params: Record<string, any>) {
+function createQualifyingForm(fb: FormBuilder, params: RaceSettingsComponent) {
   return fb.group({
+    shared: !!params.sharedCar,
+    controller: params.sharedCar?.controller ?? 0,
+    car: params.sharedCar?.car || '',
+    lineup: fb.control(params.sharedCar?.drivers || []),
     time: new FormControl(formatTime(params['time'] || 300000), timeRequired),
     pause: new FormControl({
       value: params['pause'] || false,
@@ -57,10 +61,12 @@ function createQualifyingForm(fb: FormBuilder, params: Record<string, any>) {
 
 function createRaceForm(fb: FormBuilder, params: RaceSettingsComponent) {
   return fb.group({
-    driverPool: params.template?.drivers.join('\n') || '',
-    carPool: params.template?.cars.join('\n') || '',
+    driverPool: fb.control(params.template?.drivers || []),
+    carPool: fb.control(params.template?.cars || []),
     fuel: params.template?.fuel || '',
     useAssignments: !!params.assignments?.length,
+    rotation: params.rotation || '',
+    waiting: fb.control(params.waiting || []),
     assignments: fb.array(Array.from({length: 6}, (_, i) => fb.group({
       driver: params.assignments?.[i]?.driver || '',
       car: params.assignments?.[i]?.car || ''
@@ -90,6 +96,7 @@ function createRaceForm(fb: FormBuilder, params: RaceSettingsComponent) {
 
 @Component({
     templateUrl: 'race-settings.component.html',
+    styleUrls: ['race-settings.component.scss'],
     standalone: false
 })
 export class RaceSettingsComponent implements AfterViewInit, OnInit {
@@ -102,6 +109,10 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @Input() stopfin: boolean;
   @Input() drivers: number;
   @Input() assignments: RaceAssignment[];
+  @Input() sharedCar: RaceOptions['sharedCar'];
+  @Input() rotation: RaceOptions['rotation'];
+  @Input() waiting: string[];
+  @Input() changeSeat: number;
   @Input() countIncidents = false;
   @Input() penaltyMs = 2000;
   @Input() auto: boolean;
@@ -111,7 +122,6 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
 
   form: FormGroup;
   activeEvent: Promise<RaceRecord['event']>;
-  private profileNames: string[] = [];
 
   @ViewChild('time') timeInput: IonInput;
 
@@ -122,7 +132,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @ViewChild('slotmode') slotmodeToggle: IonToggle;
   
   constructor(private fb: FormBuilder, private mod: ModalController, private history: RaceHistoryService,
-    private settings: AppSettings) {
+    public garage: GarageService, private picker: AssignmentPickerService) {
   }
 
   ngOnInit() {
@@ -135,9 +145,6 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       }
       this.form = createRaceForm(this.fb, this);
       this.togglePenalty(this.countIncidents);
-      firstValueFrom(this.settings.getTuning()).then(tuning => {
-        this.profileNames = tuning.profiles.map(profile => profile.name);
-      });
     } else {
       this.form = createQualifyingForm(this.fb, this);
     }
@@ -148,10 +155,12 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     const form = createRaceForm(this.fb, this);
     form.patchValue({
       ...options, drivers: options.drivers || '', time: formatTime(options.time),
+      rotation: options.rotation || '', waiting: options.waiting || [],
       useAssignments: !!options.assignments?.length, penaltySeconds: options.penaltyMs / 1000,
       assignments: Array.from({length: 6}, (_, i) => options.assignments?.[i] || {driver: '', car: ''})
     });
     this.form = form;
+    this.changeSeat = options.changeSeat;
     this.penaltyMs = options.penaltyMs;
     this.togglePenalty(options.countIncidents);
     options.time ? form.controls.pause.enable() : form.controls.pause.disable();
@@ -159,13 +168,61 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   }
 
   pool(field: 'driver' | 'car') {
-    const names: string[] = this.editingTemplate ? (this.form.get(field + 'Pool').value || '').split('\n') :
-      this.template?.[field == 'driver' ? 'drivers' : 'cars'] || [];
-    return [...new Set(names.map(name => name.trim()).filter(Boolean))];
+    return this.editingTemplate ? this.form.value[field + 'Pool'] : this.template?.[field == 'driver' ? 'drivers' : 'cars'] || [];
   }
 
-  get carChoices() {
-    return [...new Set([...this.pool('car'), ...this.profileNames])];
+  async choose(field: 'driver' | 'car', i?: number) {
+    const control = this.form.get(i == null ? field : ['assignments', i, field]);
+    const name = await this.picker.pick(field, control.value, this.pool(field), {
+      clearable: i != null, subHeader: '#' + ((i ?? this.form.value.controller) + 1)
+    });
+    if (name != null) {
+      control.setValue(name);
+    }
+  }
+
+  async addToList(field: string) {
+    const control = this.form.get(field);
+    const exclude: string[] = [...control.value];
+    if (field == 'waiting') {
+      this.controllers.forEach(i => exclude.push(this.form.value.assignments[i].driver));
+    }
+    const kind = field == 'carPool' ? 'car' : 'driver';
+    const name = await this.picker.pick(kind, '', this.pool(kind), {exclude});
+    if (name) {
+      control.setValue([...control.value, name]);
+    }
+  }
+
+  removeFromList(field: string, name: string) {
+    const control = this.form.get(field);
+    control.setValue(control.value.filter((value: string) => value != name));
+  }
+
+  get assignmentError() {
+    const value = this.form.value;
+    if (value.shared && !value.car?.trim()) {
+      return 'Select a car';
+    }
+    if (value.useAssignments && value.rotation) {
+      const rows: RaceAssignment[] = value.assignments.slice(0, this.gridSize);
+      const drivers = [...rows.map(row => row.driver?.trim()), ...value.waiting];
+      const cars = rows.map(row => row.car?.trim());
+      if (!rows.length || drivers.some(name => !name) || cars.some(name => !name) ||
+          new Set(drivers).size != drivers.length || new Set(cars).size != cars.length) {
+        return 'Use a different driver and car for each controller. Include each driver only once.';
+      }
+    }
+    return '';
+  }
+
+  private get gridSize() {
+    const value = this.form.value;
+    if (value.drivers || !value.rotation) {
+      return this.controllers.length;
+    }
+    const rows: RaceAssignment[] = value.assignments;
+    return rows.reduce((size, row, i) => row.driver?.trim() || row.car?.trim() ? i + 1 : size, 0);
   }
 
   togglePenalty(enabled: boolean) {
@@ -252,7 +309,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   onSubmit(options) {
     const assignments: RaceAssignment[] = options.assignments;
     const settings = Object.assign(new RaceOptions(this.mode), {
-      assignments: options.useAssignments ? assignments.slice(0, this.controllers.length).map(row => ({
+      assignments: options.useAssignments ? assignments.slice(0, this.gridSize).map(row => ({
         driver: row.driver?.trim() || '', car: row.car?.trim() || ''
       })) : undefined,
       countIncidents: !!options.countIncidents,
@@ -266,9 +323,23 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       slotmode: options.slotmode,
       stopfin: options.stopfin
     });
+    if (options.shared) {
+      settings.sharedCar = {controller: options.controller, car: options.car.trim(), drivers: options.lineup};
+      settings.drivers = 1;
+      settings.auto = settings.pace = false;
+    }
+    if (options.useAssignments && options.rotation) {
+      settings.rotation = options.rotation;
+      settings.waiting = options.waiting;
+      settings.drivers = settings.assignments.length;
+      if (settings.rotation == 'cars' && this.changeSeat < settings.drivers) {
+        settings.changeSeat = this.changeSeat;
+      }
+    }
     if (this.editingTemplate) {
       const names = (key: 'driver' | 'car') => [...new Set([
-        ...this.pool(key), ...(settings.assignments || []).map(row => row[key]).filter(Boolean)
+        ...this.pool(key), ...(settings.assignments || []).map(row => row[key]).filter(Boolean),
+        ...(key == 'driver' ? settings.waiting || [] : [])
       ])];
       this.mod.dismiss({options: settings, drivers: names('driver'), cars: names('car'), fuel: options.fuel});
     } else {

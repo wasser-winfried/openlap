@@ -11,7 +11,7 @@
       </ion-button>
     </ion-buttons>
     <ion-buttons slot="end">
-      <ion-button (click)="onSubmit(form.value)" [disabled]="!form.valid" type="submit">
+      <ion-button (click)="onSubmit(form.value)" [disabled]="!form.valid || !!assignmentError" type="submit">
         {{(editingTemplate ? 'Save' : 'Start') | translate}}
       </ion-button>
     </ion-buttons>
@@ -20,6 +20,23 @@
 
 <ion-content>
   <form [formGroup]="form">
+    <ng-template #poolList let-field let-label="label">
+      <ion-item>
+        <ion-label class="ion-text-wrap">
+          {{label | translate}}
+          <p *ngIf="field == 'lineup' && !form.value[field].length">{{'Select a driver before each run.' | translate}}</p>
+          <div>
+            <ion-chip *ngFor="let name of form.value[field]" (click)="removeFromList(field, name)"
+                      [attr.aria-label]="('Delete' | translate) + ' ' + name">
+              {{name}}<ion-icon name="close-sharp"></ion-icon>
+            </ion-chip>
+          </div>
+        </ion-label>
+        <ion-button type="button" fill="clear" (click)="addToList(field)">
+          + {{(field == 'carPool' ? 'Car' : 'Driver') | translate}}
+        </ion-button>
+      </ion-item>
+    </ng-template>
     <ion-list>
       <ion-item *ngIf="activeEvent | async as event">
         <ion-label class="ion-text-wrap">
@@ -30,14 +47,8 @@
         </ion-label>
       </ion-item>
       <ng-container *ngIf="editingTemplate">
-        <ion-item>
-          <ion-textarea formControlName="driverPool" [autoGrow]="true" labelPlacement="stacked"
-                        [label]="'Driver pool (one per line)' | translate"></ion-textarea>
-        </ion-item>
-        <ion-item>
-          <ion-textarea formControlName="carPool" [autoGrow]="true" labelPlacement="stacked"
-                        [label]="'Car pool (one per line)' | translate"></ion-textarea>
-        </ion-item>
+        <ng-container *ngTemplateOutlet="poolList; context: {$implicit: 'driverPool', label: 'Driver pool'}"></ng-container>
+        <ng-container *ngTemplateOutlet="poolList; context: {$implicit: 'carPool', label: 'Car pool'}"></ng-container>
         <ion-item>
           <ion-select formControlName="fuel" [label]="('Fuel' | translate) + ' · Control Unit'">
             <ion-select-option value="">{{'None' | translate}}</ion-select-option>
@@ -69,6 +80,24 @@
                    (ionChange)="onChangeLaps($event)">
         </ion-input>
       </ion-item>
+      <ng-container *ngIf="mode == 'qualifying'">
+        <ion-item>
+          <ion-toggle formControlName="shared">{{'One car for all drivers' | translate}}</ion-toggle>
+        </ion-item>
+        <ng-container *ngIf="form.value.shared">
+          <ion-item>
+            <ion-select formControlName="controller" [label]="'Controller' | translate">
+              <ion-select-option *ngFor="let i of [0,1,2,3,4,5]" [value]="i">#{{i + 1}}</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item button type="button" (click)="choose('car')">
+            <ion-label class="ion-text-wrap">{{form.value.car || ('Select a car' | translate)}}</ion-label>
+            <ion-icon slot="end" name="chevron-down-sharp"></ion-icon>
+          </ion-item>
+          <ng-container *ngTemplateOutlet="poolList; context: {$implicit: 'lineup', label: 'Driver pool'}"></ng-container>
+        </ng-container>
+      </ng-container>
+      <ng-container *ngIf="!form.value.shared">
       <ion-item>
         <ion-select formControlName="drivers"
                     label="{{'Number of drivers' | translate}}"
@@ -87,6 +116,7 @@
       <ion-item>
         <ion-toggle formControlName="pace" translate>Pace Car</ion-toggle>
       </ion-item>
+      </ng-container>
       <ion-item>
         <ion-toggle #pause formControlName="pause" translate>Stop time when paused</ion-toggle>
       </ion-item>
@@ -111,22 +141,49 @@
           <ion-toggle formControlName="useAssignments">{{'Driver and car assignments' | translate}}</ion-toggle>
         </ion-item>
         <ng-container *ngIf="form.value.useAssignments" formArrayName="assignments">
-          <ion-item *ngFor="let i of controllers" [formGroupName]="i">
+          <ng-container *ngIf="garage.recent | async as recent">
+          <ng-container *ngFor="let i of controllers">
+          <ion-item class="assignment" [formGroupName]="i">
             <ion-note slot="start">#{{i + 1}}</ion-note>
-            <ion-input formControlName="driver" [label]="'Driver name' | translate" labelPlacement="stacked"></ion-input>
-            <ion-select *ngIf="pool('driver').length" interface="popover" [attr.aria-label]="'Driver name' | translate"
-                        (ionChange)="form.get(['assignments', i, 'driver']).setValue($event.detail.value); $event.target.value = null">
-              <ion-select-option *ngFor="let driver of pool('driver')" [value]="driver">{{driver}}</ion-select-option>
-            </ion-select>
-            <ion-input formControlName="car" [label]="'Car name' | translate" labelPlacement="stacked"></ion-input>
-            <ion-select *ngIf="carChoices.length" interface="popover" [attr.aria-label]="'Car name' | translate"
-                        (ionChange)="form.get(['assignments', i, 'car']).setValue($event.detail.value); $event.target.value = null">
-              <ion-select-option *ngFor="let car of carChoices" [value]="car">{{car}}</ion-select-option>
+            <ion-button type="button" fill="clear" (click)="choose('driver', i)">
+              {{form.value.assignments[i].driver || ('Driver' | translate)}}
+              <ion-icon slot="end" name="chevron-down-sharp"></ion-icon>
+            </ion-button>
+            <ion-button type="button" fill="clear" (click)="choose('car', i)">
+              {{form.value.assignments[i].car || ('Car' | translate)}}
+              <ion-icon slot="end" name="chevron-down-sharp"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <ion-item *ngIf="!editingTemplate && recent[i]">
+            <ion-label color="success">#{{i + 1}} · {{'Active' | translate}}</ion-label>
+            <ion-button *ngIf="garage.logs[i]?.car as car" fill="clear"
+                        (click)="form.get(['assignments', i, 'car']).setValue(car)">
+              {{'Load' | translate}} · {{car}}
+            </ion-button>
+          </ion-item>
+          </ng-container>
+          </ng-container>
+          <ion-button *ngIf="!form.value.rotation" fill="clear" (click)="rotateDrivers()">{{'Rotate drivers' | translate}}</ion-button>
+        </ng-container>
+        <ng-container *ngIf="form.value.useAssignments">
+          <ion-item>
+            <ion-select formControlName="rotation" labelPlacement="stacked" [label]="'After each saved heat' | translate">
+              <ion-select-option value="">{{'None' | translate}}</ion-select-option>
+              <ion-select-option value="drivers">{{'Rotate drivers' | translate}}</ion-select-option>
+              <ion-select-option value="cars">{{'Rotate cars' | translate}}</ion-select-option>
             </ion-select>
           </ion-item>
-          <ion-button fill="clear" (click)="rotateDrivers()">{{'Rotate drivers' | translate}}</ion-button>
+          <ion-item *ngIf="form.value.rotation == 'cars'">
+            <ion-label class="ion-text-wrap">{{'Reassign cars to controllers on the track before starting.' | translate}}</ion-label>
+          </ion-item>
+          <ng-container *ngIf="form.value.rotation">
+            <ng-container *ngTemplateOutlet="poolList; context: {$implicit: 'waiting', label: 'Waiting drivers'}"></ng-container>
+          </ng-container>
         </ng-container>
       </ng-container>
+      <ion-item *ngIf="assignmentError as error">
+        <ion-label color="warning" class="ion-text-wrap">{{error | translate}}</ion-label>
+      </ion-item>
     </ion-list>
   </form>
 </ion-content>
