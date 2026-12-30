@@ -1,0 +1,47 @@
+.profiles {
+  grid-auto-rows: minmax(var(--tile-height), auto);
+}
+
+.profile.vehicle {
+  container-type: inline-size;
+
+  .vehicle-model, .vehicle-team {
+    font-size: 0.8em;
+  }
+
+  > span.vehicle-name, > span.vehicle-model {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  img {
+    flex: 1;
+    height: 3em;
+    min-height: 3em;
+    max-height: 4.5em;
+  }
+}
+
+ion-thumbnail {
+  width: clamp(5em, 14vw, 9em);
+  height: clamp(3.5em, 8vw, 5em);
+}
+
+ion-button img {
+  object-fit: contain;
+}
+
+.vehicle-summary {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+
+  strong {
+    display: block;
+    font-size: 1.25em;
+  }
+
+  span {
+    font-size: 1.05em;
+    color: var(--ion-color-step-750);
+  }
+}

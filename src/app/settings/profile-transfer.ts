@@ -5,13 +5,16 @@ import { DriverDirectory, DriverProfile } from '../driver-directory';
 import { canonical } from '../shared/canonical';
 import type { Track } from '../services/tracks.service';
 import { parseProfileCsv } from './profile-csv';
-import { vehicleCodeLength, vehicleCodes } from '../vehicle-codes';
+import { importVehicles, vehicleCodeLength } from '../vehicle-codes';
+import { trackCode, trackCodeLength } from '../track-codes';
 import { CatalogImport } from '../tuning/catalog-import';
 
 const name = z.string().trim().min(1);
+const image = z.union([z.literal(''), z.string().regex(/^data:image\/(?:jpeg;base64,\/9j\/|png;base64,iVBORw0KGgo)[A-Za-z0-9+/]+=*$/)]);
 const lap = z.strictObject({driver: name, date: z.iso.datetime(), time: z.int().positive()}).optional();
 export const circuit = z.strictObject({
-  id: name, name, length: z.number().positive().optional(),
+  id: name, name, length: z.number().positive().optional(), image: image.optional(),
+  code: z.string().trim().toUpperCase().max(trackCodeLength).optional(),
   records: z.strictObject({overall: lap, practice: lap, qualifying: lap, race: lap})
 });
 const level = z.int().min(0).max(15);
@@ -20,7 +23,6 @@ const values = z.strictObject({speed: level.nullable(), brake: level.nullable(),
 const text = z.string().optional();
 const photo = z.url({protocol: /^https$/, hostname: /^(cdn\.shopify\.com|www\.carreraslots\.com|www\.slotcar-union\.com|www\.slot\.it|nsrslot\.com|d63oxfkn1m8sf\.cloudfront\.net)$/});
 const source = z.url({protocol: /^https$/, hostname: /^(carrera-toys\.com|www\.carreraslots\.com|www\.slotcar-union\.com|www\.slot\.it|slotcarcorner\.com|nsrslot\.com|uk\.scalextric\.com)$/});
-const image = z.union([z.literal(''), z.string().regex(/^data:image\/(?:jpeg;base64,\/9j\/|png;base64,iVBORw0KGgo)[A-Za-z0-9+/]+=*$/)]);
 export const vehicle = z.strictObject({
   code: z.string().trim().toUpperCase().max(vehicleCodeLength).optional(),
   name, values, image: z.union([image, photo]).optional(), photos: z.array(photo).optional(),
@@ -59,7 +61,9 @@ export interface ProfileData {
 }
 
 export function profileFile(data: Partial<ProfileData>) {
-  const file = archive.parse({format: 'openlap-profiles', version: 1, exportedAt: new Date().toISOString(), ...data});
+  const {retiredCodes, legacyVehicles, ...tuning} = data.tuning ?? {};
+  const file = archive.parse({format: 'openlap-profiles', version: 1, exportedAt: new Date().toISOString(), ...data,
+    tuning: data.tuning && tuning});
   return new Blob([JSON.stringify(file)], {type: 'application/json'});
 }
 
@@ -77,6 +81,8 @@ export function mergeTracks(tracks: Track[], incomingTracks: Track[],
   const ids = new Map<string, string>();
   const matched = new Set<string>();
   const names = new Set<string>();
+  const used = new Set(tracks.map(t => t.code).filter(Boolean));
+  const reserved = new Set([...used, ...incomingTracks.map(t => t.code).filter(Boolean)]);
   for (const incoming of incomingTracks) {
     const name = incoming.name.toLowerCase();
     const byId = tracks.find(t => t.id == incoming.id);
@@ -96,7 +102,11 @@ export function mergeTracks(tracks: Track[], incomingTracks: Track[],
         records[mode] = record;
       }
     }
-    const value = {...incoming, id, records};
+    const code = incoming.code && !used.has(incoming.code) ? incoming.code :
+      local?.code || trackCode(incoming.name, reserved);
+    used.add(code);
+    reserved.add(code);
+    const value = {...incoming, id, code, records, image: incoming.image || local?.image};
     compare('Track', incoming.name, local, value, () => {
       tracks[local ? tracks.indexOf(local) : tracks.length] = value;
     });
@@ -140,10 +150,13 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
   if (included.includes('tracks')) {
     mergeTracks(result.tracks, file.tracks, compare);
   }
-  const cars = included.includes('vehicles') ? file.vehicles.map(car => ({...car, values: car.values})) : [];
-  if (cars.length) {
-    result.vehicles = vehicleCodes(result.vehicles);
-    mergeNamed('Car', result.vehicles, vehicleCodes(cars, result.vehicles));
+  const incomingCars = included.includes('vehicles') ? file.vehicles.map(car => ({...car, values: car.values})) : [];
+  const cars = importVehicles(incomingCars, result.vehicles, before.tuning?.retiredCodes);
+  for (const car of cars) {
+    const index = result.vehicles.findIndex(local => local.code == car.code);
+    compare('Car', car.code, result.vehicles[index], car, () => {
+      result.vehicles[index < 0 ? result.vehicles.length : index] = car;
+    });
   }
   if (included.includes('drivers')) {
     const drivers = result.drivers;
@@ -197,7 +210,7 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
     });
     mergeNamed('Difficulty preset', tuning.presets, incoming.presets || []);
   }
-  const lookup = new CatalogImport(cars, conflicts, before.vehicles);
+  const lookup = new CatalogImport(cars, conflicts);
   return {
     exportedAt: csv ? undefined : file.exportedAt, included, conflicts, additions, lookup,
     commit() {

@@ -21,9 +21,8 @@ export class TuningComponent implements OnChanges {
 
   @Input() saved: TuningSettings;
   @Input() vehicle: Vehicle;
-  @Input() draftName: string;
   @Output() tuningChange = new EventEmitter<Omit<TuningSettings, 'profiles'>>();
-  @Output() profileSave = new EventEmitter<{name: string, values: Tuning}>();
+  @Output() profileSave = new EventEmitter<{code: string, values: Tuning}>();
 
   connected: Observable<boolean>;
 
@@ -106,17 +105,17 @@ export class TuningComponent implements OnChanges {
   }
 
   async saveProfile() {
-    const name = await this.picker.pick('car', this.vehicle?.name || this.draftName?.trim(), [], {saveSetup: true});
-    if (name) {
+    const code = await this.picker.pick('car', this.vehicle?.code);
+    if (code) {
       const {speed, brake, fuel} = this.models[this.controller];
-      const previous = this.saved.profiles.find(p => p.name == name);
+      const previous = this.saved.profiles.find(p => p.code == code);
       const defaults = previous ? undefined : this.defaults;
       const values = {
         speed: speed ?? defaults?.speed ?? null,
         brake: brake ?? defaults?.brake ?? null,
         fuel: (this.controller < 4 ? fuel : previous?.values.fuel) ?? defaults?.fuel ?? null
       };
-      this.profileSave.emit({name, values});
+      this.profileSave.emit({code, values});
     }
   }
 

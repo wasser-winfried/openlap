@@ -1,6 +1,6 @@
 <ion-header>
   <ion-toolbar>
-    <ion-buttons slot="start"><ion-back-button defaultHref="/settings"></ion-back-button></ion-buttons>
+    <ion-buttons slot="start">    <ion-back-button [defaultHref]="tracksOnly ? '/tracks' : '/settings'"></ion-back-button></ion-buttons>
     <ion-title>{{'Import' | translate}} / {{'Export' | translate}}</ion-title>
   </ion-toolbar>
   <ion-progress-bar *ngIf="busy" type="indeterminate"></ion-progress-bar>
@@ -9,7 +9,8 @@
 <ion-content>
   <ion-list *ngIf="!preview">
     <ion-item *ngFor="let section of sections">
-      <ion-checkbox [(ngModel)]="selected[section.key]" [disabled]="busy">
+      <ion-label *ngIf="tracksOnly">{{section.label | translate}}</ion-label>
+      <ion-checkbox *ngIf="!tracksOnly" [(ngModel)]="selected[section.key]" [disabled]="busy">
         {{section.label | translate}}{{section.key == 'tuning' ? ' (JSON)' : ''}}
       </ion-checkbox>
     </ion-item>
@@ -37,7 +38,7 @@
         <h2>{{conflict.label | translate}} {{conflict.detail}}</h2>
         <ng-container *ngFor="let value of [conflict.local, conflict.incoming]; let i = index">
           <p>{{(i ? 'File' : 'Local') | translate}}: {{describe(value)}}</p>
-          <ion-thumbnail *ngIf="localImage(value) as src"><img [src]="src" alt=""></ion-thumbnail>
+          <ion-thumbnail *ngIf="localImage(value) as src"><img photoPreview [src]="src" alt=""></ion-thumbnail>
         </ng-container>
         <ion-select [label]="'Use' | translate" [(ngModel)]="conflict.choice" [disabled]="busy">
           <ion-select-option value="local">{{'Local' | translate}}</ion-select-option>

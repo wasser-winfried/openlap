@@ -39,10 +39,11 @@ leaderboard-lap {
 }
 .number {
     text-align: left;
-    width: 1.8em;
+    width: 2.4em;
+    flex-shrink: 0;
 }
 .controller {
-    width: var(--image-width, 2.2em);
+    width: max(2.4em, var(--image-width, 2.4em));
     text-align: center;
     padding: 0;
     flex-shrink: 0;

@@ -1,3 +1,24 @@
+.profile-fields {
+  --label-width: min(9rem, 40vw);
+
+  span[slot="label"], .field-label, ion-toggle::part(label) {
+    display: block;
+    width: var(--label-width);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .field-label {
+    flex: none;
+    margin-inline-end: 16px;
+  }
+
+  ion-toggle {
+    flex: none;
+    width: fit-content;
+  }
+}
+
 @mixin two-lines {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -20,7 +41,8 @@
   display: grid;
   align-content: start;
   grid-template-columns: repeat(var(--tile-columns), minmax(0, 1fr));
-  grid-auto-rows: min(10em, calc((100% + var(--gap)) / var(--tile-rows) - var(--gap)));
+  --tile-height: min(10em, calc((100% + var(--gap)) / var(--tile-rows) - var(--gap)));
+  grid-auto-rows: var(--tile-height);
   font-size: min(var(--display-text), 32px);
   padding: var(--gap);
   gap: var(--gap);

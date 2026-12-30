@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -13,17 +14,19 @@ import type { ProfileData, previewProfiles } from './profile-transfer';
   standalone: false
 })
 export class ProfileTransferPage {
-  readonly sections = [
+  readonly tracksOnly = !!this.route.snapshot.data['tracksOnly'];
+  readonly sections = ([
     {key: 'vehicles', label: 'Garage'}, {key: 'drivers', label: 'Drivers'}, {key: 'tracks', label: 'Tracks'},
     {key: 'tuning', label: 'Tuning'}
-  ] as const;
-  selected = {vehicles: true, drivers: true, tracks: true, tuning: true};
+  ] as const).filter(section => !this.tracksOnly || section.key == 'tracks');
+  selected = {vehicles: !this.tracksOnly, drivers: !this.tracksOnly, tracks: true, tuning: !this.tracksOnly};
   busy = false;
   preview: ReturnType<typeof previewProfiles>;
   private before: ProfileData;
 
   constructor(private settings: AppSettings, private app: AppService, private translate: TranslateService,
-    private toast: I18nToastService, private logger: LoggingService, private tracks: TracksService) {}
+    private toast: I18nToastService, private logger: LoggingService, private tracks: TracksService,
+    private route: ActivatedRoute) {}
 
   get keys() {
     return this.sections.map(s => s.key).filter(key => this.selected[key]);
@@ -53,7 +56,7 @@ export class ProfileTransferPage {
       const selected = Object.fromEntries(this.keys.map(key => [key, data[key]]));
       const date = new Date().toISOString().replace(/[:.]/g, '-');
       const file = format == 'csv' ? (await import('./profile-csv')).profileCsv(selected) : profileFile(selected);
-      await this.app.exportFile(`profiles-${date}.openlap.${format}`, file);
+      await this.app.exportFile(`${this.tracksOnly ? 'tracks' : 'profiles'}-${date}.openlap.${format}`, file);
     } catch (error) {
       this.logger.error('Exporting profiles', error);
       await this.toast.showLongCenter('Could not export profiles');

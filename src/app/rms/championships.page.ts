@@ -143,7 +143,7 @@ export class ChampionshipsPage {
       }
       this.previewRecords = this.records;
       this.preview = previewImport(this.previewText, this.championships, this.previewRecords,
-        this.includeProfiles ? await this.history.profileState() : {}, this.includeProfiles);
+        await this.history.profileState(), this.includeProfiles);
     } catch (error) {
       this.cancelImport();
       this.logger.error('Invalid championship import', error);
@@ -179,7 +179,7 @@ export class ChampionshipsPage {
         if (preview.local) {
           await this.download(preview.local, records, true);
         }
-        await this.history.importChampionship(this.championships, records, championships, writes, profiles);
+        await this.history.importChampionship(this.championships, records, championships, writes, profiles, preview.aliases);
       }
       this.championship = preview.target;
       this.ionViewWillEnter();

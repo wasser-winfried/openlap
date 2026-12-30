@@ -19,14 +19,10 @@
                      (ionInput)="edit(row, $event.detail.value || '')"></ion-input>
           <catalog-links [query]="row.query"></catalog-links>
           <p *ngIf="row.similar"><ion-text color="warning">{{'Similar models only. Your racing number will be kept.' | translate}}</ion-text></p>
-          <ion-select *ngIf="row.matches.length; else empty" [label]="'Use' | translate" [value]="row.selected"
-                      [disabled]="disabled" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate"
-                      (ionChange)="row.selected = $event.detail.value; row.replace = false">
-            <ion-select-option [value]="null">{{'None' | translate}}</ion-select-option>
-            <ion-select-option *ngFor="let car of row.matches" [value]="car">
-              {{car.series}} · {{car.article || ('Assumed model' | translate)}} · {{car.model}} {{car.racingNumber ? '#' + car.racingNumber : ''}}
-            </ion-select-option>
-          </ion-select>
+          <ion-item *ngIf="row.matches.length; else empty" button [disabled]="disabled" (click)="choose(row)">
+            <ion-label>{{'Use' | translate}} · {{row.selected?.model || ('None' | translate)}}</ion-label>
+            <ion-icon slot="end" name="chevron-down-sharp"></ion-icon>
+          </ion-item>
           <ng-template #empty><p>{{'No results' | translate}}</p></ng-template>
           <ng-container *ngIf="row.selected as product">
             <p>{{product.model}} · {{product.series}} · {{product.article || ('Assumed model' | translate)}} {{product.ean}}</p>

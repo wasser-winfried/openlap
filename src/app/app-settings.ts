@@ -131,6 +131,8 @@ export interface Vehicle {
 }
 
 export interface TuningSettings {
+  retiredCodes?: string[];
+  legacyVehicles?: [string, string][];
   defaults?: Tuning;
   controllers: Tuning[];
   profiles: Vehicle[];
@@ -269,13 +271,13 @@ export class AppSettings {
 
   getTuning(): Observable<TuningSettings> {
     return this.settings.observe('tuning').pipe(
-      map((value: TuningSettings) => value ? {...value, profiles: vehicleCodes(value.profiles ?? [])} :
+      map((value: TuningSettings) => value ? {...value, profiles: vehicleCodes(value.profiles ?? [], value.retiredCodes)} :
         {controllers: [], profiles: []})
     );
   }
 
   setTuning(value: TuningSettings) {
-    return this.settings.set('tuning', {...value, profiles: vehicleCodes(value.profiles)});
+    return this.settings.set('tuning', {...value, profiles: vehicleCodes(value.profiles, value.retiredCodes)});
   }
 
   importProfiles(changes: {drivers?: Driver[], driverNames?: string[], driverProfiles?: DriverProfile[],

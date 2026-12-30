@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 
 import { AppSettings, defaultTuning, TuningSettings, Vehicle } from '../app-settings';
@@ -8,14 +9,26 @@ import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { carImage } from './car-image';
 import { loadVehicleCatalog, matchingDetails, Product, requestedNumber, searchProducts } from './catalog';
 import { vehicleHistory } from './vehicle-history';
-import { vehicleCode, vehicleCodeLength, vehicleCodes } from '../vehicle-codes';
+import { vehicleCode, vehicleCodeLength, vehicleDetails, vehicleName, vehicleOption } from '../vehicle-codes';
+import { pickVehicle } from '../shared/vehicle-picker.component';
 
 @Component({
   templateUrl: 'garage.page.html',
-  styleUrls: ['../shared/profile-tiles.scss'],
+  styleUrls: ['../shared/profile-tiles.scss', 'garage.page.scss'],
   standalone: false
 })
 export class GaragePage {
+  readonly vehicleDetails = vehicleDetails;
+
+  tileDetails(car: Vehicle) {
+    const model = car.model || '';
+    const number = car.racingNumber?.trim().replace(/^#\s*/, '');
+    const team = car.team?.trim();
+    return vehicleDetails({
+      racingNumber: requestedNumber(model) == number ? undefined : number,
+      team: team && !model.toLowerCase().includes(team.toLowerCase()) ? team : undefined
+    });
+  }
   readonly tabs = ['Details', 'Tuning', 'Controllers', 'History'];
   tab = this.route.snapshot.data['tab'] || 'Details';
   tuning: TuningSettings;
@@ -26,6 +39,7 @@ export class GaragePage {
   selected = '';
   readonly codeLength = vehicleCodeLength;
   private usedCodes = new Set<string>();
+  private customName = false;
   editing = false;
   draft: Vehicle;
   history: ReturnType<typeof vehicleHistory>;
@@ -46,7 +60,18 @@ export class GaragePage {
 
   constructor(public garage: GarageService, private route: ActivatedRoute, private settings: AppSettings,
     private races: RaceHistoryService, private logger: LoggingService, private toast: I18nToastService,
-    private alert: I18nAlertService) {}
+    private alert: I18nAlertService, private modal: ModalController) {}
+
+  async chooseProfile() {
+    const profiles = this.profiles;
+    const {role, data} = await pickVehicle(this.modal, {
+      header: 'Car profile', selected: profiles.findIndex(car => car.code == this.selected),
+      choices: profiles.map(car => ({label: vehicleOption(car), image: car.image, removeWhite: car.removeWhite}))
+    });
+    if (role == 'confirm' && profiles[data].code != this.selected) {
+      this.select(profiles[data]);
+    }
+  }
 
   async ionViewWillEnter() {
     await this.pending;
@@ -75,15 +100,28 @@ export class GaragePage {
   }
 
   select(profile?: Vehicle) {
-    this.selected = profile?.name || '';
-    this.usedCodes = new Set(this.profiles.filter(car => car.name != this.selected).map(car => car.code));
+    this.selected = profile?.code || '';
+    this.customName = !!profile;
+    this.usedCodes = new Set([...this.profiles.filter(car => car.code != this.selected).map(car => car.code),
+      ...this.tuning.retiredCodes ?? []]);
     this.draft = profile ? {...profile} : {name: '', values: defaultTuning(this.tuning)};
     this.history = this.records && vehicleHistory(this.records, this.selected);
     this.matches = undefined;
   }
 
-  find(name: string) {
-    return this.profiles.find(p => p.name == name);
+  find(code: string) {
+    return this.profiles.find(p => p.code == code);
+  }
+
+  changeName(name: string) {
+    this.draft.name = name || '';
+    this.customName = !!this.draft.name.trim();
+  }
+
+  suggestName() {
+    if (!this.customName && !this.selected) {
+      this.draft.name = vehicleName(this.draft);
+    }
   }
 
   sourceName(url: string) {
@@ -104,7 +142,8 @@ export class GaragePage {
 
   get validName() {
     const name = this.draft.name.trim();
-    return !!name && (this.selected ? name == this.selected : !this.find(name));
+    return !!name && (this.selected ? name == this.find(this.selected)?.name :
+      !this.profiles.some(car => car.name.toLowerCase() == name.toLowerCase()));
   }
 
   get valid() {
@@ -129,22 +168,29 @@ export class GaragePage {
     this.persist(change);
   }
 
-  async save(setup?: Pick<Vehicle, 'name' | 'values'>) {
+  async save(setup?: Pick<Vehicle, 'code' | 'values'>) {
     this.busy = true;
     try {
       await this.pending;
+      if (setup) {
+        this.tuning = await firstValueFrom(this.settings.getTuning());
+        if (!this.find(setup.code)) {
+          this.toast.showShortCenter('Select or save a car profile');
+          return;
+        }
+      }
       if (!setup && !this.selected) {
         this.draft.values = defaultTuning(this.tuning);
       }
-      const car = setup ? vehicleCodes([{...this.find(setup.name), ...setup}], this.profiles)[0] : {
-        ...this.draft, name: this.draft.name.trim(), code: this.code
+      const car = setup ? {...this.find(setup.code), ...setup} : {
+        ...this.draft, name: this.draft.name.trim(), code: this.selected || this.code
       };
-      const profiles = [...this.profiles.filter(p => p.name != car.name), car];
+      const profiles = [...this.profiles.filter(p => p.code != car.code), car];
       if (!await this.persist({profiles})) {
         return;
       }
       // Saving a setup must not commit or discard edits on the Details tab.
-      const draft = setup && this.draft.name.trim() == car.name ? this.draft : car;
+      const draft = setup && this.selected == car.code ? this.draft : car;
       this.select({...draft, name: car.name, values: car.values});
       if (!setup) {
         this.editing = false;
@@ -156,14 +202,15 @@ export class GaragePage {
   }
 
   deleteProfile() {
-    const name = this.selected;
+    const code = this.selected;
     this.alert.show({
-      header: 'Delete', message: name,
+      header: 'Delete', message: this.draft.name,
       buttons: [{text: 'Cancel', role: 'cancel'}, {text: 'OK', handler: async () => {
-        if (!await this.persist({profiles: this.profiles.filter(p => p.name != name)})) {
+        if (!await this.persist({profiles: this.profiles.filter(p => p.code != code),
+          retiredCodes: [...this.tuning.retiredCodes ?? [], code]})) {
           return;
         }
-        this.garage.confirmed = this.garage.confirmed.map(car => car == name ? '' : car);
+        this.garage.confirmed = this.garage.confirmed.map(car => car == code ? '' : car);
         this.overview();
       }}]
     });
@@ -194,9 +241,7 @@ export class GaragePage {
     const details = matchingDetails(product, requestedNumber(this.query));
     Object.assign(this.draft, {ean: undefined, article: undefined, team: undefined, racingNumber: undefined,
       sources: undefined, photos: undefined}, details);
-    if (!this.selected) {
-      this.draft.name = this.similar ? this.query.trim() : product.model;
-    }
+    this.suggestName();
     this.matches = undefined;
     if (product.photos?.length) {
       await this.picture(product.photos);

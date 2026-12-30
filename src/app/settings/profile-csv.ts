@@ -1,6 +1,7 @@
 import { newId } from '../rms/championship';
 import { DriverDirectory } from '../driver-directory';
 import type { ProfileData } from './profile-transfer';
+import { matchVehicle } from '../vehicle-codes';
 
 const carFields = ['manufacturer', 'model', 'article', 'series', 'scale', 'racingNumber', 'team', 'ean', 'decoder'] as const;
 const columns = ['type', 'id', 'name', 'code', 'color', 'archived', 'nickname', 'notes',
@@ -86,17 +87,18 @@ export function parseProfileCsv(text: string, before: ProfileData): Partial<Prof
       break;
     }
     case 'car': {
-      const local = before.vehicles.find(car => car.name == name);
+      const specifications = Object.fromEntries(carFields.map(key => [key, fields[key] || undefined]));
+      const values = {speed: value('speed'), brake: value('brake'), fuel: value('fuel')};
+      const local = matchVehicle({name, ...specifications, values}, before.vehicles);
       data.vehicles ??= [];
-      data.vehicles.push({...local, name, code: code || local?.code,
-        ...Object.fromEntries(carFields.map(key => [key, fields[key] || undefined])),
-        values: {speed: value('speed'), brake: value('brake'), fuel: value('fuel')}});
+      data.vehicles.push({...local, name, code: code || local?.code, ...specifications, values});
       break;
     }
     case 'track': {
       const local = before.tracks.find(t => t.name.toLowerCase() == name.toLowerCase());
       data.tracks ??= [];
-      data.tracks.push({id: id || local?.id || newId(), name, length: value('length') ?? undefined, records: {}});
+      data.tracks.push({id: id || local?.id || newId(), name, code: code || undefined,
+        length: value('length') ?? undefined, records: {}});
       break;
     }
     default:

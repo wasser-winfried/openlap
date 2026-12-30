@@ -6,6 +6,8 @@ import { csvText } from './race-results';
 import type { RaceRecord } from './race-history.service';
 import type { ProfileConflict } from '../settings/profile-transfer';
 import { DriverDirectory } from '../driver-directory';
+import { legacyVehicleCodes, linkVehicles } from '../vehicle-references';
+import { vehicleCodeLength } from '../vehicle-codes';
 import { championshipProfiles, checkReferences, collectProfiles, previewChampionshipProfiles, ProfileState } from './championship-profiles';
 
 const name = z.string().trim().min(1);
@@ -77,6 +79,7 @@ const reportItem = z.looseObject({
   .transform(({controller, position, penaltyMs, lapTimes, ...item}) => ({...item, position: position - 1}))
   .pipe(result);
 const report = z.strictObject({
+  vehicleReferences: z.literal('code').optional(),
   ...heat.shape, heat: count.positive(), qualifyingDriver: name.optional(), event: heat.shape.event.optional(),
   options: z.strictObject({
     ...options.shape, mode: z.enum(['race', 'practice', 'qualifying']),
@@ -88,12 +91,24 @@ const report = z.strictObject({
   (r.options.mode == 'race' ? !!(r.options.laps || r.options.time) && !r.qualifyingDriver &&
     r.results.every((item, index) => item.position == index) : !r.event) &&
   (r.options.mode == 'qualifying' || (!r.qualifyingDriver && !r.options.sharedCar)))
-  .transform(({heat, options, ...record}): RaceRecord => ({
-    ...record, options: {...options, pause: options.pause, slotmode: options.slotmode}
+  .transform(({heat, options, vehicleReferences, ...record}) => ({
+    vehicleReferences, record: {...record, options: {...options, pause: options.pause, slotmode: options.slotmode}}
   }));
 
-export function previewSessions(text: string, championships: Championship[], records: RaceRecord[]) {
-  const incoming = z.array(report).min(1).parse(JSON.parse(text));
+export function previewSessions(text: string, championships: Championship[], records: RaceRecord[], state: ProfileState = {}) {
+  const reserved = [...state.tuning?.retiredCodes ?? []];
+  const aliases = new Map(state.tuning?.legacyVehicles);
+  const legacy = linkVehicles(legacyVehicleCodes(state.tuning?.profiles ?? [], reserved, aliases));
+  const codes = linkVehicles(value => {
+    if (value && (value.length > vehicleCodeLength || value != value.trim().toUpperCase())) {
+      throw new Error('Invalid vehicle code');
+    }
+    return value;
+  });
+  const incoming: RaceRecord[] = z.array(report).min(1).parse(JSON.parse(text)).map(({record, vehicleReferences}) => {
+    (vehicleReferences ? codes : legacy).record(record);
+    return record;
+  });
   if (!unique(incoming.map(r => r.id))) {
     throw new Error('Duplicate session IDs');
   }
@@ -127,7 +142,7 @@ export function previewSessions(text: string, championships: Championship[], rec
     }
   }
   return {
-    additions, conflicts,
+    additions, conflicts, aliases,
     commit() {
       if (conflicts.some(c => !c.choice)) {
         throw new Error('Unresolved session conflicts');
@@ -142,7 +157,7 @@ function unique(values: (string | number)[]) {
 }
 
 const archive = z.strictObject({
-  format: z.literal('openlap-championship'), version: z.literal(1), exportedAt: date,
+  format: z.literal('openlap-championship'), version: z.union([z.literal(1), z.literal(2)]), exportedAt: date,
   championship: z.strictObject({
     id: name, name, bestN: z.int().positive(), points: z.array(count).length(6),
     fastestLapPoints: count.optional(),
@@ -202,7 +217,7 @@ export function championshipFile(championship: Championship, records: RaceRecord
     })}));
   }
   const data = JSON.stringify({
-    format: 'openlap-championship', version: 1, exportedAt: new Date().toISOString(), championship,
+    format: 'openlap-championship', version: 2, exportedAt: new Date().toISOString(), championship,
     records: races, profiles
   });
   archive.parse(JSON.parse(data));
@@ -224,8 +239,13 @@ export function previewImport(text: string, championships: Championship[], recor
   }
   const races = file.records.map(source => ({...source, options: raceOptions(source.options)}));
   const data = file.profiles ?? {drivers: [], vehicles: [], tracks: []};
-  const refs = checkReferences(incoming, races, data);
-  const profiles = includeProfiles ? previewChampionshipProfiles(data, state, refs.cars) : undefined;
+  const legacy = file.version == 1;
+  const refs = checkReferences(incoming, races, data, legacy);
+  const preview = previewChampionshipProfiles(data, state, refs.cars, legacy);
+  const links = linkVehicles(value => preview.codes.get(value?.trim()) ?? value);
+  links.championship(incoming);
+  races.forEach(links.record);
+  const profiles = includeProfiles ? preview : undefined;
   if (file.profiles && profiles) {
     const linkTrack = (track?: RaceRecord['track']) => {
       if (track) {
@@ -317,6 +337,7 @@ export function previewImport(text: string, championships: Championship[], recor
   const allConflicts: Conflict[] = [...conflicts, ...profileConflicts];
   return {
     local, target, conflicts: allConflicts, newHeats, newEvents, exportedAt: file.exportedAt,
+    aliases: legacy ? preview.codes : undefined,
     hasProfiles: !!file.profiles, additions: profiles?.additions ?? [], profileConflicts, lookup: profiles?.lookup,
     older: records.some(r => r.event?.championship == incoming.name && r.savedAt > file.exportedAt),
     paused: incoming.events.some(e => e.state == 'active' && !local?.events.some(l => l.id == e.id && l.state == 'active')),

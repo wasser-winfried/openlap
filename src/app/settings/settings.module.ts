@@ -19,7 +19,6 @@ import { NotificationsPage } from './notifications.page';
 import { ProtocolPage } from './protocol.page';
 import { ProfileTransferPage } from './profile-transfer.page';
 import { SettingsPage } from './settings.page';
-import { TracksPage } from './tracks.page';
 import { VoicePage } from './voice.page';
 
 const routes: Routes = [
@@ -32,12 +31,13 @@ const routes: Routes = [
     component: DisplayPage
   },
   {
-    path: 'profiles',
-    component: ProfileTransferPage
+    path: 'track-transfer',
+    component: ProfileTransferPage,
+    data: {tracksOnly: true}
   },
   {
-    path: 'tracks',
-    component: TracksPage
+    path: 'profiles',
+    component: ProfileTransferPage
   },
   {
     path: 'about',
@@ -86,7 +86,6 @@ const routes: Routes = [
     NotificationsPage,
     ProtocolPage,
     ProfileTransferPage,
-    TracksPage,
     VoicePage,
     SettingsPage
   ],

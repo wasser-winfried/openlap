@@ -5,7 +5,7 @@ import { CatalogImport } from '../tuning/catalog-import';
 import { DriverDirectory, DriverProfile } from '../driver-directory';
 import type { Tracks } from '../services/tracks.service';
 import { circuit, mergeTracks, profile, ProfileConflict, vehicle } from '../settings/profile-transfer';
-import { vehicleCodes } from '../vehicle-codes';
+import { importVehicles, vehicleCodeLength, vehicleCodes } from '../vehicle-codes';
 import { canonical } from '../shared/canonical';
 import type { Championship, RaceTemplate } from './championship';
 import type { RaceRecord } from './race-history.service';
@@ -70,14 +70,18 @@ function references(series: Championship, records: RaceRecord[]) {
   return {drivers, cars, tracks};
 }
 
-export function checkReferences(series: Championship, records: RaceRecord[], profiles: Profiles) {
+export function checkReferences(series: Championship, records: RaceRecord[], profiles: Profiles, legacy = false) {
   const refs = references(series, records);
   const unique = (values: string[]) => new Set(values).size == values.length;
+  if (!legacy && [...refs.cars].some(code => code.length > vehicleCodeLength || code != code.toUpperCase())) {
+    throw new Error('Invalid championship vehicle code');
+  }
   if (!unique(profiles.drivers.map(p => p.id)) || !unique(profiles.drivers.map(p => p.name)) ||
       !unique(profiles.vehicles.map(p => p.name)) || !unique(profiles.tracks.map(p => p.id)) ||
       !unique(profiles.tracks.map(p => p.name.toLowerCase())) ||
       profiles.drivers.some(p => !refs.drivers.has(p.name)) ||
-      profiles.vehicles.some(p => !refs.cars.has(p.name)) ||
+      (!legacy && !unique(profiles.vehicles.map(p => p.code))) ||
+      profiles.vehicles.some(p => !refs.cars.has(legacy ? p.name : p.code)) ||
       profiles.tracks.some(p => !refs.tracks.has(p.id) ||
         Object.values(p.records).some(record => record && !refs.drivers.has(record.driver)))) {
     throw new Error('Duplicate or unrelated championship profiles');
@@ -107,7 +111,7 @@ export function collectProfiles(series: Championship, records: RaceRecord[], sta
   const refs = references(series, records);
   const directory = new DriverDirectory(state.driverProfiles ?? []);
   const drivers = directory.profiles.filter(p => refs.drivers.has(p.name)).map(publicDriver);
-  const vehicles = vehicleCodes(state.tuning?.profiles ?? []).filter(p => refs.cars.has(p.name)).map(p => ({
+  const vehicles = vehicleCodes(state.tuning?.profiles ?? []).filter(p => refs.cars.has(p.code)).map(p => ({
     ...p, image: p.image && !p.image.startsWith('data:') ? catalogLink(p.image) : p.image,
     photos: p.photos?.map(catalogLink), sources: p.sources?.map(catalogLink)
   }));
@@ -124,12 +128,12 @@ export function collectProfiles(series: Championship, records: RaceRecord[], sta
         }
       }
     }
-    return {id, name, length, records};
+    return {id, name, code: local?.code, length, records};
   });
   return {drivers, vehicles, tracks};
 }
 
-export function previewChampionshipProfiles(file: Profiles, state: ProfileState, names: Set<string> = new Set()) {
+export function previewChampionshipProfiles(file: Profiles, state: ProfileState, names: Set<string> = new Set(), legacy = false) {
   const additions: {label: string, detail: string}[] = [];
   const conflicts: ProfileConflict[] = [];
   const drivers = [...(state.driverProfiles ?? [])];
@@ -172,24 +176,35 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState,
       }
     });
   }
-  for (const incoming of vehicleCodes(file.vehicles, vehicles)) {
-    const index = vehicles.findIndex(p => p.name == incoming.name);
-    compare('Car', incoming.name, vehicles[index], incoming, () => {
+  const codes = new Map<string, string>();
+  const cars = importVehicles(file.vehicles, vehicles, state.tuning?.retiredCodes);
+  cars.forEach((incoming, i) => {
+    const source = file.vehicles[i];
+    codes.set(legacy ? source.name : source.code, incoming.code);
+    const index = vehicles.findIndex(p => p.code == incoming.code);
+    compare('Car', incoming.code, vehicles[index], incoming, () => {
       vehicles[index < 0 ? vehicles.length : index] = incoming;
     });
-  }
+  });
   const trackIds = mergeTracks(tracks, file.tracks, compare);
-  const cars = [...file.vehicles];
-  const supplied = new Set(cars.map(car => car.name));
+  const aliases = new Map(state.tuning?.legacyVehicles);
   for (const name of names) {
-    if (name && !supplied.has(name)) {
-      cars.push(vehicles.find(car => car.name == name) ??
-        {name, values: defaultTuning(state.tuning ?? {controllers: [], profiles: []})});
+    if (name && !codes.has(name)) {
+      const local = vehicles.find(car => (legacy ? car.name : car.code) == name);
+      if (legacy && !local && aliases.has(name)) {
+        codes.set(name, aliases.get(name));
+        continue;
+      }
+      const car = local ?? vehicleCodes([{name, code: legacy ? undefined : name,
+        values: defaultTuning(state.tuning ?? {controllers: [], profiles: []})}],
+        [...vehicles.map(v => v.code), ...codes.values(), ...(legacy ? state.tuning?.retiredCodes ?? [] : [])])[0];
+      codes.set(name, car.code);
+      cars.push(car);
     }
   }
-  const lookup = new CatalogImport(cars, conflicts, state.tuning?.profiles ?? []);
+  const lookup = new CatalogImport(cars, conflicts);
   return {
-    additions, conflicts, trackIds, driverIds, lookup,
+    additions, conflicts, trackIds, driverIds, codes, lookup,
     commit() {
       if (conflicts.some(c => !c.choice)) {
         throw new Error('Unresolved championship profile conflicts');

@@ -1,6 +1,5 @@
 import type { Vehicle } from '../app-settings';
 import type { ProfileConflict } from '../settings/profile-transfer';
-import { vehicleCodes } from '../vehicle-codes';
 import { matchingDetails, Product, requestedNumber, searchProducts } from './catalog';
 
 const specifications = ['manufacturer', 'model', 'article', 'ean', 'series', 'scale', 'team', 'racingNumber'] as const;
@@ -16,7 +15,7 @@ export class CarMatch {
   replace = false;
   readonly number: string;
 
-  constructor(readonly car: Vehicle, readonly conflict?: ProfileConflict, readonly existingCode?: string) {
+  constructor(readonly car: Vehicle, readonly conflict?: ProfileConflict) {
     this.number = car.racingNumber || requestedNumber(car.name) || requestedNumber(car.model ?? '');
     this.query = car.article || car.ean || [car.model || car.name,
       this.number && !requestedNumber(car.model || car.name) ? '#' + this.number : '', car.team].join(' ').trim();
@@ -75,10 +74,9 @@ export class CatalogImport {
   loading = false;
   readonly rows: CarMatch[];
 
-  constructor(cars: Vehicle[], conflicts: ProfileConflict[], local: Vehicle[]) {
+  constructor(cars: Vehicle[], conflicts: ProfileConflict[]) {
     const choices = new Map(conflicts.filter(c => c.label == 'Car').map(c => [c.detail, c]));
-    const codes = new Map(local.map(car => [car.name, car.code]));
-    this.rows = cars.map(car => new CarMatch(car, choices.get(car.name), codes.get(car.name)));
+    this.rows = cars.map(car => new CarMatch(car, choices.get(car.code)));
   }
 
   get chosen() {
@@ -93,13 +91,12 @@ export class CatalogImport {
     if (!chosen.length) {
       return cars;
     }
-    const byName = new Map(cars.map(car => [car.name, car]));
+    const byCode = new Map(cars.map(car => [car.code, car]));
     for (const row of chosen) {
       const merged = row.merged;
-      const current = byName.get(merged.name);
-      const code = row.car.code || row.existingCode ? current?.code : undefined;
-      byName.set(merged.name, {...merged, code, values: current?.values ?? merged.values});
+      const current = byCode.get(merged.code);
+      byCode.set(merged.code, {...merged, values: current?.values ?? merged.values});
     }
-    return vehicleCodes([...byName.values()]);
+    return [...byCode.values()];
   }
 }

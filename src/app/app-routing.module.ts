@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
-import { ChampionshipsPage, RaceHistoryPage, RmsPage } from './rms';
+import { ChampionshipsPage, RaceHistoryPage, RmsPage, TracksPage } from './rms';
 import { DriversPage } from './drivers';
 import { GaragePage } from './tuning';
 
@@ -35,6 +35,15 @@ const routes: Routes = [
     path: 'tuning',
     component: GaragePage,
     data: {tab: 'Tuning'}
+  },
+  {
+    path: 'tracks',
+    component: TracksPage
+  },
+  {
+    path: 'settings/tracks',
+    redirectTo: 'tracks',
+    pathMatch: 'full'
   },
   {
     path: 'settings',

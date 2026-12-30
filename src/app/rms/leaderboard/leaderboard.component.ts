@@ -183,7 +183,7 @@ export class LeaderboardComponent implements OnDestroy {
 
   boardWidth(columns: string[]) {
     const widths: Record<string, number> = {
-      number: 1.8, name: 6, code: 3.6, controller: this.imageSize == 'large' ? 3.4 : 2.2,
+      number: 2.4, name: 6, code: 3.6, controller: this.imageSize == 'large' ? 3.4 : 2.4,
       identity: this.compactIdentity ? 5.6 : 8, time: 5.6, laps: 2.5, pits: 2.4, fuel: 4.6, status: 2.4
     };
     return columns.reduce((sum, field) => sum + (widths[field] ?? 4.5), 2);
@@ -230,7 +230,7 @@ export class LeaderboardComponent implements OnDestroy {
   constructor(ref: ChangeDetectorRef, private platform: Platform, settings: AppSettings, public display: DisplayService) {
     this.subscription = platform.resize.subscribe(() => ref.markForCheck());
     this.subscription.add(settings.getTuning().subscribe(tuning => {
-      this.profiles = new Map(tuning.profiles.map(car => [car.name, car]));
+      this.profiles = new Map(tuning.profiles.map(car => [car.code, car]));
       this.images = tuning.images ?? [];
       ref.markForCheck();
     }));
@@ -247,7 +247,7 @@ export class LeaderboardComponent implements OnDestroy {
   carLabel(item: LeaderboardItem, compact = false) {
     const profile = this.profiles.get(item.car?.trim());
     const number = profile?.racingNumber?.trim().replace(/^#/, '');
-    const label = compact && profile?.code ? profile.code : item.car;
+    const label = compact ? item.car : profile?.name || item.car;
     if (compact && number && profile?.code?.split('-')[0].endsWith(number.padStart(2, '0'))) {
       return label;
     }

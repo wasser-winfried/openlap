@@ -11,13 +11,13 @@
       <ion-button [disabled]="busy || !draft || !valid" (click)="save()">{{'Save' | translate}}</ion-button>
     </ion-buttons>
   </ion-toolbar>
-  <ion-item *ngIf="draft && profiles.length && tab != 'Details'">
+  <ion-item *ngIf="draft && profiles.length && tab != 'Details'" button [disabled]="busy" (click)="chooseProfile()">
     <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite !== false" alt=""></ion-thumbnail>
-    <ion-select [value]="selected" [disabled]="busy" [label]="'Car profile' | translate"
-                [placeholder]="draft.name || ('New' | translate)" (ionChange)="select(find($event.detail.value))"
-                [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-      <ion-select-option *ngFor="let p of profiles" [value]="p.name">{{p.name}}</ion-select-option>
-    </ion-select>
+    <ion-label class="vehicle-summary ion-text-wrap">
+      <strong>{{draft.name || ('New' | translate)}}</strong>
+      <span *ngIf="vehicleDetails(draft) as details">{{details}}</span>
+    </ion-label>
+    <ion-icon slot="end" name="chevron-down-sharp"></ion-icon>
   </ion-item>
   <ion-segment *ngIf="selected && (editing || tab != 'Details')" [(ngModel)]="tab" scrollable (ionChange)="content.scrollToTop()">
     <ion-segment-button *ngFor="let key of tabs" [value]="key">
@@ -28,7 +28,7 @@
 </ion-header>
 <ion-content #content>
   <ng-container *ngIf="draft">
-    <vehicle-tuning [hidden]="tab != 'Tuning'" [saved]="tuning" [vehicle]="find(selected)" [draftName]="draft.name"
+    <vehicle-tuning [hidden]="tab != 'Tuning'" [saved]="tuning" [vehicle]="find(selected)"
                     (tuningChange)="stage($event)" (profileSave)="save($event)"></vehicle-tuning>
     <div class="profile-overview" *ngIf="tab == 'Details' && !editing">
       <ion-item lines="none">
@@ -46,29 +46,30 @@
             <strong>{{car.code}}</strong>
             <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
           </span>
-          <span class="model">{{car.model || car.name}}</span>
+          <span class="vehicle-name">{{car.name}}</span>
           <img *ngIf="car.image" loading="lazy" referrerpolicy="no-referrer" [carPhoto]="car.image"
                [removeWhite]="car.removeWhite !== false" alt="">
-          <span *ngIf="car.racingNumber || car.team">
-            <ng-container *ngIf="car.racingNumber">#{{car.racingNumber}}</ng-container>
-            {{car.team}}
-          </span>
-          <span *ngIf="car.manufacturer || car.series">
-            {{car.manufacturer}} {{car.series != car.manufacturer ? car.series : ''}}
-          </span>
+          <span *ngIf="car.model" class="vehicle-model">{{car.model}}</span>
+          <span class="vehicle-team" *ngIf="tileDetails(car) as details">{{details}}</span>
         </button>
       </div>
     </div>
-    <ion-list *ngIf="tab == 'Details' && editing">
+    <ion-list class="profile-fields" *ngIf="tab == 'Details' && editing">
       <ion-item>
-        <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite !== false" alt=""></ion-thumbnail>
-        <ion-input [(ngModel)]="draft.name" [readonly]="!!selected" labelPlacement="stacked"
-                   [label]="'Car name' | translate"></ion-input>
+        <ion-input [ngModel]="draft.name" (ngModelChange)="changeName($event)" [readonly]="!!selected">
+          <span slot="label" translate>Car name</span>
+        </ion-input>
+      </ion-item>
+      <ion-item>
+        <span class="field-label" translate>Car image</span>
         <input hidden type="file" #file accept="image/jpeg,image/png,image/webp" (change)="picture(file)">
-        <ion-button fill="clear" [disabled]="busy" (click)="file.click()">{{'Car image' | translate}}</ion-button>
-        <ion-button *ngIf="draft.image" [disabled]="busy" fill="clear" color="danger" (click)="draft.image = ''">
-          {{'Delete' | translate}}
-        </ion-button>
+        <div>
+          <ion-thumbnail *ngIf="draft.image"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite !== false" alt=""></ion-thumbnail>
+          <ion-button fill="clear" [disabled]="busy" (click)="file.click()">{{'Load' | translate}}</ion-button>
+          <ion-button *ngIf="draft.image" [disabled]="busy" fill="clear" color="danger" (click)="draft.image = ''">
+            {{'Delete' | translate}}
+          </ion-button>
+        </div>
       </ion-item>
       <ion-item *ngIf="draft.image">
         <ion-toggle [checked]="draft.removeWhite !== false" (ionChange)="draft.removeWhite = $event.detail.checked">
@@ -76,12 +77,14 @@
         </ion-toggle>
       </ion-item>
       <ion-item>
-        <ion-input [label]="'Short code' | translate" [maxlength]="codeLength" [(ngModel)]="draft.code"
-                   [placeholder]="automaticCode || ('Automatic' | translate)" autocapitalize="characters"></ion-input>
+        <ion-input [maxlength]="codeLength" [(ngModel)]="draft.code" [readonly]="!!selected"
+                   [placeholder]="automaticCode || ('Automatic' | translate)" autocapitalize="characters">
+          <span slot="label" translate>Short code</span>
+        </ion-input>
         <ion-note slot="end" color="warning" *ngIf="codeTaken">{{'Short code already used' | translate}}</ion-note>
       </ion-item>
       <ion-item *ngIf="draft.photos?.length">
-        <ion-label class="ion-text-wrap">
+        <ion-label class="field-label ion-text-wrap">
           {{'Car image' | translate}}
           <p *ngIf="draft.image?.startsWith('https://')">{{'Online only' | translate}} · {{sourceName(draft.image)}}</p>
         </ion-label>
@@ -89,7 +92,7 @@
           <ion-button *ngFor="let photo of draft.photos; let i = index" fill="clear" size="large" [disabled]="busy"
                       [attr.aria-label]="('Car image' | translate) + ' ' + (i + 1) + ' · ' + sourceName(photo)"
                       [title]="sourceName(photo)" (click)="picture([photo])">
-            <img loading="lazy" referrerpolicy="no-referrer" [src]="photo" height="36" width="54" alt="">
+            <img photoPreview loading="lazy" referrerpolicy="no-referrer" [src]="photo" height="36" width="54" alt="">
           </ion-button>
         </div>
       </ion-item>
@@ -114,7 +117,7 @@
       <ion-item *ngIf="matches?.length == 0 && index.cars.length">{{'No results' | translate}}</ion-item>
       <ion-item button *ngFor="let p of matches" [disabled]="busy" (click)="importProduct(p)">
         <ion-thumbnail slot="start" *ngIf="p.photos?.length">
-          <img #preview loading="lazy" referrerpolicy="no-referrer" [src]="p.photos[0]" (error)="nextPreview(preview, p.photos)" alt="">
+          <img photoPreview #preview loading="lazy" referrerpolicy="no-referrer" [src]="p.photos[0]" (error)="nextPreview(preview, p.photos)" alt="">
         </ion-thumbnail>
         <ion-label class="ion-text-wrap">{{p.model}}
           <p>{{p.manufacturer}} <span *ngIf="p.series != p.manufacturer">{{p.series}}</span>
@@ -124,10 +127,13 @@
         <ion-note slot="end">{{'Load' | translate}}</ion-note>
       </ion-item>
       <ion-item *ngFor="let field of fields">
-        <ion-input [(ngModel)]="draft[field.key]" [label]="field.label | translate" labelPlacement="stacked"></ion-input>
+        <ion-input [(ngModel)]="draft[field.key]" (ngModelChange)="suggestName()">
+          <span slot="label">{{field.label | translate}}</span>
+        </ion-input>
       </ion-item>
       <ion-item>
-        <ion-select [(ngModel)]="draft.series" [label]="'Series' | translate" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+        <ion-select [(ngModel)]="draft.series" justify="start" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+          <span slot="label" translate>Series</span>
           <ion-select-option value="">{{'None' | translate}}</ion-select-option>
           <ion-select-option value="DIGITAL 132">DIGITAL 132</ion-select-option>
           <ion-select-option value="DIGITAL 124">DIGITAL 124</ion-select-option>
@@ -140,7 +146,7 @@
         <ion-icon name="open-outline" slot="end"></ion-icon>
       </ion-item>
       <ion-item *ngIf="selected" button [disabled]="busy" (click)="deleteProfile()">
-        <ion-label color="danger">{{'Delete' | translate}} · {{selected}}</ion-label>
+        <ion-label color="danger">{{'Delete' | translate}} · {{draft.name}}</ion-label>
       </ion-item>
     </ion-list>
     <ion-item *ngIf="!selected && (tab == 'History' || tab == 'Controllers')" button (click)="tab = 'Details'">

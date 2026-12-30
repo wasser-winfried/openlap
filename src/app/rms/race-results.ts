@@ -101,6 +101,7 @@ export function lapTimes(item: LeaderboardItem) {
 export function resultsJson(records: RaceRecord[]) {
   return JSON.stringify(records.map((record, index) => ({
     ...record,
+    vehicleReferences: 'code',
     heat: index + 1,
     results: record.results.map(item => ({
       ...item,

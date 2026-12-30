@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 
 import type { RaceOptions } from '../app-settings';
 import { newId } from '../rms/championship';
+import { trackCode, trackCodeLength, trackCodes } from '../track-codes';
 import { I18nAlertService } from './i18n-alert.service';
 import { I18nToastService } from './i18n-toast.service';
 import { LoggingService } from './logging.service';
@@ -19,7 +20,9 @@ interface LapRecord {
 export interface Track {
   id: string;
   name: string;
+  code?: string;
   length?: number;
+  image?: string;
   records: Partial<Record<RaceOptions['mode'] | 'overall', LapRecord>>;
 }
 
@@ -31,7 +34,7 @@ export interface Tracks {
 @Injectable({providedIn: 'root'})
 export class TracksService {
   readonly tracks = this.settings.observe('tracks').pipe(
-    map((value: Tracks) => value ?? {active: '', list: []})
+    map((value: Tracks) => value ? {...value, list: trackCodes(value.list)} : {active: '', list: []})
   );
   readonly current = this.tracks.pipe(map(({active, list}) => list.find(track => track.id == active)));
   private pending = Promise.resolve();
@@ -66,6 +69,41 @@ export class TracksService {
     });
   }
 
+  async save(track: Omit<Track, 'records'>, activate = true) {
+    const {id, image, length} = track;
+    const name = track.name.trim();
+    if (!name || (length != null && (!Number.isFinite(length) || length <= 0))) {
+      return undefined;
+    }
+    const savedId = id || newId();
+    let saved = false;
+    const success = await this.change(before => {
+      const {active, list} = before;
+      if (list.some(t => t.id != id && t.name.toLowerCase() == name.toLowerCase())) {
+        this.toast.showShortCenter('Name already used');
+        return before;
+      }
+      if (id && !list.some(t => t.id == id)) {
+        throw new Error('Track no longer exists');
+      }
+      const used = new Set(list.filter(t => t.id != id).map(t => t.code));
+      const code = track.code?.trim().toUpperCase() || trackCode(name, used);
+      if (code.length > trackCodeLength) {
+        throw new Error('Track code too long');
+      }
+      if (used.has(code)) {
+        this.toast.showShortCenter('Short code already used');
+        return before;
+      }
+      saved = true;
+      if (id) {
+        return {active, list: list.map(t => t.id == id ? {...t, name, code, length, image} : t)};
+      }
+      return {active: activate ? savedId : active, list: [...list, {id: savedId, name, code, length, image, records: {}}]};
+    });
+    return success && saved ? savedId : undefined;
+  }
+
   async edit(track?: Track, activate = true) {
     let saved: string;
     const dialog = await this.alert.create({
@@ -75,27 +113,8 @@ export class TracksService {
           attributes: {step: 'any', min: 0}}],
       buttons: [{text: 'Cancel', role: 'cancel'}, {
         text: 'Save', handler: async (input: {name: string, length: string}) => {
-          const name = input.name?.trim();
-          const length = input.length ? Number(input.length) : undefined;
-          if (!name || (length != null && (!Number.isFinite(length) || length <= 0))) {
-            return false;
-          }
-          const id = track?.id ?? newId();
-          const success = await this.change(before => {
-            const {active, list} = before;
-            if (list.some(t => t.id != id && t.name.toLowerCase() == name.toLowerCase())) {
-              this.toast.showShortCenter('Name already used');
-              return before;
-            }
-            saved = id;
-            if (track) {
-              return {active, list: list.map(t => t.id == id ? {...t, name, length} : t)};
-            }
-            return {active: activate ? id : active, list: [...list, {id, name, length, records: {}}]};
-          });
-          if (!success) {
-            saved = undefined;
-          }
+          saved = await this.save({id: track?.id, name: input.name ?? '', code: track?.code, image: track?.image,
+            length: input.length ? Number(input.length) : undefined}, activate);
           return !!saved;
         }
       }]
@@ -106,7 +125,7 @@ export class TracksService {
   }
 
   remove(id: string) {
-    this.change(({active, list}) => ({active: active == id ? '' : active, list: list.filter(t => t.id != id)}));
+    return this.change(({active, list}) => ({active: active == id ? '' : active, list: list.filter(t => t.id != id)}));
   }
 
   clear(id: string) {

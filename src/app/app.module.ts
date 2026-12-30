@@ -2,7 +2,7 @@
 import 'zone.js';
 import 'zone.js/plugins/zone-patch-cordova';
 
-import { ErrorHandler, Injectable, NgModule } from '@angular/core';
+import { ErrorHandler, inject, Injectable, NgModule, provideAppInitializer } from '@angular/core';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
@@ -29,6 +29,7 @@ import { BackendModule } from './backend';
 import { DriversModule } from './drivers';
 import { MenuModule } from './menu';
 import { RmsModule } from './rms';
+import { RaceHistoryService } from './rms/race-history.service';
 import { SharedModule } from './shared';
 import { TuningModule } from './tuning';
 
@@ -73,6 +74,7 @@ export function swRegistrationOptions(platform: Platform) {
     ServiceWorkerModule.register('ngsw-worker.js')
   ],
   providers: [
+    provideAppInitializer(() => inject(RaceHistoryService).ready()),
     AndroidFullScreen,
     AppVersion,
     BLE,

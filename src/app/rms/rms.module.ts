@@ -14,6 +14,7 @@ import { RaceHistoryPage } from './race-history.page';
 import { RaceAnalysisComponent } from './race-analysis.component';
 import { DriverProfilesComponent } from './driver-profiles.component';
 import { ChampionshipsPage } from './championships.page';
+import { TracksPage } from './tracks.page';
 import { RaceSettingsComponent } from './race-settings.component';
 import { RaceTitleComponent } from './race-title.component';
 import { RaceBreakComponent } from './race-break.component';
@@ -28,6 +29,7 @@ import { AppRoutingModule } from '../app-routing.module';
     RaceAnalysisComponent,
     DriverProfilesComponent,
     ChampionshipsPage,
+    TracksPage,
     RaceSettingsComponent,
     RaceTitleComponent,
     RaceBreakComponent,

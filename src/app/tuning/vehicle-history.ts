@@ -12,7 +12,7 @@ interface VehicleRun {
   fuel?: number;
 }
 
-export function vehicleHistory(records: RaceRecord[], name: string) {
+export function vehicleHistory(records: RaceRecord[], code: string) {
   const groups = new Map<string, Stats>();
   const circuits = new Map<string, string>();
   const setupStats = new Map<string, Stats>();
@@ -24,7 +24,7 @@ export function vehicleHistory(records: RaceRecord[], name: string) {
   const runs: VehicleRun[] = [];
   for (const record of records) {
     for (const item of record.results) {
-      if (!name || item.car?.trim() != name || !item.laps) {
+      if (!code || item.car?.trim() != code || !item.laps) {
         continue;
       }
       const laps = lapTimes(item).map(lap => lap.timeMs);

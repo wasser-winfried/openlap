@@ -30,7 +30,7 @@
                   [label]="'Track' | translate" [value]="data.active" (ionChange)="tracks.select($event.detail.value)"
                   [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
         <ion-select-option value="">{{'None' | translate}}</ion-select-option>
-        <ion-select-option *ngFor="let track of data.list" [value]="track.id">{{track.name}}</ion-select-option>
+        <ion-select-option *ngFor="let track of data.list" [value]="track.id">{{track.code}} · {{track.name}}</ion-select-option>
       </ion-select>
       <ng-template #currentTrack>
         <ion-label>{{sessionTrack?.name || ('Unknown track' | translate)}}</ion-label>
@@ -41,7 +41,7 @@
       <ion-button *ngIf="mode == 'practice' && !trackLocked" slot="end" fill="clear" (click)="newTrack()">
         {{'New track' | translate}}
       </ion-button>
-      <ion-button *ngIf="!trackLocked" routerLink="/settings/tracks" slot="end" fill="clear" [attr.aria-label]="'Tracks' | translate">
+      <ion-button *ngIf="!trackLocked" routerLink="/tracks" slot="end" fill="clear" [attr.aria-label]="'Tracks' | translate">
         <ion-icon slot="icon-only" name="settings-sharp"></ion-icon>
       </ion-button>
     </ion-item>

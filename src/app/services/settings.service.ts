@@ -13,6 +13,11 @@ export class SettingsService {
 
   constructor(private storage: Storage) {}
 
+  async keys() {
+    await this.storage.create();
+    return this.storage.keys();
+  }
+
   async clear(): Promise<void> {
     await this.storage.clear();
     this.subjects.forEach(subject => subject.next(undefined));

@@ -25,7 +25,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="profile-fields">
   <ng-container *ngIf="draft && tab != 'controllers'">
     <div class="profile-overview" *ngIf="tab == 'details' && !editing">
       <ion-item lines="none">
@@ -153,15 +153,33 @@
         </ion-button>
         <ion-button slot="end" fill="clear" [disabled]="busy" (click)="cancelEdit()">{{'Cancel' | translate}}</ion-button>
       </ion-item>
-      <ion-item><ion-input [label]="'Driver name' | translate" [(ngModel)]="draft.name"></ion-input></ion-item>
-      <ion-item><ion-input [label]="'Short code' | translate" maxlength="3" [(ngModel)]="draft.code"></ion-input></ion-item>
-      <ion-item><ion-input [label]="'Nickname' | translate" [(ngModel)]="draft.nickname"></ion-input></ion-item>
+      <ion-item>
+        <ion-input [(ngModel)]="draft.name">
+          <span slot="label" translate>Driver name</span>
+        </ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input maxlength="3" [(ngModel)]="draft.code">
+          <span slot="label" translate>Short code</span>
+        </ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input [(ngModel)]="draft.nickname">
+          <span slot="label" translate>Nickname</span>
+        </ion-input>
+      </ion-item>
       <ion-item button (click)="chooseColor()">
-        <ion-label>{{'Colors' | translate}}</ion-label>
+        <span class="field-label" translate>Colors</span>
         <outline [color]="draft.color || '#ffffff'">{{draft.code || '—'}}</outline>
       </ion-item>
-      <ion-item><ion-textarea [label]="'Notes' | translate" [(ngModel)]="draft.notes" autoGrow></ion-textarea></ion-item>
-      <ion-item><ion-toggle [(ngModel)]="draft.archived">{{'Archived' | translate}}</ion-toggle></ion-item>
+      <ion-item>
+        <ion-textarea [(ngModel)]="draft.notes" autoGrow>
+          <span slot="label" translate>Notes</span>
+        </ion-textarea>
+      </ion-item>
+      <ion-item>
+        <ion-toggle [(ngModel)]="draft.archived">{{'Archived' | translate}}</ion-toggle>
+      </ion-item>
       <ion-button expand="block" class="ion-margin" [disabled]="busy || !draft.name?.trim()" (click)="save()">{{'Save' | translate}}</ion-button>
     </ng-container>
     <ng-container *ngIf="tab == 'history'">

@@ -3,7 +3,9 @@ import { Storage } from '@ionic/storage-angular';
 import { Subject } from 'rxjs';
 import { startWith, switchMap } from 'rxjs/operators';
 
-import { RaceOptions } from '../app-settings';
+import { RaceOptions, TuningSettings } from '../app-settings';
+import { vehicleCodes } from '../vehicle-codes';
+import { legacyVehicleCodes, linkVehicles } from '../vehicle-references';
 import { SettingsService } from '../services/settings.service';
 import { canonical } from '../shared/canonical';
 import { Championship, defaultPoints, EventSetup, RaceTemplate } from './championship';
@@ -13,8 +15,10 @@ import { LeaderboardItem } from './leaderboard';
 
 const CHAMPIONSHIPS = 'championships';
 const IMPORT = 'pending-import';
+const VEHICLE_CODES = 'vehicle-code-references';
 
 interface ImportJournal {
+  migration?: boolean;
   championships: Championship[];
   previous: {id: string, record?: RaceRecord}[];
   profiles?: ProfileState;
@@ -55,10 +59,78 @@ export class RaceHistoryService {
       }
       await db.set(CHAMPIONSHIPS, championships);
     }
+    if (!await db.get(VEHICLE_CODES)) {
+      await this.migrateCars(db, championships);
+    }
     return db;
   }
 
+  async ready() {
+    await this.database;
+  }
+
+  private async migrateCars(db: Storage, championships: Championship[]) {
+    const keys = (await this.settings.keys()).filter(key =>
+      ['race', 'qualifying', 'nextRace', 'tuning'].includes(key) || key.startsWith('garage:'));
+    const before = Object.fromEntries(await Promise.all(keys.map(async key => [key, await this.settings.get(key)])));
+    const after = structuredClone(before);
+    const tuning: TuningSettings = after['tuning'] ?? {controllers: [], profiles: []};
+    tuning.profiles = vehicleCodes(tuning.profiles ?? []);
+    const reserved: string[] = [];
+    const aliases = new Map<string, string>();
+    const resolve = legacyVehicleCodes(tuning.profiles, reserved, aliases);
+    const links = linkVehicles(resolve);
+    for (const key of keys) {
+      if (key.startsWith('garage:')) {
+        for (const log of after[key] ?? []) {
+          if (log?.car) {
+            log.car = resolve(log.car);
+          }
+        }
+      } else if (key != 'tuning') {
+        links.options(after[key]);
+      }
+    }
+    const updated = structuredClone(championships);
+    updated.forEach(links.championship);
+    const journal: ImportJournal = {migration: true, championships, previous: [], profiles: before};
+    const writes: RaceRecord[] = [];
+    await db.forEach((record: RaceRecord, key) => {
+      if (key == CHAMPIONSHIPS || key == IMPORT || key == VEHICLE_CODES) {
+        return;
+      }
+      const copy = structuredClone(record);
+      links.record(copy);
+      if (canonical(copy) != canonical(record)) {
+        journal.previous.push({id: key, record});
+        writes.push(copy);
+      }
+    });
+    if (reserved.length) {
+      tuning.retiredCodes = reserved;
+      tuning.legacyVehicles = [...aliases];
+      before['tuning'] ??= null;
+      after['tuning'] = tuning;
+    }
+    await db.set(IMPORT, journal);
+    try {
+      await this.settings.setMany(after);
+      for (const record of writes) {
+        await db.set(record.id, record);
+      }
+      await db.set(CHAMPIONSHIPS, updated);
+      await db.set(VEHICLE_CODES, true);
+      await db.remove(IMPORT);
+    } catch (error) {
+      await this.restore(db, journal);
+      throw error;
+    }
+  }
+
   private async restore(db: Storage, journal: ImportJournal) {
+    if (journal.migration) {
+      await db.remove(VEHICLE_CODES);
+    }
     if (journal.profiles) {
       await this.settings.setMany({...journal.profiles});
     }
@@ -90,13 +162,47 @@ export class RaceHistoryService {
   }
 
   async importChampionship(before: Championship[], records: RaceRecord[], after: Championship[], writes: RaceRecord[],
-      profiles?: {before: ProfileState, after: ProfileState}) {
+      profiles?: {before: ProfileState, after: ProfileState}, aliases?: Map<string, string>) {
     await this.write(async db => {
       const previous = new Map(records.map(record => [record.id, record]));
       if (JSON.stringify(await db.get(CHAMPIONSHIPS) ?? []) != JSON.stringify(before)) {
         throw new Error('Championships changed during preview');
       }
       const journal: ImportJournal = {championships: before, previous: []};
+      // Archives without Garage profiles must not let a later car claim a historical code.
+      const saved: TuningSettings = await this.settings.get('tuning');
+      const tuning = profiles?.after.tuning ?? saved;
+      const assigned = new Set(tuning?.profiles?.map(car => car.code));
+      const reserved = new Set(tuning?.retiredCodes);
+      const legacy = new Map(tuning?.legacyVehicles);
+      const reserve = (code: string) => {
+        if (code && !assigned.has(code)) {
+          reserved.add(code);
+        }
+      };
+      for (const series of after) {
+        for (const template of [series.template, ...series.events.map(event => event.setup)]) {
+          template?.cars.forEach(reserve);
+          template?.options.assignments?.forEach(row => reserve(row.car));
+        }
+      }
+      for (const record of writes) {
+        record.results.forEach(item => reserve(item.car));
+        record.options.assignments?.forEach(row => reserve(row.car));
+        reserve(record.options.sharedCar?.car);
+      }
+      aliases?.forEach((code, name) => {
+        if (reserved.has(code)) {
+          legacy.set(name, code);
+        }
+      });
+      if (reserved.size > (tuning?.retiredCodes?.length ?? 0) || legacy.size > (tuning?.legacyVehicles?.length ?? 0)) {
+        profiles ??= {before: {}, after: {}};
+        if (!profiles.after.tuning) {
+          profiles.before.tuning = saved;
+        }
+        profiles.after.tuning = {controllers: [], profiles: [], ...tuning, retiredCodes: [...reserved], legacyVehicles: [...legacy]};
+      }
       for (const {id} of writes) {
         const record = previous.get(id);
         if (JSON.stringify(await db.get(id) ?? null) != JSON.stringify(record ?? null)) {
@@ -169,7 +275,7 @@ export class RaceHistoryService {
     const db = await this.database;
     const records: RaceRecord[] = [];
     await db.forEach((record: RaceRecord, key) => {
-      if (key != CHAMPIONSHIPS && key != IMPORT) {
+      if (key != CHAMPIONSHIPS && key != IMPORT && key != VEHICLE_CODES) {
         records.push(record);
       }
     });

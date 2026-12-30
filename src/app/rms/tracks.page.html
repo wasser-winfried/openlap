@@ -1,0 +1,107 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button *ngIf="draft; else back" [disabled]="busy" (click)="draft = undefined">
+        {{'Overview' | translate}}
+      </ion-button>
+      <ng-template #back><ion-back-button defaultHref="/"></ion-back-button></ng-template>
+    </ion-buttons>
+    <ion-title>{{'Tracks' | translate}}</ion-title>
+    <ion-buttons slot="end" *ngIf="!draft">
+      <ion-button routerLink="/settings/track-transfer">{{'Import' | translate}} / {{'Export' | translate}}</ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end" *ngIf="draft && tab == 'Details'">
+      <ion-button [disabled]="busy || codeTaken || !draft.name?.trim() || (draft.length != null && !(draft.length > 0))"
+                  (click)="save()">{{'Save' | translate}}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-segment *ngIf="draft?.id" [(ngModel)]="tab" [disabled]="busy" (ionChange)="content.scrollToTop()">
+    <ion-segment-button value="Details">{{'Details' | translate}}</ion-segment-button>
+    <ion-segment-button value="Statistics">{{'Statistics' | translate}}</ion-segment-button>
+  </ion-segment>
+</ion-header>
+<ion-content #content>
+  <ng-container *ngIf="!draft; else editor">
+    <div class="profile-overview" *ngIf="tracks.tracks | async as data">
+      <ion-item lines="none">
+        <ion-label>{{'Tracks' | translate}} · {{data.list.length}}</ion-label>
+        <ion-button slot="end" (click)="edit(data.list)">
+          <ion-icon slot="start" name="add"></ion-icon>{{'New track' | translate}}
+        </ion-button>
+      </ion-item>
+      <ion-item *ngIf="data.list.length">
+        <ion-select [label]="'Active' | translate" [value]="data.active" (ionChange)="tracks.select($event.detail.value)"
+                    [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+          <ion-select-option value="">{{'None' | translate}}</ion-select-option>
+          <ion-select-option *ngFor="let track of data.list | sortTiles" [value]="track.id">{{track.code}} · {{track.name}}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <div class="profiles">
+        <button type="button" class="profile" *ngFor="let track of data.list | sortTiles" [title]="track.name"
+                (click)="edit(data.list, track)">
+          <span class="identity">
+            <strong>{{track.code}}</strong>
+            <ion-badge *ngIf="track.id == data.active" color="success">{{'Active' | translate}}</ion-badge>
+            <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+          </span>
+          <span class="model">{{track.name}}</span>
+          <img photoPreview *ngIf="track.image" [src]="track.image" alt="" loading="lazy">
+          <span *ngIf="track.length">{{track.length}} m</span>
+          <ng-container *ngIf="track.records.overall as best">
+            <span>{{'Fastest lap' | translate}}: {{best.time | time:'s.sss'}} s</span>
+            <span>{{best.driver}}</span>
+          </ng-container>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+  <ng-template #editor>
+    <ion-list class="profile-fields" *ngIf="tab == 'Details'">
+      <ion-item>
+        <ion-input [(ngModel)]="draft.name">
+          <span slot="label" translate>Track</span>
+        </ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input [maxlength]="codeLength" [(ngModel)]="draft.code" autocapitalize="characters"
+                   [placeholder]="automaticCode || ('Automatic' | translate)">
+          <span slot="label" translate>Short code</span>
+        </ion-input>
+      </ion-item>
+      <ion-note *ngIf="codeTaken" class="ion-padding" color="warning">{{'Short code already used' | translate}}</ion-note>
+      <ion-item>
+        <ion-input type="number" min="0" step="any" [(ngModel)]="draft.length">
+          <span slot="label" translate>Track length (m)</span>
+        </ion-input>
+      </ion-item>
+      <ion-item>
+        <span class="field-label" translate>Track image</span>
+        <input hidden type="file" #file accept="image/jpeg,image/png,image/webp" (change)="picture(file)">
+        <div>
+          <img photoPreview *ngIf="draft.image" [src]="draft.image" alt="">
+          <ion-button fill="clear" [disabled]="busy" (click)="file.click()">{{'Load' | translate}}</ion-button>
+          <ion-button *ngIf="draft.image" fill="clear" color="danger" [disabled]="busy" (click)="draft.image = undefined">
+            {{'Delete' | translate}}
+          </ion-button>
+        </div>
+      </ion-item>
+      <ion-item button *ngIf="draft.id" [disabled]="busy" (click)="confirm(draft, true)">
+        <ion-label color="danger">{{'Delete' | translate}}</ion-label>
+      </ion-item>
+    </ion-list>
+    <ng-container *ngIf="tab == 'Statistics' && (selected | async) as entry">
+      <stats-table #table [caption]="entry.track.name" [rows]="entry.rows"
+                   [columns]="[['Mode','mode'], ['Driver','driver'], ['Time','time'], ['Date','date']]">
+        <tbody>
+          <tr *ngFor="let row of table.ordered">
+            <th scope="row">{{row.mode}}</th>
+            <td>{{row.driver || '—'}}</td>
+            <td>{{(row.time | time:'s.sss') || '—'}}</td>
+            <td>{{(row.date | date:'medium') || '—'}}</td>
+          </tr>
+        </tbody>
+      </stats-table>
+      <ion-item button (click)="confirm(entry.track, false)"><ion-label>{{'Clear records' | translate}}</ion-label></ion-item>
+    </ng-container>
+  </ng-template>
+</ion-content>

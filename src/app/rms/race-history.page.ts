@@ -81,7 +81,7 @@ export class RaceHistoryPage {
       const text = await file.text();
       const championships = await this.history.championships();
       this.baseline = {championships, records: this.records};
-      this.preview = previewSessions(text, championships, this.records);
+      this.preview = previewSessions(text, championships, this.records, await this.history.profileState());
     } catch (error) {
       this.cancelImport();
       this.logger.error('Reading race history', error);
@@ -108,7 +108,8 @@ export class RaceHistoryPage {
     this.saving = true;
     try {
       const {championships, records} = this.baseline;
-      await this.history.importChampionship(championships, records, championships, this.preview.commit());
+      await this.history.importChampionship(championships, records, championships, this.preview.commit(),
+        undefined, this.preview.aliases);
       this.selected.clear();
       await this.toast.showShortCenter('Results saved');
     } catch (error) {

@@ -44,6 +44,27 @@ ion-list-header {
     --color: var(--ion-color-primary);
 }
 
+ion-thumbnail img {
+  object-fit: contain;
+}
+
+.photo-preview {
+  position: fixed;
+  z-index: 100000;
+  pointer-events: none;
+  object-fit: contain;
+  background: var(--ion-background-color);
+  border: 1px solid var(--ion-color-step-200);
+  border-radius: 0.6em;
+  box-shadow: 0 0.4em 1.2em #0009;
+}
+
+ion-modal.vehicle-picker {
+  --width: min(94vw, 38rem);
+  --height: min(80vh, 30rem, 8rem + var(--choice-height));
+  --border-radius: 0.75em;
+}
+
 /* make item groups stand apart in menus */
 ion-menu {
     ion-item-group + ion-item-group {

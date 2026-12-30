@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { CarPhotoDirective } from './car-photo.directive';
+import { PhotoPreviewDirective } from './photo-preview.directive';
 import { CatalogImportComponent } from './catalog-import.component';
 import { CatalogLinksComponent } from './catalog-links.component';
 
@@ -14,10 +15,13 @@ import { SortTilesPipe } from './sort-tiles.pipe';
 import { TargetDirective } from './target.directive';
 import { TimePipe } from './time.pipe';
 import { StatsTableComponent } from './stats-table.component';
+import { VehiclePickerComponent } from './vehicle-picker.component';
 
 @NgModule({
   declarations: [
+    VehiclePickerComponent,
     CarPhotoDirective,
+    PhotoPreviewDirective,
     CatalogImportComponent,
     CatalogLinksComponent,
     CheckerboardComponent,
@@ -30,6 +34,7 @@ import { StatsTableComponent } from './stats-table.component';
   ],
   exports: [
     CarPhotoDirective,
+    PhotoPreviewDirective,
     CatalogImportComponent,
     CatalogLinksComponent,
     CheckerboardComponent,

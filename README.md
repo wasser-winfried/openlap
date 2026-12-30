@@ -24,29 +24,38 @@ In a nutshell, Open Lap lets you
 
 ### Tuning, tracks and live timing
 
-The main menu groups **Drivers**, **Garage**, **Championships** and
+The main menu groups **Drivers**, **Garage**, **Tracks**, **Championships** and
 **Race history** above **Settings**. All four are available without a
 Control Unit connection, including while selecting a device.
 
 - **Garage** keeps the same car selected across **Details**, **Tuning**,
   **Controllers** and **History**. Switching tabs keeps unsaved edits.
+  These three tabs show the full vehicle image, name and available short
+  code, racing number and team or driver. Tap the header to switch cars.
   Select a vehicle tile to edit it and reveal the tabs. If the Garage
   is empty, **Tuning** is available beside **New car**. Tiles show the saved
   car image and a unique **Short code**. Open Lap combines the first three
   letters or digits of the model (or car name) with the race number if
-  available: `POR07`, `POR23`, `POR123`. Duplicates get a suffix such as
-  `-2`. Enter up to eight characters in Details or clear the saved code
-  to use the current suggestion. Existing codes
-  take priority when importing cars with conflicting codes.
+  available: `POR07`, `POR23`, `POR123`. For duplicates, Open Lap tries
+  a suffix from the team or quoted variant, then a number such as `-2`.
+  Before the first save, enter up to eight characters in Details or leave
+  the field empty to use the suggestion. The saved code is permanent and
+  identifies the car in controller assignments, grids, championships and
+  results. Existing name-based references are converted once at startup.
   In portrait and strategy views the leaderboard uses this code in place
   of the car name when available. Use **New car** to create a car without changing controller
-  settings. Names identify cars in saved results, so give each physical
-  car a distinct name. Deleting a profile in Details keeps its history.
+  settings. Give each physical car a distinct name. Deleting a profile in
+  Details keeps its history and reserves its code.
   The `/tuning` shortcut opens Garage on the Tuning tab.
 - Garage searches DIGITAL 124, DIGITAL 132, EVOLUTION and other manufacturers together.
   Enter a model, team, driver, racing number (`#23`), article number or EAN.
   No manufacturer or scale is required. Try `Vantage GT3`, `30995` or `4007486309951`.
-  **Load** previews the details. Check the editable team/driver and racing
+  **Load** previews the details. For a new car, the suggested name omits
+  quoted additions, the team/driver and marked racing numbers. The full model
+  stays intact and the racing number is used for the short code. Enter a
+  distinct name if the suggestion is already taken. Explicit names, including
+  those in imported profiles, are preserved.
+  Check the editable team/driver and racing
   number inferred from the title, scale and series before saving. Source
   links open the original listings. Tap a thumbnail to select another
   photo before saving. The Garage tries the manufacturer's images first,
@@ -101,10 +110,10 @@ Control Unit connection, including while selecting a device.
   an address use the backend and device name. This is not a readback
   or acknowledgement, and changing cars or using hardware buttons
   may make the values obsolete.
-- Garage history compares saved runs by name, showing lap times, best
+- Garage history compares saved runs by short code, showing lap times, best
   laps per track and the settings sent during this connection before
   the first crossing. Fuel is the mean of available per-run consumption
-  estimates. Set track length in metres under **Settings → Tracks** to
+  estimates. Set track length in metres under **Tracks** to
   measure distance for future runs. Sessions that change circuits or
   track length are excluded from track and distance totals.
 - **History → Setup comparison** groups runs by track and the speed,
@@ -129,24 +138,34 @@ Control Unit connection, including while selecting a device.
   save under a new or existing name. Loading a preset does not send it.
   Add a local JPEG, PNG or WebP image (up to 10 MB) to a controller or
   saved car profile. The leaderboard prefers the image of a profile whose
-  name matches the assigned car, then the controller image. Race setup
+  code matches the assigned car, then the controller image. Race setup
   offers Garage cars alongside saved grids, templates and historical cars.
+  Vehicle pickers sort by the displayed short code in natural order
+  (e.g. `GT2` before `GT10`), with **None** first when available.
+  They show the short code, racing number and team or driver
+  on the first line and the model (or saved name) on the second.
+  When space allows, a thumbnail appears beside the text. Hover over
+  a vehicle or track thumbnail with a mouse for a larger preview.
   Choose **New** to immediately create a Garage profile with the current defaults.
   Add photos and vehicle details later in **Garage**. Selecting a
   car does not load its tuning or send settings to the Control Unit.
 - **Settings → Import / Export** transfers selected sections together or
   separately as JSON: Garage profiles (including images, links and tuning),
   driver profiles (including previous names, notes and archived drivers),
-  controller assignments with colors, tracks with lengths and lap records, and tuning
+  controller assignments with colors, tracks with images, lengths and lap records, and tuning
   defaults, presets, controller values and controller images. Online-only
   photos remain links. Select sections before choosing a file. Review new
   entries and choose **Local** or **File** for each conflict, then confirm
-  **Import**. Cars and presets match by name, controllers by number.
+  **Import**. Cars match by article number or EAN, then by full model
+  designation. Older entries without identifiers can match by name.
+  Matching cars keep their local name and code. Unrelated cars with a
+  conflicting code receive a free code. Ambiguous matches stop the import.
+  Presets match by name and controllers by number.
   Local-only entries remain. No history or device connection is transferred
   and no tuning commands are sent. Track imports retain the active selection
   and faster local records. Use **JSON** for a full transfer.
   **CSV** supports drivers (including notes), cars with tuning levels and
-  tracks with lengths. Use the exported UTF-8 semicolon header and column
+  tracks with short codes and lengths. Use the exported UTF-8 semicolon header and column
   order, one `driver`, `car` or `track` per row. CSV excludes previous
   names, controller configuration, photos, links and lap records; local
   copies of those fields are retained.
@@ -167,7 +186,17 @@ Control Unit connection, including while selecting a device.
 - **New track** in practice, qualifying, race or Race Event setup saves the
   track immediately. Cancelling setup keeps the new track in the list
   without switching the active track.
-- In **Settings → Tracks**, create or select a track to record the fastest
+- In **Tracks**, use **New track** to create and activate a track.
+  The **Short code** defaults to the first three letters or digits of
+  the name, padded with zeros for short names. Numeric suffixes resolve
+  collisions. Enter up to eight characters or clear the field to regenerate it.
+  In **Details**, load a JPEG, PNG or WebP image (up to 10 MB) and
+  save to show it on the card. Images are resized to fit 320 × 200 pixels.
+  **Tracks → Import / Export** transfers only tracks. Use JSON for images
+  and records or CSV for IDs, names, short codes and lengths. Importing a track without
+  an image keeps its local image.
+  Open a card to edit its details or view records under **Statistics**
+  without changing the active track. Use **Active** to select a track to record the fastest
   completed lap overall and in each session type, with driver and date.
   Choose a track directly in **Free Practice** before the first crossing,
   or in **Qualifying** and **Race** setup before selecting **Start**.
@@ -182,9 +211,10 @@ Control Unit connection, including while selecting a device.
   mobile, 3 × 3 on tablet, 5 × 4 on desktop and 8 × 6 at 4K (from 3200 CSS
   pixels wide). Tiles are sorted by short code or, if absent, by name,
   with numbers in natural order (e.g. `AST2` before `AST10`).
-  Garage tiles show the vehicle code and model above the photo,
-  followed by the racing number and team, then manufacturer and series.
-  Open a tile for the full name and details.
+  Garage tiles show the short code and saved vehicle name above the photo,
+  followed by the full model name. The racing number and team appear
+  below it only when not already included in the model name.
+  Rows grow when long names need more space.
   In Garage, Drivers and Championships, **Overview** at the top left returns
   to the tiles without saving profile edits. Use Back from the tile overview
   to leave the page.
@@ -204,7 +234,8 @@ Control Unit connection, including while selecting a device.
   the previous Compact layout with vehicle information and telemetry.
   The following **Show** options apply to all views except **Compact**.
   Under **Show**, choose **Driver only**, **Driver + Car** (default),
-  **Car + Driver** or **Car only**. The **NO** column shows the controller
+  **Car + Driver** or **Car only**. **POS** shows the current race position.
+  The **CTRL** column shows the controller
   number and a small Garage or controller photo when available. A `#`
   before the car name identifies its racing number, not the controller.
   Unassigned cars fall back to the driver. Tap the row for the full name
@@ -276,7 +307,7 @@ number, name, winner's time or gap, best lap, last lap, laps and pit stops.
 In the [example championship workbook](examples/championship.xlsm), copy the
 `Vorlage` sheet and paste each race into row 24, starting at `Y24` for the
 first race, `Z24` for the second, through `AD24` for the sixth. The name
-cell uses the assigned car name, or the driver name if no car was entered.
+cell uses the assigned car code, or the driver name if no car was entered.
 The example uses generic drivers, cars, tracks and dates. Match car
 names exactly in the workbook.
 Wait for all cars to finish the same lap count: the workbook expects time
@@ -383,7 +414,7 @@ are retained, but this does not create championships or restore scoring rules.
   lap and sector times, incidents, driver and car statistics, a driver/car
   matrix of average lap times and lap charts. Statistics use completed
   laps across the selection; standard deviation measures lap consistency.
-  Without an assigned car name, the controller number identifies the car.
+  Without an assigned car code, the controller number identifies the car.
 
 Championships
 ------------------------------------------------------------------------
@@ -428,7 +459,7 @@ are used only for flexible assignments. Race rules come from the championship
 template or defaults, not the previous evening. Check today's date and the
 active track before saving. Cancelling leaves the previous evening unchanged.
 
-For the first two modes, create tracks under **Settings → Tracks** first.
+For the first two modes, create tracks under **Tracks** first.
 You can reuse a track on multiple dates. **Save** starts the evening
 with its own copy of the championship template. Use **Race Event setup** to
 edit it before the first saved race. Open **Race** to review and start
@@ -525,6 +556,10 @@ added penalties. Small samples, incidents and track conditions can affect
 the result. These statistics never change championship points.
 
 ### Moving one championship between computers
+
+Championship JSON version 2 uses vehicle codes. Importing a version 1 file
+converts vehicle names to codes. When a car matches a local profile, its
+local code is used throughout the imported grids, templates and results.
 
 1. Finish saving the evening's races. In **Championships**, select the
    series and choose **Export championship**. Take the `.openlap.json`
