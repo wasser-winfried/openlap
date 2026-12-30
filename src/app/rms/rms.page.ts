@@ -10,7 +10,7 @@ import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, sh
 
 import { AppSettings, Options, RaceOptions } from '../app-settings';
 import { ControlUnit } from '../carrera';
-import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService, Track, TracksService } from '../services';
+import { AppService, AssignmentPickerService, ControlUnitService, GarageService, LoggingService, SpeechService, I18nAlertService, I18nToastService, Track, TracksService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
 import { RaceAnalysisComponent } from './race-analysis.component';
@@ -69,7 +69,8 @@ export class RmsPage implements OnDestroy, OnInit {
     private logger: LoggingService, private settings: AppSettings, private speech: SpeechService,
     private popover: PopoverController, private translate: TranslateService, route: ActivatedRoute,
     private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,
-    private history: RaceHistoryService, private toast: I18nToastService)
+    private history: RaceHistoryService, private toast: I18nToastService, private garage: GarageService,
+    private picker: AssignmentPickerService)
   {
     const mode = route.snapshot.paramMap.get('mode');
     switch (mode) {
@@ -153,9 +154,16 @@ export class RmsPage implements OnDestroy, OnInit {
       })
     );
 
+    const qualifying = options.mode == 'qualifying' ? this.qualifyingDriver(options.sharedCar) : undefined;
     const drivers = this.settings.getDrivers().pipe(switchMap(drivers => {
       const observables = drivers.map((obj, index) => {
         const code = obj.code || '#' + (index + 1);
+        if (options.sharedCar?.controller == index) {
+          return from(qualifying).pipe(
+            startWith(options.sharedCar.drivers[0] || obj.name || code),
+            map(name => ({name, controllerName: obj.name || code, code, color: obj.color}))
+          );
+        }
         const assigned = options.assignments?.[index]?.driver;
         if (assigned) {
           return of({name: assigned, controllerName: obj.name || code, code, color: obj.color});
@@ -288,6 +296,10 @@ export class RmsPage implements OnDestroy, OnInit {
     );
     const gridpos = [];
     const pitfuel = [];
+    const cars = options.mode == 'race' ? options.assignments?.map(row => row.car) : [...this.garage.confirmed];
+    if (options.sharedCar) {
+      cars[options.sharedCar.controller] = options.sharedCar.car;
+    }
     this.items = combineLatest([session.ranking, drivers, order, session.incidents]).pipe(
       map(([ranks, drivers, order, incidents]) => {
         const items = ranks.map((item, index) => {
@@ -300,7 +312,7 @@ export class RmsPage implements OnDestroy, OnInit {
           return Object.assign({}, item, {
             position: index,
             driver: drivers[item.id],
-            car: options.assignments?.[item.id]?.car || undefined,
+            car: cars?.[item.id] || undefined,
             incidents: options.countIncidents ? incidents[item.id] || 0 : undefined,
             gridpos: gridpos[item.id],
             refuel: item.pit && item.fuel > pitfuel[item.id]
@@ -356,7 +368,7 @@ export class RmsPage implements OnDestroy, OnInit {
       })
     );
 
-    this.trackResults(session);
+    this.trackResults(session, qualifying);
 
     if (options.mode != 'practice') {
       const start = cu.getStart().pipe(distinctUntilChanged());
@@ -380,14 +392,19 @@ export class RmsPage implements OnDestroy, OnInit {
     return session;
   }
 
-  private trackResults(session: Session) {
+  private trackResults(session: Session, driver?: Promise<string>) {
     const mode = session.options.mode;
     const createdAt = new Date().toISOString();
     const id = createdAt + '-' + Math.random().toString(36).slice(2);
-    const driver = mode == 'qualifying' ? this.qualifyingDriver() : undefined;
     let track: Track;
+    let circuit: Track;
+    let mixed = false;
+    const setups: LeaderboardItem['setup'][] = [];
     const crossings = new Map<number, {time: number, track: string}>();
     this.sessionSubscription.add(this.tracks.current.subscribe(value => {
+      if (crossings.size && (value?.id != circuit?.id || value?.length != circuit?.length)) {
+        mixed = true;
+      }
       track = value;
     }));
     this.liveResults.next([]);
@@ -407,8 +424,9 @@ export class RmsPage implements OnDestroy, OnInit {
       const results = (mode == 'race' ? this.latest : active).slice().sort(compare.position);
       const record: RaceRecord = {
         id, startedAt: session.startedAt || createdAt, savedAt: new Date().toISOString(), options: {...session.options},
+        track: !mixed && circuit ? {id: circuit.id, name: circuit.name, length: circuit.length} : undefined,
         results: results.map(item => ({
-          ...item, driver: {...item.driver}, last: [...item.last], best: [...item.best],
+          ...item, setup: setups[item.id], driver: {...item.driver}, last: [...item.last], best: [...item.best],
           times: item.times.map(row => [...row])
         }))
       };
@@ -434,6 +452,15 @@ export class RmsPage implements OnDestroy, OnInit {
           continue;
         }
         const id = track?.id;
+        if (!crossings.size) {
+          circuit = track;
+        }
+        if (!previous && item.car) {
+          if (mode == 'race') {
+            this.garage.remember(item.id, item.car);
+          }
+          setups[item.id] = this.garage.current[item.id];
+        }
         crossings.set(item.id, {time: item.time, track: id});
         const time = item.last[0];
         if (id && previous?.track == id && time > 0 && time < (track.records[mode]?.time ?? Infinity)) {
@@ -454,19 +481,10 @@ export class RmsPage implements OnDestroy, OnInit {
     }));
   }
 
-  private async qualifyingDriver(): Promise<string> {
-    const alert = await this.alertCtrl.create({
-      header: this.translate.instant('Qualifying'),
-      backdropDismiss: false,
-      inputs: [{name: 'driver', placeholder: this.translate.instant('Driver name')}],
-      buttons: [{
-        text: this.translate.instant('OK'),
-        handler: (values: {driver: string}) => !!values.driver?.trim()
-      }]
+  private qualifyingDriver(shared?: RaceOptions['sharedCar']) {
+    return this.picker.pick('driver', shared?.drivers[0], shared?.drivers, {
+      qualifying: true, subHeader: shared ? `#${shared.controller + 1} · ${shared.car}` : undefined
     });
-    await alert.present();
-    const {data} = await alert.onDidDismiss<{values: {driver: string}}>();
-    return data.values.driver.trim();
   }
 
   private async storeResults(record: RaceRecord, driver?: Promise<string>) {
@@ -475,6 +493,9 @@ export class RmsPage implements OnDestroy, OnInit {
     }
     if (driver) {
       record.qualifyingDriver = await driver;
+      if (record.options.sharedCar) {
+        record.results[0].driver.name = record.qualifyingDriver;
+      }
     }
     await this.history.save(record);
     this.toast.showShortCenter('Results saved').catch(error => {
@@ -567,7 +588,15 @@ export class RmsPage implements OnDestroy, OnInit {
         return;
       }
     } else if (this.mode == 'qualifying') {
-      this.saveResults();
+      const saved = this.saveResults();
+      const shared = options.sharedCar;
+      if (shared && this.latest.some(item => item.laps)) {
+        if (!await saved || this.session != session) {
+          return;
+        }
+        const names = shared.drivers;
+        options = {...options, sharedCar: {...shared, drivers: [...names.slice(1), ...names.slice(0, 1)]}};
+      }
     }
     this.session = this.startSession(session.cu, options);
   }

@@ -104,7 +104,10 @@ export class Session {
     const pit = cu.getPit();
 
     this.mask = (options.auto ? 0 : 1 << 6) | (options.pace ? 0 : 1 << 7);
-    if (options.drivers) {
+    if (options.mode == 'qualifying' && options.sharedCar) {
+      this.mask = 0xff ^ (1 << options.sharedCar.controller);
+      this.grid = this.createGrid(timer, fuel, pit, ~this.mask & 0xff);
+    } else if (options.drivers) {
       this.mask |= createMask(options.drivers, 6);
       this.grid = this.createGrid(timer, fuel, pit, ~this.mask & 0xff);
     } else {
