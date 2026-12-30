@@ -88,18 +88,23 @@ export class ChampionshipsPage {
     this.cancelImport();
   }
 
-  private async download(championship: Championship, records: RaceRecord[], backup = false) {
-    const { championshipFile } = await import('./championship-transfer');
+  private async download(championship: Championship, records: RaceRecord[], backup = false,
+      format: 'json' | 'csv' = 'json', event?: ChampionshipEvent) {
+    const { championshipFile, championshipCsv } = await import('./championship-transfer');
     const date = new Date().toISOString().replace(/[:.]/g, '-');
-    const name = championship.name.replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 60);
-    await this.app.exportFile(`${backup ? 'backup-' : ''}${name}-${date}.openlap.json`,
-      championshipFile(championship, records, await this.history.profileState()));
+    const title = event ? `${championship.name}-${event.name}` : championship.name;
+    const name = title.replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 60);
+    const series = event ? {...championship, template: undefined, events: [event]} : championship;
+    const file = format == 'csv' ?
+      championshipCsv(this.directory.championship(championship), records.map(this.directory.record), event?.id) :
+      championshipFile(series, records, await this.history.profileState());
+    await this.app.exportFile(`${backup ? 'backup-' : ''}${name}-${date}.openlap.${format}`, file);
   }
 
-  async exportChampionship() {
+  async exportChampionship(format: 'json' | 'csv' = 'json', event?: ChampionshipEvent) {
     this.exporting = true;
     try {
-      await this.download(this.championship, this.records);
+      await this.download(this.championship, this.records, false, format, event);
     } catch (error) {
       this.logger.error('Error exporting championship', error);
       await this.toast.showLongCenter('Could not export results');

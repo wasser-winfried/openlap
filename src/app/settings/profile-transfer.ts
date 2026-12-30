@@ -3,8 +3,15 @@ import { z } from 'zod';
 import type { Driver, TuningSettings } from '../app-settings';
 import { DriverDirectory, DriverProfile } from '../driver-directory';
 import { canonical } from '../shared/canonical';
+import type { Track } from '../services/tracks.service';
+import { parseProfileCsv } from './profile-csv';
 
 const name = z.string().trim().min(1);
+const lap = z.strictObject({driver: name, date: z.iso.datetime(), time: z.int().positive()}).optional();
+export const circuit = z.strictObject({
+  id: name, name, length: z.number().positive().optional(),
+  records: z.strictObject({overall: lap, practice: lap, qualifying: lap, race: lap})
+});
 const level = z.int().min(0).max(15);
 const values = z.strictObject({speed: level.nullable(), brake: level.nullable(), fuel: level.nullable()})
   .transform(({speed, brake, fuel}) => ({speed, brake, fuel}));
@@ -31,6 +38,7 @@ function unique(items: {name: string}[]) {
 const archive = z.strictObject({
   format: z.literal('openlap-profiles'), version: z.literal(1), exportedAt: z.iso.datetime(),
   vehicles: z.array(vehicle).refine(unique).optional(),
+  tracks: z.array(circuit).optional(),
   drivers: z.strictObject({names: z.array(name), controllers: z.array(driver).length(8),
     profiles: z.array(profile).optional()}).optional(),
   tuning: z.strictObject({
@@ -38,9 +46,10 @@ const archive = z.strictObject({
     controllers: z.array(values).max(6).refine(rows => rows.slice(4).every(row => row.fuel == null)),
     images: z.array(image).max(6).optional(), presets: z.array(preset).refine(unique).optional()
   }).optional()
-}).refine(file => !!(file.vehicles || file.drivers || file.tuning));
+}).refine(file => !!(file.vehicles || file.drivers || file.tuning || file.tracks));
 
 export interface ProfileData {
+  tracks: Track[];
   drivers: {names: string[], controllers: Driver[], profiles: DriverProfile[]};
   vehicles: TuningSettings['profiles'];
   tuning: Omit<TuningSettings, 'profiles'>;
@@ -60,8 +69,41 @@ export interface ProfileConflict {
   apply: () => void;
 }
 
-export function previewProfiles(text: string, before: ProfileData, sections: (keyof ProfileData)[]) {
-  const file = archive.parse(JSON.parse(text));
+export function mergeTracks(tracks: Track[], incomingTracks: Track[],
+    compare: (label: string, detail: string, local: unknown, incoming: unknown, apply: () => void) => void) {
+  const ids = new Map<string, string>();
+  const matched = new Set<string>();
+  const names = new Set<string>();
+  for (const incoming of incomingTracks) {
+    const name = incoming.name.toLowerCase();
+    const byId = tracks.find(t => t.id == incoming.id);
+    const named = tracks.find(t => t.name.toLowerCase() == name);
+    const local = byId ?? named;
+    const id = local?.id ?? incoming.id;
+    if (ids.has(incoming.id) || names.has(name) || matched.has(id) || (byId && named && byId != named)) {
+      throw new Error('Ambiguous track identity');
+    }
+    ids.set(incoming.id, id);
+    names.add(name);
+    matched.add(id);
+    const records = {...local?.records};
+    for (const mode of ['overall', 'practice', 'qualifying', 'race'] as const) {
+      const record = incoming.records[mode];
+      if (record && record.time < (records[mode]?.time ?? Infinity)) {
+        records[mode] = record;
+      }
+    }
+    const value = {...incoming, id, records};
+    compare('Track', incoming.name, local, value, () => {
+      tracks[local ? tracks.indexOf(local) : tracks.length] = value;
+    });
+  }
+  return ids;
+}
+
+export function previewProfiles(text: string, before: ProfileData, sections: (keyof ProfileData)[], csv = false) {
+  const file = archive.parse(csv ? {format: 'openlap-profiles', version: 1, exportedAt: new Date().toISOString(),
+    ...parseProfileCsv(text, before)} : JSON.parse(text));
   const conflicts: ProfileConflict[] = [];
   const additions: {label: string, detail: string}[] = [];
   const result: ProfileData = structuredClone(before);
@@ -92,6 +134,9 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
     }
   }
 
+  if (included.includes('tracks')) {
+    mergeTracks(result.tracks, file.tracks, compare);
+  }
   if (included.includes('vehicles')) {
     mergeNamed('Car', result.vehicles, file.vehicles);
   }
@@ -148,7 +193,7 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
     mergeNamed('Difficulty preset', tuning.presets, incoming.presets || []);
   }
   return {
-    exportedAt: file.exportedAt, included, conflicts, additions,
+    exportedAt: csv ? undefined : file.exportedAt, included, conflicts, additions,
     commit() {
       if (conflicts.some(c => !c.choice)) {
         throw new Error('Unresolved profile conflicts');

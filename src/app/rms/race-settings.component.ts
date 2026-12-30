@@ -138,6 +138,13 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @ViewChild('pause', { static: true }) pauseToggle: IonToggle;
 
   @ViewChild('slotmode') slotmodeToggle: IonToggle;
+
+  async newTrack() {
+    const id = await this.tracks.edit(undefined, false);
+    if (id) {
+      this.trackId = id;
+    }
+  }
   
   constructor(private fb: FormBuilder, private mod: ModalController, private history: RaceHistoryService,
     public garage: GarageService, private picker: AssignmentPickerService, public tracks: TracksService,

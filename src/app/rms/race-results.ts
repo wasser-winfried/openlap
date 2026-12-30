@@ -52,7 +52,7 @@ export function formatRaceResults(items: LeaderboardItem[]): string {
   }).join('\r\n');
 }
 
-function csvText(value: string) {
+export function csvText(value: string) {
   return '"' + spreadsheetText(value).replace(/"/g, '""') + '"';
 }
 
@@ -62,7 +62,7 @@ export function penaltyMs(record: RaceRecord, item: LeaderboardItem) {
 
 export function resultsCsv(records: RaceRecord[]) {
   const rows = [
-    'Heat;SessionId;StartedAt;Mode;Position;Controller;Driver;Name;Code;Laps;TimeMs;GapMs;LapsBehind;BestLapMs;LastLapMs;Pits;Finished;Car;Incidents;PenaltyMs;Championship;Event'
+    'Heat;SessionId;StartedAt;Mode;Position;Controller;Driver;Name;Code;Laps;TimeMs;GapMs;LapsBehind;BestLapMs;LastLapMs;Pits;Finished;Car;Incidents;PenaltyMs;Championship;Event;Track;TrackLengthM'
   ];
   records.forEach((record, index) => {
     const leader = record.results[0];
@@ -79,7 +79,8 @@ export function resultsCsv(records: RaceRecord[]) {
         Number.isFinite(item.best[0]) ? item.best[0] : null,
         Number.isFinite(item.last[0]) ? item.last[0] : null, item.pits, item.finished,
         csvText(item.car || ''), item.incidents, penaltyMs(record, item),
-        csvText(record.event?.championship || ''), csvText(record.event?.name || '')
+        csvText(record.event?.championship || ''), csvText(record.event?.name || ''),
+        csvText(record.track?.name || ''), record.track?.length
       ].join(';'));
     }
   });

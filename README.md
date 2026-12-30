@@ -98,13 +98,22 @@ In a nutshell, Open Lap lets you
 - **Settings → Import / Export** transfers selected sections together or
   separately as JSON: Garage profiles (including images, links and tuning),
   driver profiles (including previous names, notes and archived drivers),
-  controller assignments with colors, and tuning
+  controller assignments with colors, tracks with lengths and lap records, and tuning
   defaults, presets, controller values and controller images. Online-only
   photos remain links. Select sections before choosing a file. Review new
   entries and choose **Local** or **File** for each conflict, then confirm
   **Import**. Cars and presets match by name, controllers by number.
   Local-only entries remain. No history or device connection is transferred
-  and no tuning commands are sent.
+  and no tuning commands are sent. Track imports retain the active selection
+  and faster local records. Use **JSON** for a full transfer.
+  **CSV** supports drivers (including notes), cars with tuning levels and
+  tracks with lengths. Use the exported UTF-8 semicolon header and column
+  order, one `driver`, `car` or `track` per row. CSV excludes previous
+  names, controller configuration, photos, links and lap records; local
+  copies of those fields are retained.
+- **New track** in practice, qualifying, race or Race Event setup saves the
+  track immediately. Cancelling setup keeps the new track in the list
+  without switching the active track.
 - In **Settings → Tracks**, create or select a track to record the fastest
   completed lap overall and in each session type, with driver and date.
   Choose a track directly in **Free Practice** before the first crossing,
@@ -273,6 +282,10 @@ can remove them. Resetting preferences does not clear history.
 
 Exports are ordered oldest first and numbered from 1 within the selection.
 The browser downloads a file; the native app opens the share sheet.
+Use **Import JSON** in Race history to restore sessions, including practice
+and qualifying. Identical sessions are skipped. Review changed results
+and choose **Local** or **File** before confirming. Race Event references
+are retained, but this does not create championships or restore scoring rules.
 
 - **CSV**: UTF-8, semicolon-separated, one row per controller per race.
   `Driver` identifies the assigned or qualifying driver; `Name` is the
@@ -435,6 +448,12 @@ the result. These statistics never change championship points.
    replaced only if you choose **File** for that race. Before updating
    an existing series Open Lap exports a `backup-` file; keep that copy.
    Importing a backup also merges rather than deleting newer races.
+
+To share just one Race Event, select it and export **Race Event JSON**.
+Use **Import championship** to merge it. The file includes the parent
+scoring rules but not other events or the championship-wide template.
+Race Event and championship **CSV** reports show event results alongside
+the current full championship standings. Reports and Excel are export only.
 
 The transfer is offline, not a live synchronization service. Use the
 dedicated championship file, not Excel or the **Race history** JSON

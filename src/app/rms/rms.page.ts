@@ -700,6 +700,13 @@ export class RmsPage implements OnDestroy, OnInit {
     }
   }
 
+  async newTrack() {
+    const id = await this.tracks.edit(undefined, false);
+    if (id && !this.trackLocked) {
+      await this.tracks.select(id);
+    }
+  }
+
   toggleSpeech() {
     if (this.options) {
       this.settings.setOptions(Object.assign({}, this.options, {speech: !this.options.speech}));

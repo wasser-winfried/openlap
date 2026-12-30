@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { RaceOptions, TuningSettings } from '../app-settings';
 import { DriverDirectory, DriverProfile } from '../driver-directory';
 import type { Tracks } from '../services/tracks.service';
-import { profile, ProfileConflict, vehicle } from '../settings/profile-transfer';
+import { circuit, mergeTracks, profile, ProfileConflict, vehicle } from '../settings/profile-transfer';
 import { canonical } from '../shared/canonical';
 import type { Championship, RaceTemplate } from './championship';
 import type { RaceRecord } from './race-history.service';
@@ -15,12 +15,6 @@ export interface ProfileState {
   tracks?: Tracks;
 }
 
-const name = z.string().trim().min(1);
-const lap = z.strictObject({driver: name, date: z.iso.datetime(), time: z.int().positive()}).optional();
-const circuit = z.strictObject({
-  id: name, name, length: z.number().positive().optional(),
-  records: z.strictObject({overall: lap, practice: lap, qualifying: lap, race: lap})
-});
 const driver = profile.pick({id: true, name: true, code: true, color: true});
 
 export const championshipProfiles = z.strictObject({
@@ -140,7 +134,6 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState)
   const vehicles = [...(state.tuning?.profiles ?? [])];
   const tracks = [...(state.tracks?.list ?? [])];
   const directory = new DriverDirectory(drivers);
-  const trackIds = new Map<string, string>();
   const driverIds = new Map<string, string>();
   const matched = new Set<string>();
 
@@ -183,28 +176,7 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState)
       vehicles[index < 0 ? vehicles.length : index] = incoming;
     });
   }
-  for (const incoming of file.tracks) {
-    const index = tracks.findIndex(t => t.id == incoming.id);
-    const named = tracks.findIndex(t => t.name.toLowerCase() == incoming.name.toLowerCase());
-    const slot = index < 0 ? named : index;
-    const local = tracks[slot];
-    if ((index >= 0 && named >= 0 && index != named) || (local && [...trackIds.values()].includes(local.id))) {
-      throw new Error('Ambiguous track identity');
-    }
-    const id = local?.id ?? incoming.id;
-    trackIds.set(incoming.id, id);
-    const records = {...local?.records};
-    for (const mode of ['overall', 'practice', 'qualifying', 'race'] as const) {
-      const record = incoming.records[mode];
-      if (record && record.time < (records[mode]?.time ?? Infinity)) {
-        records[mode] = record;
-      }
-    }
-    const value = {...incoming, id, records};
-    compare('Track', incoming.name, local, value, () => {
-      tracks[slot < 0 ? tracks.length : slot] = value;
-    });
-  }
+  const trackIds = mergeTracks(tracks, file.tracks, compare);
   return {
     additions, conflicts, trackIds, driverIds,
     commit() {

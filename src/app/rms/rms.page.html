@@ -30,6 +30,9 @@
       <ion-note slot="end" *ngIf="sessionTrack?.records?.overall as record">
         {{record.driver}} · {{record.time | time:'s.sss'}}
       </ion-note>
+      <ion-button *ngIf="mode == 'practice' && !trackLocked" slot="end" fill="clear" (click)="newTrack()">
+        {{'New track' | translate}}
+      </ion-button>
       <ion-button *ngIf="!trackLocked" routerLink="/settings/tracks" slot="end" fill="clear" [attr.aria-label]="'Tracks' | translate">
         <ion-icon slot="icon-only" name="settings-sharp"></ion-icon>
       </ion-button>

@@ -1,6 +1,7 @@
 import { Injectable, isDevMode } from '@angular/core';
 
 import { SettingsService } from './services/settings.service';
+import type { Tracks } from './services/tracks.service';
 import { DriverDirectory, DriverProfile } from './driver-directory';
 import { newId } from './rms/championship';
 import type { RaceRecord } from './rms/race-history.service';
@@ -263,7 +264,8 @@ export class AppSettings {
     return this.settings.set('tuning', value);
   }
 
-  importProfiles(changes: {drivers?: Driver[], driverNames?: string[], driverProfiles?: DriverProfile[], tuning?: TuningSettings}) {
+  importProfiles(changes: {drivers?: Driver[], driverNames?: string[], driverProfiles?: DriverProfile[],
+      tuning?: TuningSettings, tracks?: Tracks}) {
     return this.settings.setMany(changes);
   }
 

@@ -31,7 +31,7 @@
         <ion-select-option *ngIf="!configuring" value="">{{'None' | translate}}</ion-select-option>
         <ion-select-option *ngFor="let track of data.list" [value]="track.id">{{track.name}}</ion-select-option>
       </ion-select>
-      <ion-note *ngIf="configuring && !data.list.length">{{'Settings' | translate}} → {{'Tracks' | translate}} → {{'New track' | translate}}</ion-note>
+      <ion-button slot="end" fill="clear" [disabled]="starting" (click)="newTrack()">{{'New track' | translate}}</ion-button>
     </ion-item>
   </ng-container>
   <form [formGroup]="form" [hidden]="loading">

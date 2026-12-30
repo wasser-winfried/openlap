@@ -70,11 +70,15 @@
     <div class="ion-padding-horizontal">
       <input #file hidden type="file" accept=".json,application/json" (change)="readFile(file)">
       <ion-button size="small" fill="outline" [disabled]="busy || exporting" (click)="file.click()">
-        {{'Import championship' | translate}}
+        {{'Import championship' | translate}} JSON
+      </ion-button>
+      <ion-button *ngIf="championship && !creating" size="small"
+                  [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship()">
+        {{'Export championship' | translate}} JSON
       </ion-button>
       <ion-button *ngIf="championship && !creating" size="small" fill="outline"
-                  [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship()">
-        {{'Export championship' | translate}}
+                  [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship('csv')">
+        {{'Export championship' | translate}} CSV
       </ion-button>
     </div>
     <ion-item *ngIf="championship && !creating">
@@ -134,6 +138,12 @@
           </ion-select>
         </ion-item>
         <div class="ion-padding-horizontal">
+          <ion-button size="small" [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship('json', event)">
+            {{'Export' | translate}} · {{'Race Event' | translate}} JSON
+          </ion-button>
+          <ion-button size="small" fill="outline" [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship('csv', event)">
+            {{'Export' | translate}} · {{'Race Event' | translate}} CSV
+          </ion-button>
           <ng-container *ngIf="setup">
             <h3>{{setup.date | date:'mediumDate'}} · {{setup.track.name}}</h3>
             <p>{{(setup.fixed ? 'Fixed cars' : 'Flexible assignments') | translate}}

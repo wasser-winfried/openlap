@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AppSettings, defaultPresets } from '../app-settings';
-import { AppService, I18nToastService, LoggingService } from '../services';
+import { AppService, I18nToastService, LoggingService, TracksService } from '../services';
 import { canonical } from '../shared/canonical';
 import type { ProfileData, previewProfiles } from './profile-transfer';
 
@@ -13,43 +13,46 @@ import type { ProfileData, previewProfiles } from './profile-transfer';
 })
 export class ProfileTransferPage {
   readonly sections = [
-    {key: 'vehicles', label: 'Garage'}, {key: 'drivers', label: 'Drivers'}, {key: 'tuning', label: 'Tuning'}
+    {key: 'vehicles', label: 'Garage'}, {key: 'drivers', label: 'Drivers'}, {key: 'tracks', label: 'Tracks'},
+    {key: 'tuning', label: 'Tuning'}
   ] as const;
-  selected = {vehicles: true, drivers: true, tuning: true};
+  selected = {vehicles: true, drivers: true, tracks: true, tuning: true};
   busy = false;
   preview: ReturnType<typeof previewProfiles>;
   private before: ProfileData;
 
   constructor(private settings: AppSettings, private app: AppService, private translate: TranslateService,
-    private toast: I18nToastService, private logger: LoggingService) {}
+    private toast: I18nToastService, private logger: LoggingService, private tracks: TracksService) {}
 
   get keys() {
     return this.sections.map(s => s.key).filter(key => this.selected[key]);
   }
 
   private async snapshot(): Promise<ProfileData> {
-    const [saved, controllers, names, directory] = await Promise.all([
+    const [saved, controllers, names, directory, tracks] = await Promise.all([
       firstValueFrom(this.settings.getTuning()), firstValueFrom(this.settings.getDrivers()), this.settings.driverNames(),
-      firstValueFrom(this.settings.getDirectory())
+      firstValueFrom(this.settings.getDirectory()), firstValueFrom(this.tracks.tracks)
     ]);
     const {profiles, ...tuning} = saved;
     const assigned = controllers.slice(0, 6).map(d => d.name?.trim()).filter(Boolean);
     return {
       vehicles: profiles,
+      tracks: tracks.list,
       drivers: {controllers, names: [...new Set([...names, ...assigned])], profiles: directory.profiles},
       tuning: {...tuning, images: Array.from(tuning.images || [], image => image || ''),
         presets: tuning.presets ?? defaultPresets(key => this.translate.instant(key))}
     };
   }
 
-  async exportProfiles() {
+  async exportProfiles(format: 'json' | 'csv' = 'json') {
     this.busy = true;
     try {
       const {profileFile} = await import('./profile-transfer');
       const data = await this.snapshot();
       const selected = Object.fromEntries(this.keys.map(key => [key, data[key]]));
       const date = new Date().toISOString().replace(/[:.]/g, '-');
-      await this.app.exportFile(`profiles-${date}.openlap.json`, profileFile(selected));
+      const file = format == 'csv' ? (await import('./profile-csv')).profileCsv(selected) : profileFile(selected);
+      await this.app.exportFile(`profiles-${date}.openlap.${format}`, file);
     } catch (error) {
       this.logger.error('Exporting profiles', error);
       await this.toast.showLongCenter('Could not export profiles');
@@ -68,7 +71,7 @@ export class ProfileTransferPage {
     try {
       const {previewProfiles} = await import('./profile-transfer');
       this.before = await this.snapshot();
-      this.preview = previewProfiles(await file.text(), this.before, this.keys);
+      this.preview = previewProfiles(await file.text(), this.before, this.keys, /\.csv$/i.test(file.name));
     } catch (error) {
       this.cancel();
       this.logger.error('Reading profile file', error);
@@ -109,12 +112,14 @@ export class ProfileTransferPage {
       if (canonical(await this.snapshot()) != canonical(this.before)) {
         throw new Error('Profiles changed during preview');
       }
-      const {drivers, vehicles, tuning} = this.preview.commit();
+      const {drivers, vehicles, tuning, tracks} = this.preview.commit();
+      const currentTracks = await firstValueFrom(this.tracks.tracks);
       const driversChanged = canonical(drivers) != canonical(this.before.drivers);
       const tuningChanged = canonical(tuning) != canonical(this.before.tuning);
       const vehiclesChanged = canonical(vehicles) != canonical(this.before.vehicles);
       const current = await firstValueFrom(this.settings.getTuning());
       await this.settings.importProfiles({
+        ...(canonical(tracks) != canonical(this.before.tracks) ? {tracks: {...currentTracks, list: tracks}} : {}),
         ...(driversChanged ? {drivers: drivers.controllers, driverNames: drivers.names, driverProfiles: drivers.profiles} : {}),
         ...(vehiclesChanged || tuningChanged ? {tuning: {...(tuningChanged ? tuning : current), profiles: vehicles}} : {})
       });

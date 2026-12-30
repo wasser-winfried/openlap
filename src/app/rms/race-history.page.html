@@ -4,15 +4,19 @@
       <ion-back-button defaultHref="/"></ion-back-button>
     </ion-buttons>
     <ion-title>{{'Race history' | translate}}</ion-title>
+    <ion-buttons slot="end" *ngIf="records && !editing && !preview">
+      <input #file hidden type="file" accept=".json,application/json" (change)="readFile(file)">
+      <ion-button [disabled]="saving || exporting" (click)="file.click()">{{'Import' | translate}} JSON</ion-button>
+    </ion-buttons>
   </ion-toolbar>
-  <ion-toolbar *ngIf="records?.length && !editing">
+  <ion-toolbar *ngIf="records?.length && !editing && !preview && !saving">
     <ion-checkbox class="ion-margin-start" [checked]="selected.size == records.length"
                   [indeterminate]="selected.size > 0 && selected.size < records.length"
                   (ionChange)="selectAll($event.detail.checked)">{{'Select all' | translate}}</ion-checkbox>
     <ion-buttons slot="end">
-      <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('xlsx')">Excel</ion-button>
-      <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('csv')">CSV</ion-button>
       <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('json')">JSON</ion-button>
+      <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('csv')">CSV</ion-button>
+      <ion-button [disabled]="exporting || !selected.size" (click)="exportResults('xlsx')">Excel</ion-button>
       <ion-button color="danger" [disabled]="!selected.size" (click)="confirmDelete()"
                   [attr.aria-label]="'Delete' | translate">
         <ion-icon slot="icon-only" name="trash-sharp"></ion-icon>
@@ -22,8 +26,29 @@
 </ion-header>
 
 <ion-content>
-  <p *ngIf="records?.length == 0" class="ion-padding">{{'No saved sessions' | translate}}</p>
-  <ion-list>
+  <div *ngIf="preview" class="ion-padding">
+    <h2>{{'New' | translate}}: {{preview.additions.length}} · {{'Conflicts' | translate}}: {{preview.conflicts.length}}</h2>
+    <p *ngFor="let record of preview.additions">
+      {{modes[record.options.mode] | translate}} · {{record.startedAt | date:'medium'}} · {{record.track?.name || ('Unknown track' | translate)}}
+      <span *ngIf="record.event"> · {{record.event.championship}} / {{record.event.name}}</span>
+    </p>
+    <div *ngFor="let conflict of preview.conflicts">
+      <h3>{{modes[conflict.incoming.options.mode] | translate}} · {{conflict.incoming.startedAt | date:'medium'}}</h3>
+      <details *ngFor="let record of [conflict.local, conflict.incoming]; index as i">
+        <summary>{{(i ? 'File' : 'Local') | translate}} · {{record.savedAt | date:'medium'}}</summary>
+        <results-table [record]="record"></results-table>
+        <details><summary>JSON</summary><pre>{{record | json}}</pre></details>
+      </details>
+      <ion-select [label]="'Use' | translate" [(ngModel)]="conflict.choice" [disabled]="saving">
+        <ion-select-option value="local">{{'Local' | translate}}</ion-select-option>
+        <ion-select-option value="file">{{'File' | translate}}</ion-select-option>
+      </ion-select>
+    </div>
+    <ion-button fill="clear" [disabled]="saving" (click)="cancelImport()">{{'Cancel' | translate}}</ion-button>
+    <ion-button [disabled]="!canImport" (click)="importSessions()">{{'Import' | translate}}</ion-button>
+  </div>
+  <p *ngIf="!preview && records?.length == 0" class="ion-padding">{{'No saved sessions' | translate}}</p>
+  <ion-list *ngIf="!preview">
     <ion-item *ngIf="records?.length && !editing" button (click)="profiles()">
       <ion-label>{{'Driver profiles' | translate}} · {{'Head-to-head' | translate}}</ion-label>
     </ion-item>

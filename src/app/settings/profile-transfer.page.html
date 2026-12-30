@@ -10,19 +10,21 @@
   <ion-list *ngIf="!preview">
     <ion-item *ngFor="let section of sections">
       <ion-checkbox [(ngModel)]="selected[section.key]" [disabled]="busy">
-        {{section.label | translate}}
+        {{section.label | translate}}{{section.key == 'tuning' ? ' (JSON)' : ''}}
       </ion-checkbox>
     </ion-item>
     <div class="ion-padding">
-      <input #file hidden type="file" accept=".json,application/json" (change)="readFile(file)">
-      <ion-button [disabled]="busy || !keys.length" (click)="file.click()">{{'Import' | translate}} JSON</ion-button>
+      <input #file hidden type="file" accept=".json,.csv,application/json,text/csv" (change)="readFile(file)">
+      <ion-button fill="outline" [disabled]="busy || !keys.length" (click)="file.click()">{{'Import' | translate}} JSON / CSV</ion-button>
       <ion-button [disabled]="busy || !keys.length" (click)="exportProfiles()">{{'Export' | translate}} JSON</ion-button>
+      <ion-button fill="outline" [disabled]="busy || !(selected.drivers || selected.vehicles || selected.tracks)"
+                  (click)="exportProfiles('csv')">{{'Export' | translate}} CSV</ion-button>
     </div>
   </ion-list>
   <ion-list *ngIf="preview">
     <ion-item>
       <ion-label class="ion-text-wrap">
-        <h2>{{preview.exportedAt | date:'medium'}}</h2>
+        <h2>{{preview.exportedAt ? (preview.exportedAt | date:'medium') : 'CSV'}}</h2>
         <ng-container *ngFor="let section of sections">
           <ion-chip *ngIf="preview.included.includes(section.key)">{{section.label | translate}}</ion-chip>
         </ng-container>

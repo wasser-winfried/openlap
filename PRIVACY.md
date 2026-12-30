@@ -8,8 +8,10 @@ from our users, other than built in mechanisms that are present for
 all the mobile applications in their respective main distribution
 channels.
 
-Driver profiles are stored locally. Exporting drivers in Settings includes
-their previous names, nicknames, notes and archived profiles.
+Driver profiles are stored locally. Both Settings JSON and CSV exports of
+drivers include nicknames, notes and archived profiles. JSON also includes
+previous names and controller assignments. Settings track JSON includes
+lap record holders and dates; track CSV includes only IDs, names and lengths.
 Race history, including driver names and timing data, is stored locally
 on your device. You can delete sessions from Race history. Copying or
 exporting results makes this data available to the clipboard, downloaded

@@ -9,6 +9,8 @@ import { RaceHistoryService, RaceRecord } from './race-history.service';
 import { DriverProfilesComponent } from './driver-profiles.component';
 import { RaceAnalysisComponent } from './race-analysis.component';
 import { penaltyMs, resultsCsv, resultsJson } from './race-results';
+import type { previewSessions } from './championship-transfer';
+import type { Championship } from './championship';
 
 @Component({
   templateUrl: 'race-history.page.html',
@@ -19,6 +21,8 @@ export class RaceHistoryPage {
   editing: RaceRecord;
   saving = false;
   exporting = false;
+  preview: ReturnType<typeof previewSessions>;
+  private baseline: {championships: Championship[], records: RaceRecord[]};
   penaltyMs = penaltyMs;
   selected = new Set<string>();
   private subscription: Subscription;
@@ -62,6 +66,58 @@ export class RaceHistoryPage {
 
   ionViewWillLeave() {
     this.subscription.unsubscribe();
+    this.cancelImport();
+  }
+
+  async readFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    this.saving = true;
+    try {
+      const {previewSessions} = await import('./championship-transfer');
+      const text = await file.text();
+      const championships = await this.history.championships();
+      this.baseline = {championships, records: this.records};
+      this.preview = previewSessions(text, championships, this.records);
+    } catch (error) {
+      this.cancelImport();
+      this.logger.error('Reading race history', error);
+      await this.toast.showLongCenter('Invalid file or no selected data');
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  get canImport() {
+    return !this.saving && this.preview.conflicts.every(c => c.choice) &&
+      (this.preview.additions.length || this.preview.conflicts.some(c => c.choice == 'file'));
+  }
+
+  cancelImport() {
+    this.preview = null;
+    this.baseline = null;
+  }
+
+  async importSessions() {
+    if (!this.canImport) {
+      return;
+    }
+    this.saving = true;
+    try {
+      const {championships, records} = this.baseline;
+      await this.history.importChampionship(championships, records, championships, this.preview.commit());
+      this.selected.clear();
+      await this.toast.showShortCenter('Results saved');
+    } catch (error) {
+      this.logger.error('Importing race history', error);
+      await this.toast.showLongCenter('Could not save results');
+    } finally {
+      this.cancelImport();
+      this.saving = false;
+    }
   }
 
   editIncidents(record: RaceRecord) {

@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { canonical } from '../shared/canonical';
 
-import type { Championship, ChampionshipEvent } from './championship';
+import { Championship, ChampionshipEvent, eventStandings, seasonStandings } from './championship';
+import { csvText } from './race-results';
 import type { RaceRecord } from './race-history.service';
 import type { ProfileConflict } from '../settings/profile-transfer';
 import { DriverDirectory } from '../driver-directory';
@@ -67,6 +68,75 @@ const heat = z.strictObject({
 }).refine(record => unique(record.results.map(item => item.id)) && record.results.some(item => item.laps > 0) &&
   record.results.every((item, i) => item.position == i && (!record.options.countIncidents || item.incidents != null)));
 
+// History reports use one-based positions and include derived columns. Rebuild
+// the stored shape from the original crossings, not the report's calculations.
+const reportItem = z.looseObject({
+  id: count.max(7), controller: z.int().min(1).max(8), position: z.int().min(1).max(8),
+  penaltyMs: count.nullable(), lapTimes: z.array(z.unknown())
+}).refine(item => item.controller == item.id + 1)
+  .transform(({controller, position, penaltyMs, lapTimes, ...item}) => ({...item, position: position - 1}))
+  .pipe(result);
+const report = z.strictObject({
+  ...heat.shape, heat: count.positive(), qualifyingDriver: name.optional(), event: heat.shape.event.optional(),
+  options: z.strictObject({
+    ...options.shape, mode: z.enum(['race', 'practice', 'qualifying']),
+    sharedCar: z.strictObject({controller: count.max(5), car: name, drivers: z.array(name)}).optional()
+  }),
+  results: z.array(reportItem).min(1).max(8)
+}).refine(r => unique(r.results.map(i => i.id)) && unique(r.results.map(i => i.position)) &&
+  r.results.some(i => i.laps > 0) && (!r.options.countIncidents || r.results.every(i => i.incidents != null)) &&
+  (r.options.mode == 'race' ? !!(r.options.laps || r.options.time) && !r.qualifyingDriver &&
+    r.results.every((item, index) => item.position == index) : !r.event) &&
+  (r.options.mode == 'qualifying' || (!r.qualifyingDriver && !r.options.sharedCar)))
+  .transform(({heat, options, ...record}): RaceRecord => ({
+    ...record, options: {...options, pause: options.pause, slotmode: options.slotmode}
+  }));
+
+export function previewSessions(text: string, championships: Championship[], records: RaceRecord[]) {
+  const incoming = z.array(report).min(1).parse(JSON.parse(text));
+  if (!unique(incoming.map(r => r.id))) {
+    throw new Error('Duplicate session IDs');
+  }
+  const existing = new Map(records.map(r => [r.id, r]));
+  const events = new Map<string, RaceRecord['event']>();
+  for (const {event} of [...records, ...incoming]) {
+    if (event) {
+      const known = events.get(event.id);
+      if (known && canonical(known) != canonical(event)) {
+        throw new Error('Inconsistent Race Event references');
+      }
+      events.set(event.id, event);
+    }
+  }
+  const additions: RaceRecord[] = [];
+  const conflicts: {local: RaceRecord, incoming: RaceRecord, choice?: 'local' | 'file'}[] = [];
+  for (const race of incoming) {
+    const local = existing.get(race.id);
+    if (local && (local.startedAt != race.startedAt || local.options.mode != race.options.mode ||
+        canonical(local.event) != canonical(race.event))) {
+      throw new Error('Session identity collision');
+    }
+    if (race.event && championships.some(c => c.events.some(e => e.id == race.event.id &&
+        (c.name != race.event.championship || e.name != race.event.name)))) {
+      throw new Error('Race Event identity collision');
+    }
+    if (!local) {
+      additions.push(race);
+    } else if (canonical(local) != canonical(race)) {
+      conflicts.push({local, incoming: race});
+    }
+  }
+  return {
+    additions, conflicts,
+    commit() {
+      if (conflicts.some(c => !c.choice)) {
+        throw new Error('Unresolved session conflicts');
+      }
+      return [...additions, ...conflicts.filter(c => c.choice == 'file').map(c => c.incoming)];
+    }
+  };
+}
+
 function unique(values: (string | number)[]) {
   return new Set(values).size == values.length;
 }
@@ -89,6 +159,34 @@ const archive = z.strictObject({
     events.every(e => unique(e.bonuses.map(b => b.driver))) && unique(records.map(r => r.id)) &&
     records.every(r => r.event.championship == championship.name && names.get(r.event.id) == r.event.name);
 });
+
+export function championshipCsv(championship: Championship, records: RaceRecord[], eventId?: string) {
+  const rows = ['Championship;Event;Date;Track;Driver;FinishedRaces;Races;Position;TimeWithPenaltiesMs;BestLapMs;FastestLaps;FastestBonus;ManualBonus;EventPoints;ChampionshipPosition;ChampionshipPoints'];
+  const races = championship.events.map(event => records.filter(r => r.options.mode == 'race' && r.event?.id == event.id));
+  const results = championship.events.map((event, i) =>
+    eventStandings(event, races[i], championship.points, championship.fastestLapPoints));
+  const standings = new Map(seasonStandings(results, championship.bestN).map(row => [row.driver, row]));
+  championship.events.forEach((event, i) => {
+    if (eventId && event.id != eventId) {
+      return;
+    }
+    const tracks = new Set(races[i].map(r => r.track?.name).filter(Boolean));
+    if (event.setup) {
+      tracks.add(event.setup.track.name);
+    }
+    const prefix = [championship.name, event.name, event.setup?.date || '', [...tracks].join(', ')].map(csvText);
+    if (!results[i].length) {
+      rows.push([...prefix, ...Array(12).fill('')].join(';'));
+    }
+    for (const row of results[i]) {
+      const season = standings.get(row.driver);
+      rows.push([...prefix, csvText(row.driver), row.heats, races[i].length, row.position || '', row.position ? row.time : '',
+        Number.isFinite(row.best) ? row.best : '', row.fastestRaces.size, row.fastestBonus, row.bonus, row.points,
+        season?.position, season?.points].join(';'));
+    }
+  });
+  return new Blob(['\ufeff', rows.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+}
 
 export function championshipFile(championship: Championship, records: RaceRecord[], state?: ProfileState) {
   const ids = new Set(championship.events.map(e => e.id));
@@ -119,6 +217,11 @@ export function previewImport(text: string, championships: Championship[], recor
     state: ProfileState = {}, includeProfiles = true) {
   const file = archive.parse(JSON.parse(text));
   const incoming: Championship = file.championship;
+  const names = new Map(incoming.events.map(event => [event.id, event.name]));
+  if (records.some(({event}) => event && names.has(event.id) &&
+      (event.championship != incoming.name || event.name != names.get(event.id)))) {
+    throw new Error('Race history belongs to another Race Event');
+  }
   const races = file.records.map(source => ({...source, options: raceOptions(source.options)}));
   if (file.profiles) {
     checkReferences(incoming, races, file.profiles);
