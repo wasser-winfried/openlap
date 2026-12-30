@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { writeCatalog } from './write-catalog.mjs';
 import { setTimeout as wait } from 'node:timers/promises';
 import { catalog, mergeProducts } from '../src/app/tuning/catalog.ts';
 
@@ -69,22 +70,32 @@ async function addBarcode(product) {
 }
 
 for (const scale of ['124', '132']) {
+  console.log(`Loading Carrera ${scale} listings`);
   const url = new URL(`../src/assets/digital-${scale}.json`, import.meta.url);
   const previous = JSON.parse(await readFile(url, 'utf8')).map(({photo, ...product}) =>
     photo ? {...product, photos: [photo]} : product);
   const live = await catalog(scale);
+  if (scale == '132') {
+    const evolution = await catalog('evolution');
+    if (!evolution.length) {
+      throw new Error('Empty EVOLUTION catalog');
+    }
+    live.push(...evolution);
+  }
   if (!live.length || live.some(p => !p.model || !p.article)) {
     throw new Error(`Invalid DIGITAL ${scale} catalog`);
   }
-  if (scale == '132') {
-    await wait(20000);
-  }
-  const products = mergeProducts([...live, ...previous, ...historical.filter(p => p.series == 'DIGITAL ' + scale),
+  const included = p => p.series == 'DIGITAL ' + scale || (scale == '132' && p.series == 'EVOLUTION');
+  const products = mergeProducts([...live, ...previous.filter(included), ...historical.filter(included),
     ...await dealer(scale)]);
-  for (const product of products) {
-    await addBarcode(product);
+  if (!process.argv.includes('--skip-barcodes')) {
+    const missing = products.filter(p => !p.ean && p.sources?.some(s => s.startsWith('https://carrera-toys.com/products/')));
+    for (const [index, product] of missing.entries()) {
+      console.log(`Checking barcode ${index + 1}/${missing.length}: ${product.article}`);
+      await addBarcode(product);
+    }
   }
-  products.sort((a, b) => a.article.localeCompare(b.article));
-  await writeFile(url, JSON.stringify(products, null, 2) + '\n');
-  console.log(`DIGITAL ${scale}: ${products.length} cars`);
+  const combined = [...products, ...previous.filter(p => !included(p))];
+  await writeCatalog(url, combined);
+  console.log(`Carrera ${scale}: ${products.length} cars`);
 }
