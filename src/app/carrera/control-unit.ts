@@ -44,13 +44,21 @@ export class Settings {
   maxReconnectDelay = MAX_RECONNECT_DELAY;
 }
 
+interface TuningCommand {
+  id: number;
+  field: 'speed' | 'brake' | 'fuel';
+  value: number;
+}
+
 export class ControlUnit {
 
   private connection: Subject<ArrayBuffer>;
 
   private subscription: Subscription;
 
-  private requests = new Array<DataView>();
+  private requests = new Array<{frame: DataView, tuning?: TuningCommand}>();
+  private sent = new Subject<TuningCommand>();
+  readonly tuningSent = this.sent.asObservable();
 
   private data: Connectable<DataView>;
 
@@ -178,13 +186,13 @@ export class ControlUnit {
         filter(view => view.byteLength == 6 && view.toString(0, 1) == '0'),
         map(view => view.toString(1, 4))
       ));
-      this.requests.push(VERSION_COMMAND);
+      this.requests.push({frame: VERSION_COMMAND});
     }
     return this.version;
   }
 
   reset() {
-    this.requests.push(RESET_COMMAND);
+    this.requests.push({frame: RESET_COMMAND});
   }
 
   setLap(value: number) {
@@ -209,7 +217,7 @@ export class ControlUnit {
   }
 
   setMask(value: number) {
-    this.requests.push(DataView.from(':', value & 0xf, value >> 4));
+    this.requests.push({frame: DataView.from(':', value & 0xf, value >> 4)});
   }
 
   setSpeed(id: number, value: number) {
@@ -233,17 +241,22 @@ export class ControlUnit {
   }
 
   trigger(button: ControlUnitButton) {
-    this.requests.push(DataView.fromString('T' + String.fromCharCode(0x30 | button)));
+    this.requests.push({frame: DataView.fromString('T' + String.fromCharCode(0x30 | button))});
   }
 
   private set(address: number, id: number, value: number, repeat = 1) {
     const args = [address & 0x0f, (address >> 4) | (id << 1), value, repeat];
-    this.requests.push(DataView.from('J', ...args));
+    const fields = ['speed', 'brake', 'fuel'] as const;
+    const field = fields[address];
+    this.requests.push({frame: DataView.from('J', ...args), tuning: field ? {id, field, value} : undefined});
   }
 
   private poll() {
-    const request = this.requests.shift() || POLL_COMMAND;
-    this.connection.next(request.buffer);
+    const request = this.requests.shift();
+    this.connection.next((request?.frame ?? POLL_COMMAND).buffer);
+    if (request?.tuning) {
+      this.sent.next(request.tuning);
+    }
   }
 
   private getReconnectDelay(retryCount: number) {
