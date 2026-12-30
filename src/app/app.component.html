@@ -1,4 +1,5 @@
-<ion-app>
+<ion-app [attr.data-display]="display.mode()" [attr.data-density]="display.options().density"
+         [style.--display-scale]="display.options().scale / 100">
     <menu [cu]="cu | async"></menu>
     <ion-router-outlet main id="menu-content"></ion-router-outlet>
 </ion-app>

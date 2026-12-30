@@ -78,6 +78,16 @@ export class Connection {
   demoControlUnit = isDevMode();
 }
 
+export class DisplayOptions {
+  mode: 'auto' | 'mobile' | 'tablet' | 'desktop' | 'tv' = 'auto';
+  scale = 100;
+  density: 'auto' | 'compact' | 'normal' | 'spacious' = 'auto';
+  fit = true;
+  images: 'auto' | 'off' | 'small' | 'medium' | 'large' = 'auto';
+  hideControls: 'never' | 'auto' | 'always' = 'never';
+  fullscreen = false;
+}
+
 export class Options {
   leaderboard: 'classic' | 'compact' | 'compactPlus' | 'strategy' = 'compactPlus';
   leaderboardName: 'driver' | 'driverCar' | 'carDriver' | 'car' = 'driverCar';
@@ -292,6 +302,16 @@ export class AppSettings {
     return this.settings.observe('options').pipe(
       map(value => Object.assign(new Options(), value))
     );
+  }
+
+  getDisplay(): Observable<DisplayOptions> {
+    return this.settings.observe('display').pipe(
+      map(value => Object.assign(new DisplayOptions(), value))
+    );
+  }
+
+  setDisplay(value: DisplayOptions) {
+    return this.settings.set('display', value);
   }
 
   setOptions(value: Options) {

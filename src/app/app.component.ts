@@ -39,7 +39,7 @@ import { AppSettings } from './app-settings';
 import { Backend } from './backend';
 import { ControlUnit } from './carrera';
 import { MenuComponent } from './menu';
-import { AppService, ControlUnitService, I18nAlertService, I18nToastService, LoggingService, SpeechService } from './services';
+import { AppService, ControlUnitService, DisplayService, I18nAlertService, I18nToastService, LoggingService, SpeechService } from './services';
 
 const CONNECTION_TIMEOUT = 3000;
 
@@ -64,6 +64,7 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
 
   constructor(
     private app: AppService,
+    public display: DisplayService,
     public cu: ControlUnitService,
     @Inject(Backend) private backends: Backend[],
     private alert: I18nAlertService,
@@ -100,14 +101,12 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
       volumeMuteSharp,
       warningSharp,
     });
-    if (window.screen) {
+    if (display.native) {
       this.orientationListener = () => {
-        app.enableFullScreen(window.screen.orientation.type.startsWith('landscape'));
+        app.enableFullScreen(display.options().fullscreen || window.screen.orientation?.type.startsWith('landscape'));
       };
-      window.screen.orientation.addEventListener('change', this.orientationListener);
-      if (window.screen.orientation && window.screen.orientation.type) {
-        app.enableFullScreen(window.screen.orientation.type.startsWith('landscape'));
-      }
+      window.screen.orientation?.addEventListener('change', this.orientationListener);
+      this.subscription.add(this.settings.getDisplay().subscribe(() => this.orientationListener()));
     }
     app.keepAwake(true);
     translate.setDefaultLang('en');
@@ -133,7 +132,7 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (this.orientationListener) {
-      window.screen.orientation.removeEventListener('change', this.orientationListener);
+      window.screen.orientation?.removeEventListener('change', this.orientationListener);
     }
     if (this.stateSubscription) {
       this.stateSubscription.unsubscribe();

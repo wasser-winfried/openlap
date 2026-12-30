@@ -139,3 +139,68 @@ ion-content::part(scroll) {
   padding-left: var(--ion-safe-area-left);
   padding-right: var(--ion-safe-area-right);
 }
+
+ion-app {
+  --display-text: calc(clamp(16px, 1.1vw, 32px) * var(--display-scale, 1));
+  --board-scale: 0.94;
+  --tile-width: 17em;
+  --dashboard-columns: minmax(0, 1fr);
+  --row-padding: 0.16em;
+
+  &[data-display="mobile"] {
+    --tile-width: 100%;
+    --display-text: calc(16px * var(--display-scale));
+    --board-scale: 1;
+    --row-padding: 0.06em;
+  }
+  &[data-display="tablet"] {
+    --board-scale: 0.9;
+  }
+  &[data-display="tv"] {
+    --display-text: calc(clamp(20px, 1.65vw, 64px) * var(--display-scale));
+    --board-scale: 1;
+    --tile-width: 16em;
+  }
+  &[data-density="compact"] { --row-padding: 0.05em; }
+  &[data-density="normal"] { --row-padding: 0.16em; }
+  &[data-density="spacious"] { --row-padding: 0.33em; }
+
+  @media (min-width: 1100px) {
+    &[data-display="desktop"], &[data-display="tv"] {
+      --dashboard-columns: minmax(0, 2fr) minmax(0, 3fr);
+      ion-modal.wide-dialog {
+        --width: min(94vw, 100em);
+        --height: 88vh;
+        font-size: var(--display-text);
+      }
+    }
+  }
+}
+
+.dashboard, .break-grid {
+  display: grid;
+  grid-template-columns: var(--dashboard-columns);
+  gap: 1em;
+  font-size: var(--display-text);
+  overflow-wrap: anywhere;
+  > * {
+    min-width: 0;
+  }
+}
+
+.break-grid {
+  align-items: center;
+  p { margin: 0.4em 0; }
+}
+
+race-break {
+  display: block;
+  h2 {
+    font-size: clamp(1.25em, 3vw, 2.5em);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+race-title ion-title {
+  font-size: max(18px, var(--display-text));
+}
