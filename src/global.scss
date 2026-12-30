@@ -143,23 +143,30 @@ ion-content::part(scroll) {
 ion-app {
   --display-text: calc(clamp(16px, 1.1vw, 32px) * var(--display-scale, 1));
   --board-scale: 0.94;
-  --tile-width: 17em;
+  --tile-columns: 5;
+  --tile-rows: 4;
   --dashboard-columns: minmax(0, 1fr);
   --row-padding: 0.16em;
 
   &[data-display="mobile"] {
-    --tile-width: 100%;
+    --tile-columns: 2;
+    --tile-rows: 2;
     --display-text: calc(16px * var(--display-scale));
     --board-scale: 1;
     --row-padding: 0.06em;
   }
   &[data-display="tablet"] {
+    --tile-columns: 3;
+    --tile-rows: 3;
     --board-scale: 0.9;
   }
   &[data-display="tv"] {
     --display-text: calc(clamp(20px, 1.65vw, 64px) * var(--display-scale));
     --board-scale: 1;
-    --tile-width: 16em;
+  }
+  @media (min-width: 3200px) {
+    --tile-columns: 8;
+    --tile-rows: 6;
   }
   &[data-density="compact"] { --row-padding: 0.05em; }
   &[data-density="normal"] { --row-padding: 0.16em; }

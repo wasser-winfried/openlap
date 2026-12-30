@@ -1,7 +1,10 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/"></ion-back-button>
+      <ion-button *ngIf="draft && (editing || tab != 'details'); else back" [disabled]="busy" (click)="cancelEdit()">
+        {{'Overview' | translate}}
+      </ion-button>
+      <ng-template #back><ion-back-button defaultHref="/"></ion-back-button></ng-template>
     </ion-buttons>
     <ion-title>
       <span translate>Drivers</span>
@@ -12,7 +15,7 @@
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
-  <ion-toolbar>
+  <ion-toolbar *ngIf="editing && draft?.id">
     <ion-segment [(ngModel)]="tab" [disabled]="busy" scrollable>
       <ion-segment-button value="details">{{'Details' | translate}}</ion-segment-button>
       <ion-segment-button value="statistics">{{'Statistics' | translate}}</ion-segment-button>
@@ -24,15 +27,18 @@
 
 <ion-content>
   <ng-container *ngIf="draft && tab != 'controllers'">
-    <ng-container *ngIf="tab == 'details' && !editing">
+    <div class="profile-overview" *ngIf="tab == 'details' && !editing">
       <ion-item lines="none">
         <ion-label>{{'Driver profiles' | translate}} · {{profiles.length}}</ion-label>
+        <ion-button *ngIf="!profiles.length" slot="end" fill="clear" (click)="tab = 'controllers'">
+          {{'Controllers' | translate}}
+        </ion-button>
         <ion-button slot="end" [disabled]="busy" (click)="edit()">
           <ion-icon slot="start" name="add"></ion-icon>{{'New' | translate}}
         </ion-button>
       </ion-item>
-      <div class="profiles ion-padding">
-        <button type="button" class="profile" *ngFor="let profile of profiles"
+      <div class="profiles">
+        <button type="button" class="profile" *ngFor="let profile of profiles | sortTiles" [title]="profile.name"
                 [style.border-inline-start-color]="profile.color || '#ffffff'"
                 [disabled]="busy" (click)="edit(profile.id)">
           <span class="identity">
@@ -49,7 +55,7 @@
           <ng-template #empty><span>{{'Races' | translate}}: 0</span></ng-template>
         </button>
       </div>
-    </ng-container>
+    </div>
     <ion-item *ngIf="tab == 'history' || tab == 'statistics'">
       <ion-select [value]="tab == 'statistics' && allDrivers ? '' : draft.id" [label]="'Driver' | translate"
                   (ionChange)="$event.detail.value ? select($event.detail.value) : allDrivers = true"

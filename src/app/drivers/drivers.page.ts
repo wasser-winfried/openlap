@@ -130,6 +130,7 @@ export class DriversPage implements OnDestroy, OnInit {
   }
 
   cancelEdit() {
+    this.tab = 'details';
     this.select(this.draft.id || this.profiles[0]?.id);
     this.editing = false;
   }

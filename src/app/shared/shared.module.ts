@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CheckerboardComponent } from './checkerboard.component';
 import { GaugeComponent } from './gauge.component';
 import { OutlineComponent } from './outline.component';
+import { SortTilesPipe } from './sort-tiles.pipe';
 import { TargetDirective } from './target.directive';
 import { TimePipe } from './time.pipe';
 import { StatsTableComponent } from './stats-table.component';
@@ -15,6 +16,7 @@ import { StatsTableComponent } from './stats-table.component';
     CheckerboardComponent,
     GaugeComponent,
     OutlineComponent,
+    SortTilesPipe,
     TargetDirective,
     StatsTableComponent,
     TimePipe
@@ -23,6 +25,7 @@ import { StatsTableComponent } from './stats-table.component';
     CheckerboardComponent,
     GaugeComponent,
     OutlineComponent,
+    SortTilesPipe,
     TargetDirective,
     StatsTableComponent,
     TimePipe,
