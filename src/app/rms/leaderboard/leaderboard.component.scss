@@ -43,8 +43,10 @@ leaderboard-lap {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
-    column-gap: 0.15em;
     width: 100%;
+    &:not(.compact) {
+        column-gap: 0.15em;
+    }
 }
 .row.odd, .telemetry.odd {
     background-color: var(--ion-color-step-100);

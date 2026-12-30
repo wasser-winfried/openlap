@@ -1,10 +1,10 @@
 <ng-container *ngIf="fields as columns">
 <leaderboard-head class="row" [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
-                  [extended]="extended" [fields]="columns" [pos]="true"></leaderboard-head>
+                  [class.compact]="compact" [extended]="extended" [fields]="columns" [pos]="true"></leaderboard-head>
 <ng-container *ngFor="let item of items; odd as isOddRow; trackBy: controllerId">
     <leaderboard-item class="row" (click)="showDetails(item)"
                       [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
-                      [extended]="extended" [clock]="clock"
+                      [class.compact]="compact" [compact]="compact" [extended]="extended" [clock]="clock"
                       [nameMode]="nameMode" [car]="carLabel(item, compactIdentity)" [image]="image(item)"
                       [ngClass]="isOddRow ? 'odd' : 'even'"
                       [fields]="columns" [item]="item" [ranked]="ranked" [best]="best">
@@ -13,6 +13,12 @@
          [ngClass]="isOddRow ? 'odd' : 'even'" (click)="showDetails(item)">
         <ng-container *ngTemplateOutlet="stats; context: {$implicit: item, full: view == 'strategy'}"></ng-container>
     </div>
+    <ng-container *ngIf="!compact">
+        <ng-container *ngTemplateOutlet="incidents; context: {$implicit: item}"></ng-container>
+    </ng-container>
+</ng-container>
+</ng-container>
+<ng-template #incidents let-item>
     <div class="race-info" *ngIf="item.incidents != null">
         <ion-buttons>
             {{'Incidents' | translate}}
@@ -23,8 +29,7 @@
                         (click)="incidentChange.emit({id: item.id, delta: 1})">+</ion-button>
         </ion-buttons>
     </div>
-</ng-container>
-</ng-container>
+</ng-template>
 <ion-modal [isOpen]="detail != null" (willDismiss)="onWillDismissDetails($event)">
     <!-- FIXME: ng-template necessary? -->
     <ng-template>
@@ -44,7 +49,10 @@
             </ion-toolbar>
         </ion-header>
         <ion-content class="ion-padding">
-            <div class="telemetry" *ngIf="detail">
+            <ng-container *ngIf="compact && detail">
+                <ng-container *ngTemplateOutlet="incidents; context: {$implicit: detail}"></ng-container>
+            </ng-container>
+            <div class="telemetry" *ngIf="detail && !compact">
                 <img *ngIf="image(detail) as src" referrerpolicy="no-referrer" [src]="src" [alt]="detail.car || detail.driver.name">
                 <span>{{'Controller' | translate}} {{detail.id + 1}}</span>
                 <span *ngIf="detail.car">{{carLabel(detail)}}</span>
@@ -53,10 +61,10 @@
                     PIT {{i + 1}}: {{duration | time:'s.sss'}} s
                 </span>
             </div>
-            <leaderboard-head class="row" [fields]="detailFields"></leaderboard-head>
+            <leaderboard-head class="row" [class.compact]="compact" [fields]="detailFields"></leaderboard-head>
             <leaderboard-lap class="row" *ngFor="let times of detail?.laptimes; odd as isOddRow; index as i; count as n"
                              [ngClass]="isOddRow ? 'odd' : 'even'" 
-                             [lap]="n - i"
+                             [class.compact]="compact" [lap]="n - i"
                              [item]="detail"
                              [times]="times"
                              [best]="best"

@@ -79,7 +79,7 @@ export class Connection {
 }
 
 export class Options {
-  leaderboard: 'classic' | 'compact' | 'strategy' = 'classic';
+  leaderboard: 'classic' | 'compact' | 'compactPlus' | 'strategy' = 'compactPlus';
   leaderboardName: 'driver' | 'driverCar' | 'carDriver' | 'car' = 'driverCar';
   cumode = true;
   debug = isDevMode();

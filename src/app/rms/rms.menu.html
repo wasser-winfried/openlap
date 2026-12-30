@@ -4,10 +4,11 @@
                 (ionChange)="setView($event.detail.value)" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
       <ion-select-option value="classic">{{'Classic' | translate}}</ion-select-option>
       <ion-select-option value="compact">{{'Compact' | translate}}</ion-select-option>
+      <ion-select-option value="compactPlus">{{'Compact' | translate}}+</ion-select-option>
       <ion-select-option value="strategy">{{'Strategy' | translate}}</ion-select-option>
     </ion-select>
   </ion-item>
-  <ion-item>
+  <ion-item *ngIf="options.leaderboard != 'compact'">
     <ion-select [label]="'Show' | translate" [value]="options.leaderboardName"
                 (ionChange)="setName($event.detail.value)" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
       <ion-select-option value="driver">{{'Driver only' | translate}}</ion-select-option>

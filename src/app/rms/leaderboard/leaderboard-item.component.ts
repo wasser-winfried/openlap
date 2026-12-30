@@ -16,6 +16,7 @@ import { LeaderboardItem } from './leaderboard.component';
 export class LeaderboardItemComponent {
   @Input() fields: string[];
   @Input() extended = false;
+  @Input() compact = false;
   @Input() clock: Observable<number>;
   @Input() item: LeaderboardItem;
   @Input() nameMode: Options['leaderboardName'];

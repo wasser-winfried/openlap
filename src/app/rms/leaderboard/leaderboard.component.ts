@@ -103,7 +103,11 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   get extended() {
-    return this.view == 'compact' || this.view == 'strategy';
+    return this.view == 'compactPlus' || this.view == 'strategy';
+  }
+
+  get compact() {
+    return this.view == 'compact';
   }
 
   showStrategy(item: LeaderboardItem) {
@@ -150,7 +154,7 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   get fields() {
-    const vehicles = this.nameMode != 'driver' && this.items?.some(item => item.car || this.image(item));
+    const vehicles = !this.compact && this.nameMode != 'driver' && this.items?.some(item => item.car || this.image(item));
     const identity = vehicles ? ['controller', 'identity'] :
       this.compactIdentity ? ['code'] : ['number', 'name'];
     if (this.view == 'strategy') {
@@ -159,7 +163,7 @@ export class LeaderboardComponent implements OnDestroy {
     }
     const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.sectors ? 1 : 0];
     const fields = [...identity, ...f.split(/\s+/)];
-    if (this.view == 'compact' && !fields.includes('bestlap')) {
+    if (this.view == 'compactPlus' && !fields.includes('bestlap')) {
       fields.splice(fields.indexOf('time') + 1, 0, 'bestlap');
     }
     return fields;
