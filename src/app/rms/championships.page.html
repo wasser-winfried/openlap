@@ -160,6 +160,7 @@
             <ion-select-option *ngFor="let entry of championship.events" [value]="entry">{{entry.name}}</ion-select-option>
           </ion-select>
         </ion-item>
+        <div class="dashboard">
         <div class="ion-padding-horizontal">
           <ion-button size="small" [disabled]="busy || exporting || settingsChanged" (click)="exportChampionship('json', event)">
             {{'Export' | translate}} · {{'Race Event' | translate}} JSON
@@ -243,6 +244,7 @@
             </details>
           </details>
         </div>
+        <div class="ion-padding-horizontal">
         <stats-table *ngIf="results.length" #eventTable [rows]="results"
                      [caption]="('Race Event' | translate) + ' · ' + ('Results' | translate) +
                        (event.state != 'final' ? ' · ' + ('Provisional' | translate) : '')"
@@ -280,6 +282,8 @@
             </tr>
           </tbody>
         </stats-table>
+        </div>
+        </div>
         <ion-list-header *ngIf="statistics.length">{{'Championship statistics by track' | translate}}</ion-list-header>
         <ng-template #lapStats let-row>
           <td>{{row.runs}}</td><td>{{row.laps}}</td><td>{{row.incidents}}</td>

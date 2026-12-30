@@ -1,6 +1,7 @@
 stats-table {
   display: block;
   min-width: 0;
+  font-size: var(--display-text);
   margin: 1em 0;
 
   > div {
@@ -23,7 +24,7 @@ stats-table {
   }
 
   th, td {
-    padding: 0.65em 0.8em;
+    padding: calc(0.45em + var(--row-padding)) clamp(0.4em, 1vw, 0.8em);
     border-bottom: 1px solid var(--ion-color-step-150);
   }
 
