@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/settings"></ion-back-button></ion-buttons>
+    <ion-title>{{'Import' | translate}} / {{'Export' | translate}}</ion-title>
+  </ion-toolbar>
+  <ion-progress-bar *ngIf="busy" type="indeterminate"></ion-progress-bar>
+</ion-header>
+
+<ion-content>
+  <ion-list *ngIf="!preview">
+    <ion-item *ngFor="let section of sections">
+      <ion-checkbox [(ngModel)]="selected[section.key]" [disabled]="busy">
+        {{section.label | translate}}
+      </ion-checkbox>
+    </ion-item>
+    <div class="ion-padding">
+      <input #file hidden type="file" accept=".json,application/json" (change)="readFile(file)">
+      <ion-button [disabled]="busy || !keys.length" (click)="file.click()">{{'Import' | translate}} JSON</ion-button>
+      <ion-button [disabled]="busy || !keys.length" (click)="exportProfiles()">{{'Export' | translate}} JSON</ion-button>
+    </div>
+  </ion-list>
+  <ion-list *ngIf="preview">
+    <ion-item>
+      <ion-label class="ion-text-wrap">
+        <h2>{{preview.exportedAt | date:'medium'}}</h2>
+        <ng-container *ngFor="let section of sections">
+          <ion-chip *ngIf="preview.included.includes(section.key)">{{section.label | translate}}</ion-chip>
+        </ng-container>
+        <p>{{'New' | translate}}: {{preview.additions.length}} · {{'Conflicts' | translate}}: {{preview.conflicts.length}}</p>
+        <p *ngFor="let item of preview.additions">{{item.label | translate}} · {{item.detail}}</p>
+      </ion-label>
+    </ion-item>
+    <ion-item *ngFor="let conflict of preview.conflicts">
+      <ion-label class="ion-text-wrap">
+        <h2>{{conflict.label | translate}} {{conflict.detail}}</h2>
+        <ng-container *ngFor="let value of [conflict.local, conflict.incoming]; let i = index">
+          <p>{{(i ? 'File' : 'Local') | translate}}: {{describe(value)}}</p>
+          <ion-thumbnail *ngIf="localImage(value) as src"><img [src]="src" alt=""></ion-thumbnail>
+        </ng-container>
+        <ion-select [label]="'Use' | translate" [(ngModel)]="conflict.choice" [disabled]="busy">
+          <ion-select-option value="local">{{'Local' | translate}}</ion-select-option>
+          <ion-select-option value="file">{{'File' | translate}}</ion-select-option>
+        </ion-select>
+      </ion-label>
+    </ion-item>
+    <div class="ion-padding">
+      <ion-button fill="clear" [disabled]="busy" (click)="cancel()">{{'Cancel' | translate}}</ion-button>
+      <ion-button [disabled]="!canImport" (click)="importProfiles()">{{'Import' | translate}}</ion-button>
+    </div>
+  </ion-list>
+</ion-content>

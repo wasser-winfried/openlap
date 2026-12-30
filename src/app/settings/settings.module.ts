@@ -16,6 +16,7 @@ import { LoggingMenu } from './logging.menu';
 import { LoggingPage } from './logging.page';
 import { NotificationsPage } from './notifications.page';
 import { ProtocolPage } from './protocol.page';
+import { ProfileTransferPage } from './profile-transfer.page';
 import { SettingsPage } from './settings.page';
 import { TracksPage } from './tracks.page';
 import { VoicePage } from './voice.page';
@@ -24,6 +25,10 @@ const routes: Routes = [
   {
     path: '',
     component: SettingsPage
+  },
+  {
+    path: 'profiles',
+    component: ProfileTransferPage
   },
   {
     path: 'tracks',
@@ -74,6 +79,7 @@ const routes: Routes = [
     LoggingPage,
     NotificationsPage,
     ProtocolPage,
+    ProfileTransferPage,
     TracksPage,
     VoicePage,
     SettingsPage
