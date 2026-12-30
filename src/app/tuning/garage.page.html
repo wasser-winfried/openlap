@@ -95,25 +95,30 @@
       </ion-item>
       <ion-note *ngIf="draft.name.trim() && !validName" class="ion-padding" color="warning">{{'Name already used' | translate}}</ion-note>
       <ion-item>
-        <ion-select [(ngModel)]="scale" [disabled]="busy" (ionChange)="matches = undefined" aria-label="Carrera DIGITAL">
-          <ion-select-option value="132">DIGITAL 132</ion-select-option>
-          <ion-select-option value="124">DIGITAL 124</ion-select-option>
-        </ion-select>
-        <ion-input class="ion-margin-start" [(ngModel)]="query" [disabled]="busy" (ionInput)="matches = undefined"
+        <ion-input [(ngModel)]="query" [disabled]="busy" (ionInput)="matches = undefined"
                    [placeholder]="'Model' | translate" [attr.aria-label]="'Model' | translate"></ion-input>
         <ion-button [disabled]="busy || !query.trim()" (click)="search()">{{'Search' | translate}}</ion-button>
       </ion-item>
       <ion-item lines="none">
         <ion-note>{{'Model' | translate}} · {{'Team or driver' | translate}} · # · {{'Article number' | translate}} · EAN</ion-note>
       </ion-item>
-      <ion-item *ngIf="matches && fallback"><ion-note>{{'Using local catalog' | translate}}</ion-note></ion-item>
-      <ion-item *ngIf="matches?.length == 0">{{'No results' | translate}}</ion-item>
+      <ng-container *ngIf="matches">
+        <ion-item *ngFor="let warning of index.warnings">
+          <ion-note>{{warning.source | translate}} · {{warning.message | translate}}</ion-note>
+        </ion-item>
+      </ng-container>
+      <ion-item *ngIf="query.trim()">
+        <catalog-links [query]="query"></catalog-links>
+      </ion-item>
+      <ion-item *ngIf="similar"><ion-note color="warning">{{'Similar models only. Your racing number will be kept.' | translate}}</ion-note></ion-item>
+      <ion-item *ngIf="matches?.length == 0 && index.cars.length">{{'No results' | translate}}</ion-item>
       <ion-item button *ngFor="let p of matches" [disabled]="busy" (click)="importProduct(p)">
         <ion-thumbnail slot="start" *ngIf="p.photos?.length">
           <img #preview loading="lazy" referrerpolicy="no-referrer" [src]="p.photos[0]" (error)="nextPreview(preview, p.photos)" alt="">
         </ion-thumbnail>
         <ion-label class="ion-text-wrap">{{p.model}}
-          <p>{{p.series}} · {{p.scale}} · {{p.article}}</p>
+          <p>{{p.manufacturer}} <span *ngIf="p.series != p.manufacturer">{{p.series}}</span>
+            · {{p.scale}} · {{p.article || ('Assumed model' | translate)}} <span *ngIf="p.racingNumber">#{{p.racingNumber}}</span></p>
           <p *ngIf="p.ean">EAN {{p.ean}}</p>
         </ion-label>
         <ion-note slot="end">{{'Load' | translate}}</ion-note>
@@ -126,6 +131,8 @@
           <ion-select-option value="">{{'None' | translate}}</ion-select-option>
           <ion-select-option value="DIGITAL 132">DIGITAL 132</ion-select-option>
           <ion-select-option value="DIGITAL 124">DIGITAL 124</ion-select-option>
+          <ion-select-option *ngIf="draft.series && draft.series != 'DIGITAL 124' && draft.series != 'DIGITAL 132'"
+                             [value]="draft.series">{{draft.series}}</ion-select-option>
         </ion-select>
       </ion-item>
       <ion-item *ngFor="let source of draft.sources" [href]="source" target="_blank" rel="noopener noreferrer">

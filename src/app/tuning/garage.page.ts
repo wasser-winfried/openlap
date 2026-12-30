@@ -6,7 +6,7 @@ import { AppSettings, defaultTuning, TuningSettings, Vehicle } from '../app-sett
 import { GarageService, I18nAlertService, I18nToastService, LoggingService } from '../services';
 import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { carImage } from './car-image';
-import { catalog, mergeProducts, Product, searchProducts } from './catalog';
+import { loadVehicleCatalog, matchingDetails, Product, requestedNumber, searchProducts } from './catalog';
 import { vehicleHistory } from './vehicle-history';
 import { vehicleCode, vehicleCodeLength, vehicleCodes } from '../vehicle-codes';
 
@@ -39,10 +39,8 @@ export class GaragePage {
     {key: 'scale', label: 'Scale'}, {key: 'article', label: 'Article number'},
     {key: 'ean', label: 'EAN'}, {key: 'decoder', label: 'Decoder'}
   ] as const;
-  scale: '132' | '124' = '132';
   query = '';
-  private catalogs = new Map<string, {cars: Product[], fallback: boolean}>();
-  fallback = false;
+  index?: Awaited<ReturnType<typeof loadVehicleCatalog>>;
   matches: Product[];
   busy = false;
 
@@ -80,7 +78,6 @@ export class GaragePage {
     this.selected = profile?.name || '';
     this.usedCodes = new Set(this.profiles.filter(car => car.name != this.selected).map(car => car.code));
     this.draft = profile ? {...profile} : {name: '', values: defaultTuning(this.tuning)};
-    this.scale = profile?.series == 'DIGITAL 124' ? '124' : '132';
     this.history = this.records && vehicleHistory(this.records, this.selected);
     this.matches = undefined;
   }
@@ -91,14 +88,6 @@ export class GaragePage {
 
   sourceName(url: string) {
     return new URL(url).hostname.replace(/^www\./, '');
-  }
-
-  private async localCatalog(scale: string): Promise<Product[]> {
-    const response = await fetch(`assets/digital-${scale}.json`);
-    if (!response.ok) {
-      throw new Error(`Local catalog: ${response.status}`);
-    }
-    return response.json();
   }
 
   get automaticCode() {
@@ -184,42 +173,29 @@ export class GaragePage {
     this.busy = true;
     this.matches = undefined;
     try {
-      const scale = this.scale;
-      let index = this.catalogs.get(scale);
-      if (!index) {
-        const [live, local] = await Promise.allSettled([catalog(scale), this.localCatalog(scale)]);
-        const products: Product[] = [];
-        for (const result of [live, local]) {
-          if (result.status == 'fulfilled') {
-            products.push(...result.value);
-          } else {
-            this.logger.warn('Catalog source unavailable', result.reason);
-          }
-        }
-        if (!products.length) {
-          throw new Error('No catalog entries available');
-        }
-        index = {cars: mergeProducts(products), fallback: live.status == 'rejected' || !live.value.length};
-        if (local.status == 'fulfilled') {
-          this.catalogs.set(scale, index);
-        } else {
-          this.toast.showLongCenter('Local catalog unavailable');
-        }
+      if (!this.index?.complete) {
+        this.index = await loadVehicleCatalog(this.logger);
       }
-      this.fallback = index.fallback;
-      this.matches = searchProducts(index.cars, this.query);
+      this.matches = searchProducts(this.index.cars, this.query);
     } catch (error) {
-      this.logger.error('Searching Carrera catalog', error);
+      this.logger.error('Searching vehicle catalog', error);
       this.toast.showLongCenter('Catalog unavailable');
     } finally {
       this.busy = false;
     }
   }
 
+  get similar() {
+    const number = requestedNumber(this.query);
+    return number && this.matches?.length && this.matches[0].racingNumber != number;
+  }
+
   async importProduct(product: Product) {
-    Object.assign(this.draft, {ean: undefined, sources: undefined, photos: undefined}, product);
+    const details = matchingDetails(product, requestedNumber(this.query));
+    Object.assign(this.draft, {ean: undefined, article: undefined, team: undefined, racingNumber: undefined,
+      sources: undefined, photos: undefined}, details);
     if (!this.selected) {
-      this.draft.name = product.model;
+      this.draft.name = this.similar ? this.query.trim() : product.model;
     }
     this.matches = undefined;
     if (product.photos?.length) {

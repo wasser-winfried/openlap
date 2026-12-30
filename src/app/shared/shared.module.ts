@@ -1,6 +1,8 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IonicModule } from '@ionic/angular';
 import { CarPhotoDirective } from './car-photo.directive';
+import { CatalogLinksComponent } from './catalog-links.component';
 
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -15,6 +17,7 @@ import { StatsTableComponent } from './stats-table.component';
 @NgModule({
   declarations: [
     CarPhotoDirective,
+    CatalogLinksComponent,
     CheckerboardComponent,
     GaugeComponent,
     OutlineComponent,
@@ -25,6 +28,7 @@ import { StatsTableComponent } from './stats-table.component';
   ],
   exports: [
     CarPhotoDirective,
+    CatalogLinksComponent,
     CheckerboardComponent,
     GaugeComponent,
     OutlineComponent,
@@ -35,6 +39,7 @@ import { StatsTableComponent } from './stats-table.component';
     TranslateModule
   ],
   imports: [
+    IonicModule,
     CommonModule,
     TranslateModule
   ]
