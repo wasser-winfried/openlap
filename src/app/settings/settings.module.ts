@@ -33,7 +33,17 @@ const routes: Routes = [
   {
     path: 'track-transfer',
     component: ProfileTransferPage,
-    data: {tracksOnly: true}
+    data: {section: 'tracks'}
+  },
+  {
+    path: 'garage-transfer',
+    component: ProfileTransferPage,
+    data: {section: 'vehicles'}
+  },
+  {
+    path: 'driver-transfer',
+    component: ProfileTransferPage,
+    data: {section: 'drivers'}
   },
   {
     path: 'profiles',

@@ -1,6 +1,6 @@
 <ion-header>
   <ion-toolbar>
-    <ion-buttons slot="start">    <ion-back-button [defaultHref]="tracksOnly ? '/tracks' : '/settings'"></ion-back-button></ion-buttons>
+    <ion-buttons slot="start"><ion-back-button [defaultHref]="backHref"></ion-back-button></ion-buttons>
     <ion-title>{{'Import' | translate}} / {{'Export' | translate}}</ion-title>
   </ion-toolbar>
   <ion-progress-bar *ngIf="busy" type="indeterminate"></ion-progress-bar>
@@ -8,10 +8,10 @@
 
 <ion-content>
   <ion-list *ngIf="!preview">
-    <ion-item *ngFor="let section of sections">
-      <ion-label *ngIf="tracksOnly">{{section.label | translate}}</ion-label>
-      <ion-checkbox *ngIf="!tracksOnly" [(ngModel)]="selected[section.key]" [disabled]="busy">
-        {{section.label | translate}}{{section.key == 'tuning' ? ' (JSON)' : ''}}
+    <ion-item *ngFor="let item of sections">
+      <ion-label *ngIf="section">{{item.label | translate}}</ion-label>
+      <ion-checkbox *ngIf="!section" [(ngModel)]="selected[item.key]" [disabled]="busy">
+        {{item.label | translate}}{{item.key == 'tuning' ? ' (JSON)' : ''}}
       </ion-checkbox>
     </ion-item>
     <div class="ion-padding">

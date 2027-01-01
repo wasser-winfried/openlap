@@ -7,6 +7,9 @@
       <ng-template #back><ion-back-button defaultHref="/"></ion-back-button></ng-template>
     </ion-buttons>
     <ion-title>{{'Garage' | translate}}</ion-title>
+    <ion-buttons slot="end" *ngIf="tab == 'Details' && !editing">
+      <ion-button [disabled]="busy" routerLink="/settings/garage-transfer">{{'Import' | translate}} / {{'Export' | translate}}</ion-button>
+    </ion-buttons>
     <ion-buttons slot="end" *ngIf="tab == 'Details' && editing">
       <ion-button [disabled]="busy || !draft || !valid" (click)="save()">{{'Save' | translate}}</ion-button>
     </ion-buttons>

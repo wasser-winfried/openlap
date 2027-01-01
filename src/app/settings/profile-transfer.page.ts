@@ -14,12 +14,14 @@ import type { ProfileData, previewProfiles } from './profile-transfer';
   standalone: false
 })
 export class ProfileTransferPage {
-  readonly tracksOnly = !!this.route.snapshot.data['tracksOnly'];
+  readonly section: 'tracks' | 'vehicles' | 'drivers' | undefined = this.route.snapshot.data['section'];
+  readonly backHref = (this.section == 'vehicles' ? '/garage' : this.section && '/' + this.section) || '/settings';
   readonly sections = ([
     {key: 'vehicles', label: 'Garage'}, {key: 'drivers', label: 'Drivers'}, {key: 'tracks', label: 'Tracks'},
     {key: 'tuning', label: 'Tuning'}
-  ] as const).filter(section => !this.tracksOnly || section.key == 'tracks');
-  selected = {vehicles: !this.tracksOnly, drivers: !this.tracksOnly, tracks: true, tuning: !this.tracksOnly};
+  ] as const).filter(section => !this.section || section.key == this.section);
+  selected = {vehicles: !this.section || this.section == 'vehicles', drivers: !this.section || this.section == 'drivers',
+    tracks: !this.section || this.section == 'tracks', tuning: !this.section};
   busy = false;
   preview: ReturnType<typeof previewProfiles>;
   private before: ProfileData;
@@ -56,7 +58,8 @@ export class ProfileTransferPage {
       const selected = Object.fromEntries(this.keys.map(key => [key, data[key]]));
       const date = new Date().toISOString().replace(/[:.]/g, '-');
       const file = format == 'csv' ? (await import('./profile-csv')).profileCsv(selected) : profileFile(selected);
-      await this.app.exportFile(`${this.tracksOnly ? 'tracks' : 'profiles'}-${date}.openlap.${format}`, file);
+      const name = this.section == 'vehicles' ? 'garage' : this.section || 'profiles';
+      await this.app.exportFile(`${name}-${date}.openlap.${format}`, file);
     } catch (error) {
       this.logger.error('Exporting profiles', error);
       await this.toast.showLongCenter('Could not export profiles');
