@@ -2,25 +2,16 @@ import { Injectable, isDevMode } from '@angular/core';
 
 import { SettingsService } from './services/settings.service';
 import type { Tracks } from './services/tracks.service';
-import { DriverDirectory, DriverProfile } from './driver-directory';
+import { DriverDirectory, DriverIdentity, DriverProfile, withDriverCodes } from './driver-directory';
 import { vehicleCodes } from './vehicle-codes';
 import { newId } from './rms/championship';
 import type { RaceRecord } from './rms/race-history.service';
 
-import { BehaviorSubject, firstValueFrom, Observable, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, firstValueFrom, Observable, of } from 'rxjs';
 
 import { map, switchMap, take } from 'rxjs/operators';
 
-const DRIVERS = isDevMode() ? [
-  {name: 'Max', code: 'MAX', color: '#3670c6'},
-  {name: 'Fernando', code: 'FER', color: '#358c75'},
-  {name: 'Lewis', code: 'LEW', color: '#6cd3bf'},
-  {name: 'Charles', code: 'CHA', color: '#f91537'},
-  {name: 'Lando', code: 'LAN', color: '#f58020'},
-  {name: 'Nico', code: 'NIC', color: '#b6babd'},
-  {name: 'Ghost', code: 'GHO', color: '#606060'},
-  {name: 'Pace Car', code: 'PAC', color: '#d4af37'}
-] : [
+const DRIVERS: Driver[] = [
   {color: '#ff0000'},
   {color: '#00ff00'},
   {color: '#0000ff'},
@@ -236,13 +227,13 @@ export class AppSettings {
         for (let i = 0; i != result.length; ++i) {
           result[i] = Object.assign({}, DRIVERS[i], value ? value[i] : null);
         }
-        return result;
+        return withDriverCodes(result);
       })
     );
   }
 
   setDrivers(value: Array<Driver>) {
-    return this.settings.set('drivers', value);
+    return this.settings.set('drivers', withDriverCodes(value));
   }
 
   async driverNames(): Promise<string[]> {
@@ -250,12 +241,16 @@ export class AppSettings {
   }
 
   getDirectory(): Observable<DriverDirectory> {
-    return this.settings.observe('driverProfiles').pipe(map(profiles => new DriverDirectory(profiles ?? [])));
+    return combineLatest([this.settings.observe('driverProfiles'), this.settings.observe('deletedDrivers')]).pipe(
+      map(([profiles, deleted]) => new DriverDirectory(withDriverCodes(profiles ?? []), deleted ?? []))
+    );
   }
 
-  saveProfiles(profiles: DriverProfile[], drivers?: Driver[]) {
+  saveProfiles(profiles: DriverProfile[], drivers?: Driver[], deleted?: DriverIdentity[]) {
     return this.settings.setMany({
-      driverProfiles: profiles, driverNames: profiles.map(p => p.name), ...(drivers ? {drivers} : {})
+      ...(deleted ? {deletedDrivers: deleted} : {}),
+      driverProfiles: withDriverCodes(profiles), driverNames: profiles.map(p => p.name),
+      ...(drivers ? {drivers: withDriverCodes(drivers)} : {})
     });
   }
 
@@ -264,7 +259,7 @@ export class AppSettings {
     if (!directory.find(name)) {
       const names = await this.driverNames();
       await this.settings.setMany({
-        driverProfiles: [...directory.profiles, {id: newId(), name, aliases: []}],
+        driverProfiles: withDriverCodes([...directory.profiles, {id: newId(), name, aliases: []}]),
         driverNames: [...new Set([...names, name])]
       });
     }
@@ -283,7 +278,10 @@ export class AppSettings {
 
   importProfiles(changes: {drivers?: Driver[], driverNames?: string[], driverProfiles?: DriverProfile[],
       tuning?: TuningSettings, tracks?: Tracks}) {
-    return this.settings.setMany(changes);
+    return this.settings.setMany({...changes,
+      ...(changes.drivers ? {drivers: withDriverCodes(changes.drivers)} : {}),
+      ...(changes.driverProfiles ? {driverProfiles: withDriverCodes(changes.driverProfiles)} : {})
+    });
   }
 
   getNotifications(): Observable<{[key: string]: Notification}> {

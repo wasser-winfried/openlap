@@ -60,7 +60,8 @@
       </div>
     </div>
     <ion-item *ngIf="tab == 'history' || tab == 'statistics'">
-      <ion-select [value]="tab == 'statistics' && allDrivers ? '' : draft.id" [label]="'Driver' | translate"
+      <ion-select [value]="tab != 'statistics' ? draft.id : allDrivers ? '' : draft.name == selectedName ? draft.id : undefined"
+                  [placeholder]="selectedName" [label]="'Driver' | translate"
                   (ionChange)="$event.detail.value ? select($event.detail.value) : allDrivers = true"
                   [disabled]="busy" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
         <ion-select-option *ngIf="tab == 'statistics'" value="">{{'All drivers' | translate}}</ion-select-option>
@@ -184,6 +185,8 @@
         <ion-toggle [(ngModel)]="draft.archived">{{'Archived' | translate}}</ion-toggle>
       </ion-item>
       <ion-button expand="block" class="ion-margin" [disabled]="busy || !draft.name?.trim()" (click)="save()">{{'Save' | translate}}</ion-button>
+      <ion-button *ngIf="draft.id" expand="block" fill="clear" color="danger" class="ion-margin"
+                  [disabled]="busy" (click)="confirmDelete()">{{'Delete driver' | translate}}</ion-button>
     </ng-container>
     <ng-container *ngIf="tab == 'history'">
       <ion-button fill="clear" (click)="compare()">{{'Driver profiles' | translate}} · {{'Head-to-head' | translate}}</ion-button>

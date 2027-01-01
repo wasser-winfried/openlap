@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 
 import { ModalController } from '@ionic/angular';
 
@@ -7,8 +7,8 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 import { AppSettings, Driver } from '../app-settings';
-import { AppService, AssignmentPickerService, ControlUnitService, I18nToastService, LoggingService, SpeechService } from '../services';
-import { DriverDirectory, DriverProfile } from '../driver-directory';
+import { AppService, AssignmentPickerService, ControlUnitService, I18nAlertService, I18nToastService, LoggingService, SpeechService } from '../services';
+import { driverCode, DriverDirectory, DriverProfile, withDriverCodes } from '../driver-directory';
 import { Championship, newId } from '../rms/championship';
 import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { DriverProfilesComponent } from '../rms/driver-profiles.component';
@@ -23,7 +23,7 @@ import { ControlUnitButton } from '../carrera';
     styleUrls: ['../shared/profile-tiles.scss', 'drivers.page.scss'],
     standalone: false
 })
-export class DriversPage implements OnDestroy, OnInit {
+export class DriversPage implements OnDestroy {
 
   drivers: Driver[];
   tab = 'details';
@@ -60,6 +60,7 @@ export class DriversPage implements OnDestroy, OnInit {
     private logger: LoggingService,
     private settings: AppSettings,
     private history: RaceHistoryService,
+    private alert: I18nAlertService,
     private toast: I18nToastService,
     private picker: AssignmentPickerService,
     private mc: ModalController,
@@ -69,7 +70,8 @@ export class DriversPage implements OnDestroy, OnInit {
     this.orientation = app.orientation;
   }
 
-  async ngOnInit() {
+  async ionViewWillEnter() {
+    this.busy = true;
     try {
       const [drivers, directory, records, championships] = await Promise.all([
         firstValueFrom(this.settings.getDrivers()), firstValueFrom(this.settings.getDirectory()), this.history.list(),
@@ -89,7 +91,7 @@ export class DriversPage implements OnDestroy, OnInit {
       this.records = records;
       this.championships = championships;
       this.drivers = drivers.map((d, i) => i < 6 ? {...d, name: directory.name(d.name)} : d);
-      this.refresh(new DriverDirectory(profiles));
+      this.refresh(new DriverDirectory(withDriverCodes(profiles), directory.deleted));
       this.select(this.profiles[0]?.id);
       this.allDrivers = true;
       this.loaded = true;
@@ -121,7 +123,13 @@ export class DriversPage implements OnDestroy, OnInit {
   }
 
   showStatistics(name: string) {
-    this.select(this.directory.find(name).id);
+    const profile = this.directory.find(name);
+    if (profile) {
+      this.select(profile.id);
+    } else {
+      this.allDrivers = false;
+      this.selectedName = name;
+    }
   }
 
   edit(id?: string) {
@@ -158,27 +166,59 @@ export class DriversPage implements OnDestroy, OnInit {
       aliases.add(previous.name);
     }
     aliases.delete(name);
+    const others = this.profiles.filter(p => p != previous);
     const profile = {...this.draft, name, id: previous?.id || newId(), aliases: [...aliases],
-      code: this.draft.code?.trim().toUpperCase().slice(0, 3)};
-    const profiles = [...this.profiles.filter(p => p != previous), profile];
+      code: this.draft.code?.trim().toUpperCase().slice(0, 3) ||
+        driverCode(name, new Set(others.map(p => p.code?.trim().toUpperCase())))};
+    const profiles = [...others, profile];
     const drivers = this.drivers.map((driver, i) => {
       if (i >= 6 || !previous || this.directory.find(driver.name) != previous) {
         return driver;
       }
-      return {...driver, name, code: profile.code || this.getCode(name, i),
+      return {...driver, name, code: profile.code,
         color: previous.color != profile.color && profile.color ? profile.color : driver.color};
     });
     this.busy = true;
     try {
       await this.settings.saveProfiles(profiles, drivers);
       this.drivers = drivers;
-      this.refresh(new DriverDirectory(profiles));
+      this.refresh(new DriverDirectory(profiles, this.directory.deleted));
       this.select(profile.id);
       this.editing = false;
       this.toast.showShortCenter('Saved');
     } catch (error) {
       this.logger.error('Saving driver profile', error);
       this.toast.showLongCenter('Could not save settings');
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  confirmDelete() {
+    const profile = this.profiles.find(p => p.id == this.draft.id);
+    this.alert.show({
+      header: 'Delete driver', subHeader: profile.name,
+      message: 'Saved races and championship results will be kept.',
+      buttons: [{text: 'Cancel', role: 'cancel'}, {text: 'Delete', role: 'destructive', handler: () => this.deleteProfile(profile)}]
+    });
+  }
+
+  private async deleteProfile(profile: DriverProfile) {
+    const profiles = this.profiles.filter(p => p.id != profile.id);
+    const {id, name, aliases} = profile;
+    const deleted = [...this.directory.deleted.filter(identity => identity.id != id), {id, name, aliases}];
+    const drivers = this.drivers.map((driver, i) => i < 6 && this.directory.find(driver.name)?.id == id ?
+      {...driver, name: undefined, code: undefined} : driver);
+    this.busy = true;
+    try {
+      await this.settings.saveProfiles(profiles, drivers, deleted);
+      this.drivers = drivers;
+      this.refresh(new DriverDirectory(profiles, deleted));
+      this.editing = false;
+      this.select(this.profiles[0]?.id);
+    } catch (error) {
+      this.logger.error('Deleting driver profile', error);
+      await this.toast.showLongCenter('Could not save settings');
     } finally {
       this.busy = false;
     }
@@ -202,15 +242,8 @@ export class DriversPage implements OnDestroy, OnInit {
   }
 
   getCode(name: string, id: number) {
-    let chars = name.replace(/\W/g, '').toUpperCase();  // TODO: proper Unicode support
-    let codes = this.drivers.filter((_, index) => index !== id).map(obj => obj.code);
-    for (let n = 2; n < chars.length; ++n) {
-      let s = chars.slice(0, 2) + chars[n];
-      if (codes.indexOf(s) === -1) {
-        return s;
-      }
-    }
-    return undefined;
+    return name?.trim() ? driverCode(name, new Set(this.drivers.filter((_, index) => index != id)
+      .map(driver => driver.code?.trim().toUpperCase()))) : undefined;
   }
 
   async chooseDriver(id: number) {

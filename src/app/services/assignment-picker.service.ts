@@ -79,7 +79,7 @@ export class AssignmentPickerService {
     if (field == 'driver') {
       const directory = await firstValueFrom(this.settings.getDirectory());
       directory.profiles.forEach(profile => add(profile.name));
-      return {profiles, names: [...new Set([...names].map(directory.name))].filter(name => !directory.find(name)?.archived)
+      return {profiles, names: [...new Set([...names].filter(name => directory.isSelectable(name)).map(directory.name))]
         .sort((a, b) => a.localeCompare(b))};
     }
     return {profiles, names: [...names].sort((a, b) => a.localeCompare(b))};
