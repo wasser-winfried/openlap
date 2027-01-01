@@ -1,4 +1,7 @@
 {
+  "Apply saved car tuning": "Appliquer les réglages enregistrés des voitures",
+  "No saved car tuning for this grid": "Aucun réglage enregistré ne s’applique à cette grille de départ",
+  "Could not apply car tuning": "Impossible d’appliquer les réglages des voitures",
   "Display": "Affichage",
   "Display mode": "Mode d’affichage",
   "Mobile": "Mobile",

@@ -1,4 +1,7 @@
 {
+  "Apply saved car tuning": "Gespeicherte Fahrzeugeinstellungen anwenden",
+  "No saved car tuning for this grid": "Für diese Startaufstellung sind keine anwendbaren Fahrzeugeinstellungen gespeichert",
+  "Could not apply car tuning": "Fahrzeugeinstellungen konnten nicht angewendet werden",
   "Display": "Anzeige",
   "Display mode": "Anzeigemodus",
   "Mobile": "Mobilgerät",

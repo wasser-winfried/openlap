@@ -1,4 +1,7 @@
 {
+  "Apply saved car tuning": "Mentett autóbeállítások alkalmazása",
+  "No saved car tuning for this grid": "Ehhez a rajtrácshoz nincs alkalmazható mentett autóbeállítás",
+  "Could not apply car tuning": "Nem sikerült alkalmazni az autóbeállításokat",
   "Display": "Kijelző",
   "Display mode": "Megjelenítési mód",
   "Mobile": "Mobil",

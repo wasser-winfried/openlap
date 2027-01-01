@@ -10,7 +10,7 @@
     <ion-buttons slot="end" *ngIf="tab == 'Details' && !editing">
       <ion-button [disabled]="busy" routerLink="/settings/garage-transfer">{{'Import' | translate}} / {{'Export' | translate}}</ion-button>
     </ion-buttons>
-    <ion-buttons slot="end" *ngIf="tab == 'Details' && editing">
+    <ion-buttons slot="end" *ngIf="(tab == 'Details' && editing) || (tab == 'Tuning' && (selected || editing))">
       <ion-button [disabled]="busy || !draft || !valid" (click)="save()">{{'Save' | translate}}</ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -22,7 +22,7 @@
     </ion-label>
     <ion-icon slot="end" name="chevron-down-sharp"></ion-icon>
   </ion-item>
-  <ion-segment *ngIf="selected && (editing || tab != 'Details')" [(ngModel)]="tab" scrollable (ionChange)="content.scrollToTop()">
+  <ion-segment *ngIf="editing || (selected && tab != 'Details')" [(ngModel)]="tab" scrollable (ionChange)="content.scrollToTop()">
     <ion-segment-button *ngFor="let key of tabs" [value]="key">
       <ion-label>{{key | translate}}</ion-label>
     </ion-segment-button>
@@ -31,13 +31,13 @@
 </ion-header>
 <ion-content #content>
   <ng-container *ngIf="draft">
-    <vehicle-tuning [hidden]="tab != 'Tuning'" [saved]="tuning" [vehicle]="find(selected)"
+    <vehicle-tuning [hidden]="tab != 'Controllers'" [saved]="tuning" [vehicle]="find(selected)"
                     (tuningChange)="stage($event)" (profileSave)="save($event)"></vehicle-tuning>
     <div class="profile-overview" *ngIf="tab == 'Details' && !editing">
       <ion-item lines="none">
         <ion-label>{{'Garage' | translate}} · {{profiles.length}}</ion-label>
-        <ion-button *ngIf="!profiles.length" slot="end" fill="clear" (click)="tab = 'Tuning'">
-          {{'Tuning' | translate}}
+        <ion-button *ngIf="!profiles.length" slot="end" fill="clear" (click)="tab = 'Controllers'">
+          {{'Controllers' | translate}}
         </ion-button>
         <ion-button slot="end" [disabled]="busy" (click)="edit()">
           <ion-icon slot="start" name="add"></ion-icon>{{'New car' | translate}}
@@ -152,7 +152,39 @@
         <ion-label color="danger">{{'Delete' | translate}} · {{draft.name}}</ion-label>
       </ion-item>
     </ion-list>
-    <ion-item *ngIf="!selected && (tab == 'History' || tab == 'Controllers')" button (click)="tab = 'Details'">
+    <ion-list *ngIf="tab == 'Tuning' && (selected || editing)">
+      <ion-segment [(ngModel)]="tuningType" [disabled]="busy">
+        <ion-segment-button *ngFor="let field of tuningFields" [value]="field.key">
+          <ion-label>{{field.label | translate}}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+      <ng-container *ngIf="options | async as config">
+        <ng-template #tuningRow let-label="label" let-id="id" let-code="code">
+          <ion-item>
+            <outline *ngIf="code" slot="start">{{code}}</outline>
+            <ion-label class="ion-text-wrap">{{label}}</ion-label>
+            <ion-range [min]="config.cumode ? 1 : 0" [max]="config.cumode ? 10 : 15" [snaps]="true"
+                       [attr.aria-label]="label" [disabled]="busy" [class.pristine]="savedTuningLevel(id) == null"
+                       [value]="displayedTuningLevel(id, config.cumode) ?? (config.cumode ? 1 : 0)"
+                       (ionChange)="setTuningLevel(id, $event.detail.value, config.cumode)">
+              <ion-badge slot="end" class="tuning" [color]="savedTuningLevel(id) == null ? 'medium' : 'primary'">
+                {{displayedTuningLevel(id, config.cumode) ?? '?'}}
+              </ion-badge>
+            </ion-range>
+            <ion-button fill="clear" [disabled]="busy || savedTuningLevel(id) == null"
+                        (click)="setTuningLevel(id, null, config.cumode)"
+                        [attr.aria-label]="((id ? 'Reset to defaults' : 'Delete') | translate) + ': ' + label">
+              <ion-icon slot="icon-only" [name]="id ? 'refresh-sharp' : 'close-sharp'"></ion-icon>
+            </ion-button>
+          </ion-item>
+        </ng-template>
+        <ng-container *ngTemplateOutlet="tuningRow; context: {label: ('Default' | translate)}"></ng-container>
+        <ng-container *ngFor="let track of (tracks.tracks | async)?.list">
+          <ng-container *ngTemplateOutlet="tuningRow; context: {id: track.id, code: track.code, label: track.name}"></ng-container>
+        </ng-container>
+      </ng-container>
+    </ion-list>
+    <ion-item *ngIf="!selected && (tab == 'History' || (tab == 'Tuning' && !editing))" button (click)="tab = 'Details'">
       <ion-label class="ion-text-wrap">{{'Select or save a car profile' | translate}}</ion-label>
     </ion-item>
     <ion-list *ngIf="tab == 'Controllers'">

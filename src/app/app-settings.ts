@@ -115,6 +115,7 @@ export interface Vehicle {
   name: string;
   code?: string;
   values: Tuning;
+  trackTuning?: Record<string, Tuning>;
   image?: string;
   removeWhite?: boolean;
   photos?: string[];

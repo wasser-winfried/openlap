@@ -11,6 +11,7 @@ import { AppService, AssignmentPickerService, ControlUnitService, GarageService,
 
 import { TuningMenu } from './tuning.menu';
 import { carImage } from './car-image';
+import { fromCU, sendControllerTuning, toCU } from './controller-tuning';
 
 @Component({
     selector: 'vehicle-tuning',
@@ -45,17 +46,8 @@ export class TuningComponent implements OnChanges {
 
   readonly placeholder = 'Driver {{number}}';
 
-  readonly fromCU = {
-    'speed': [0, 1, 2, 3, 5, 6, 7, 9, 11, 13, 15],
-    'brake': [0, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    'fuel':  [0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
-  };
-
-  readonly toCU = {
-    'speed': [1, 1, 2, 3, 3, 4, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10],
-    'brake': [1, 1, 1, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-    'fuel':  [1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10]
-  }
+  readonly fromCU = fromCU;
+  readonly toCU = toCU;
 
   constructor(private logger: LoggingService, private cu: ControlUnitService, private popover: PopoverController,
     private alert: I18nAlertService, private toast: I18nToastService, app: AppService, settings: AppSettings,
@@ -184,16 +176,9 @@ export class TuningComponent implements OnChanges {
   }
 
   applyAll() {
-    for (let model of this.models) {
-      if (model.speed !== null) {
-        this.cu.value?.setSpeed(model.id, model.speed);
-      }
-      if (model.brake !== null) {
-        this.cu.value?.setBrake(model.id, model.brake);
-      }
-      if (model.fuel !== null && model.id < 4) {
-        this.cu.value?.setFuel(model.id, model.fuel);
-      }
+    const cu = this.cu.value;
+    if (cu) {
+      this.models.forEach(model => sendControllerTuning(cu, model.id, model));
     }
   }
 

@@ -113,16 +113,20 @@ export function matchVehicle(car: Vehicle, local: Vehicle[]) {
   return named;
 }
 
-export function importVehicles(incoming: Vehicle[], local: Vehicle[], reserved: readonly string[] = []) {
+export function importVehicles(incoming: Vehicle[], local: Vehicle[], reserved: readonly string[] = [],
+    trackIds?: ReadonlyMap<string, string>): (Vehicle & {code: string})[] {
   const matches = incoming.map(car => matchVehicle(car, local));
   const fresh = vehicleCodes(incoming.filter((_, i) => !matches[i]), [...reserved, ...local.map(car => car.code)]);
   let next = 0;
   const mapped = incoming.map((car, i) => {
     const existing = matches[i];
+    const trackTuning = car.trackTuning && trackIds ? Object.fromEntries(
+      Object.entries(car.trackTuning).map(([id, values]) => [trackIds.get(id) ?? id, values])) : car.trackTuning;
     if (!existing) {
-      return fresh[next++];
+      return {...fresh[next++], trackTuning};
     }
     return {...car, name: existing.name, code: existing.code,
+      trackTuning: trackTuning ? {...existing.trackTuning, ...trackTuning} : existing.trackTuning,
       article: car.article || existing.article, ean: car.ean || existing.ean, model: car.model || existing.model};
   });
   if (new Set(mapped.map(car => car.code)).size != mapped.length ||

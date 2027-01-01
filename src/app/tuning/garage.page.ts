@@ -3,10 +3,11 @@ import { ActivatedRoute } from '@angular/router';
 import { ModalController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 
-import { AppSettings, defaultTuning, TuningSettings, Vehicle } from '../app-settings';
-import { GarageService, I18nAlertService, I18nToastService, LoggingService } from '../services';
+import { AppSettings, defaultTuning, Tuning, TuningSettings, Vehicle } from '../app-settings';
+import { GarageService, I18nAlertService, I18nToastService, LoggingService, TracksService } from '../services';
 import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { carImage } from './car-image';
+import { fromCU, toCU } from './controller-tuning';
 import { loadVehicleCatalog, matchingDetails, Product, requestedNumber, searchProducts } from './catalog';
 import { vehicleHistory } from './vehicle-history';
 import { vehicleCode, vehicleCodeLength, vehicleDetails, vehicleName, vehicleOption } from '../vehicle-codes';
@@ -47,6 +48,9 @@ export class GaragePage {
     run.setup && [run.setup.speed, run.setup.brake, run.setup.fuel].map(value => value ?? '—').join(' / ');
   private records: RaceRecord[];
   readonly controllers = [0, 1, 2, 3, 4, 5];
+  readonly tuningFields = [{key: 'speed', label: 'Speed'}, {key: 'brake', label: 'Brake'}, {key: 'fuel', label: 'Fuel'}] as const;
+  readonly options = this.settings.getOptions();
+  tuningType: keyof Tuning = 'speed';
   readonly fields = [
     {key: 'manufacturer', label: 'Manufacturer'}, {key: 'model', label: 'Model'},
     {key: 'team', label: 'Team or driver'}, {key: 'racingNumber', label: 'Racing number'},
@@ -60,7 +64,7 @@ export class GaragePage {
 
   constructor(public garage: GarageService, private route: ActivatedRoute, private settings: AppSettings,
     private races: RaceHistoryService, private logger: LoggingService, private toast: I18nToastService,
-    private alert: I18nAlertService, private modal: ModalController) {}
+    private alert: I18nAlertService, private modal: ModalController, public tracks: TracksService) {}
 
   async chooseProfile() {
     const profiles = this.profiles;
@@ -104,9 +108,40 @@ export class GaragePage {
     this.customName = !!profile;
     this.usedCodes = new Set([...this.profiles.filter(car => car.code != this.selected).map(car => car.code),
       ...this.tuning.retiredCodes ?? []]);
-    this.draft = profile ? {...profile} : {name: '', values: defaultTuning(this.tuning)};
+    this.draft = profile ? {...profile, values: {...profile.values}} : {name: '', values: defaultTuning(this.tuning)};
     this.history = this.records && vehicleHistory(this.records, this.selected);
     this.matches = undefined;
+  }
+
+  savedTuningLevel(trackId?: string) {
+    return (trackId ? this.draft.trackTuning?.[trackId] : this.draft.values)?.[this.tuningType];
+  }
+
+  displayedTuningLevel(trackId: string, cuMode: boolean) {
+    const value = this.savedTuningLevel(trackId) ?? this.draft.values[this.tuningType];
+    return value != null && cuMode ? toCU[this.tuningType][value] : value;
+  }
+
+  setTuningLevel(trackId: string, level: unknown, cuMode: boolean) {
+    if (level !== null && (typeof level != 'number' || !Number.isInteger(level) ||
+        level < (cuMode ? 1 : 0) || level > (cuMode ? 10 : 15))) {
+      this.logger.error('Invalid tuning level', level);
+      return;
+    }
+    const key = this.tuningType;
+    const value = typeof level == 'number' ? (cuMode ? fromCU[key][level] : level) : null;
+    if (!trackId) {
+      this.draft.values[key] = value;
+      return;
+    }
+    const values = {...(this.draft.trackTuning?.[trackId] ?? {speed: null, brake: null, fuel: null}), [key]: value};
+    const overrides = {...this.draft.trackTuning};
+    if (Object.values(values).some(level => level != null)) {
+      overrides[trackId] = values;
+    } else {
+      delete overrides[trackId];
+    }
+    this.draft.trackTuning = Object.keys(overrides).length ? overrides : undefined;
   }
 
   find(code: string) {
@@ -179,9 +214,6 @@ export class GaragePage {
           return;
         }
       }
-      if (!setup && !this.selected) {
-        this.draft.values = defaultTuning(this.tuning);
-      }
       const car = setup ? {...this.find(setup.code), ...setup} : {
         ...this.draft, name: this.draft.name.trim(), code: this.selected || this.code
       };
@@ -193,7 +225,7 @@ export class GaragePage {
       const draft = setup && this.selected == car.code ? this.draft : car;
       this.select({...draft, name: car.name, values: car.values});
       if (!setup) {
-        this.editing = false;
+        this.editing = this.tab == 'Tuning';
       }
       this.toast.showShortCenter('Saved');
     } finally {

@@ -6,7 +6,8 @@ import { IonInput, IonToggle, ModalController } from '@ionic/angular';
 
 import { firstValueFrom } from 'rxjs';
 import { AppSettings, RaceAssignment, RaceOptions } from '../app-settings';
-import { AssignmentPickerService, GarageService, I18nToastService, LoggingService, TracksService } from '../services';
+import { AssignmentPickerService, ControlUnitService, GarageService, I18nToastService, LoggingService, TracksService } from '../services';
+import { assignedCarTuning, sendControllerTuning } from '../tuning/controller-tuning';
 import { EventSetup, RaceTemplate } from './championship';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 
@@ -129,6 +130,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   setup?: EventSetup;
   loading = false;
   starting = false;
+  applyCarTuning = false;
   activeEvent: Promise<RaceRecord['event']>;
 
   @ViewChild('time') timeInput: IonInput;
@@ -148,7 +150,8 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   
   constructor(private fb: FormBuilder, private mod: ModalController, private history: RaceHistoryService,
     public garage: GarageService, private picker: AssignmentPickerService, public tracks: TracksService,
-    private settings: AppSettings, private logger: LoggingService, private toast: I18nToastService) {
+    private settings: AppSettings, private logger: LoggingService, private toast: I18nToastService,
+    private cu: ControlUnitService) {
   }
 
   async ngOnInit() {
@@ -403,6 +406,30 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     } else {
       if (this.setup) {
         settings.evening = {event: await this.activeEvent, track: this.setup.track};
+      }
+      if (this.mode == 'race' && !this.configuring && options.useAssignments && this.applyCarTuning) {
+        this.starting = true;
+        try {
+          const {profiles} = await firstValueFrom(this.settings.getTuning());
+          const trackId = settings.evening?.track?.id ?? (await firstValueFrom(this.tracks.tracks)).active;
+          const commands = assignedCarTuning(settings.assignments, profiles, trackId);
+          const cu = this.cu.value;
+          if (!cu || await firstValueFrom(cu.getState()) != 'connected' || this.cu.value != cu) {
+            await this.toast.showLongCenter('No connection');
+            return;
+          }
+          if (!commands.length) {
+            await this.toast.showLongCenter('No saved car tuning for this grid');
+            return;
+          }
+          commands.forEach(({id, values}) => sendControllerTuning(cu, id, values));
+        } catch (error) {
+          this.logger.error('Applying car tuning', error);
+          await this.toast.showLongCenter('Could not apply car tuning');
+          return;
+        } finally {
+          this.starting = false;
+        }
       }
       this.mod.dismiss(settings);
     }

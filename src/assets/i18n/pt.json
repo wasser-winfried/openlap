@@ -1,4 +1,7 @@
 {
+  "Apply saved car tuning": "Aplicar as configurações guardadas dos carros",
+  "No saved car tuning for this grid": "Não há configurações guardadas aplicáveis a esta grelha de partida",
+  "Could not apply car tuning": "Não foi possível aplicar as configurações dos carros",
   "Display": "Ecrã",
   "Display mode": "Modo de visualização",
   "Mobile": "Telemóvel",

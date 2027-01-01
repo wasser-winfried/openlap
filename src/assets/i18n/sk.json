@@ -1,4 +1,7 @@
 {
+  "Apply saved car tuning": "Použiť uložené nastavenia áut",
+  "No saved car tuning for this grid": "Pre toto štartové poradie nie sú uložené žiadne použiteľné nastavenia áut",
+  "Could not apply car tuning": "Nastavenia áut sa nepodarilo použiť",
   "Display": "Zobrazenie",
   "Display mode": "Režim zobrazenia",
   "Mobile": "Mobil",

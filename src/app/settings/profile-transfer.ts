@@ -25,7 +25,8 @@ const photo = z.url({protocol: /^https$/, hostname: /^(cdn\.shopify\.com|www\.ca
 const source = z.url({protocol: /^https$/, hostname: /^(carrera-toys\.com|www\.carreraslots\.com|www\.slotcar-union\.com|www\.slot\.it|slotcarcorner\.com|nsrslot\.com|uk\.scalextric\.com|slot32\.de|www\.gokarli\.de)$/});
 export const vehicle = z.strictObject({
   code: z.string().trim().toUpperCase().max(vehicleCodeLength).optional(),
-  name, values, image: z.union([image, photo]).optional(), photos: z.array(photo).optional(),
+  name, values, trackTuning: z.record(name, values).optional(),
+  image: z.union([image, photo]).optional(), photos: z.array(photo).optional(),
   removeWhite: z.boolean().optional(), manufacturer: text, model: text, article: text, series: text, scale: text, racingNumber: text,
   team: text, ean: text, sources: z.array(source).optional(), decoder: text
 });
@@ -147,11 +148,9 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
     }
   }
 
-  if (included.includes('tracks')) {
-    mergeTracks(result.tracks, file.tracks, compare);
-  }
+  const trackIds = included.includes('tracks') ? mergeTracks(result.tracks, file.tracks, compare) : undefined;
   const incomingCars = included.includes('vehicles') ? file.vehicles.map(car => ({...car, values: car.values})) : [];
-  const cars = importVehicles(incomingCars, result.vehicles, before.tuning?.retiredCodes);
+  const cars = importVehicles(incomingCars, result.vehicles, before.tuning?.retiredCodes, trackIds);
   for (const car of cars) {
     const index = result.vehicles.findIndex(local => local.code == car.code);
     compare('Car', car.code, result.vehicles[index], car, () => {

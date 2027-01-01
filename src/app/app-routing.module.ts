@@ -34,7 +34,7 @@ const routes: Routes = [
   {
     path: 'tuning',
     component: GaragePage,
-    data: {tab: 'Tuning'}
+    data: {tab: 'Controllers'}
   },
   {
     path: 'tracks',

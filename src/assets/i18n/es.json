@@ -1,4 +1,7 @@
 {
+  "Apply saved car tuning": "Aplicar los ajustes guardados de los coches",
+  "No saved car tuning for this grid": "No hay ajustes guardados aplicables a esta parrilla",
+  "Could not apply car tuning": "No se pudieron aplicar los ajustes de los coches",
   "Display": "Pantalla",
   "Display mode": "Modo de pantalla",
   "Mobile": "Móvil",
