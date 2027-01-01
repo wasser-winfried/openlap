@@ -1,7 +1,7 @@
-<div *ngIf="fields as columns" class="board" [class.fit]="display.options().fit"
+<div *ngIf="fields as columns" class="board" [class.fit]="display.options().fit" [class.extended]="extended"
      [attr.data-images]="imageSize" [class.narrow]="display.narrow()"
      [class.incidents]="inlineIncidents" [style.--columns]="boardWidth(columns)"
-     [style.--rows]="(items?.length || 1) + 1" [style.--row-height]="rowHeight">
+     [style.--rows]="fitRows" [style.--row-height]="rowHeight">
 <div class="line">
 <leaderboard-head class="row" [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
                   [class.compact]="compact" [extended]="extended" [fields]="columns" [pos]="true"

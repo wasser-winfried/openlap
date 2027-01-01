@@ -44,6 +44,8 @@ const DETAIL_FIELDS = [
   'lap laptime sector1 sector2 sector3 status'
 ];
 
+const PRACTICE_GRID_SIZE = 8;
+
 export interface LeaderboardItem extends Telemetry {
   id: number;
   driver: { name: string, code: string, color: string, controllerName?: string, profileId?: string };
@@ -86,6 +88,7 @@ export class LeaderboardComponent implements OnDestroy {
   @ViewChild(IonModal) modal: IonModal;
 
   @Input() mode: 'practice' | 'qualifying' | 'race';
+  @Input() singleQualifying = false;
 
   @Input() sectors: boolean;
 
@@ -175,6 +178,11 @@ export class LeaderboardComponent implements OnDestroy {
     return !this.compact && this.items?.some(item => item.incidents != null);
   }
 
+  get fitRows() {
+    const minimum = this.mode != 'race' || this.extended ? PRACTICE_GRID_SIZE : 1;
+    return Math.max(minimum, this.items?.length ?? 0) + 1;
+  }
+
   get rowHeight() {
     const {density, fit} = this.display.options();
     const spacing = density == 'auto' ? (this.display.narrow() ? 'compact' : 'normal') : density;
@@ -194,7 +202,7 @@ export class LeaderboardComponent implements OnDestroy {
 
   get fields() {
     const vehicles = !this.compact && this.nameMode != 'driver' &&
-      this.items?.some(item => item.car || (this.imageSize != 'off' && this.image(item)));
+      (this.singleQualifying || this.items?.some(item => item.car || (this.imageSize != 'off' && this.image(item))));
     const identity = vehicles ? ['controller', 'identity'] :
       this.compactIdentity ? ['code'] : ['number', 'name'];
     const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.sectors ? 1 : 0];

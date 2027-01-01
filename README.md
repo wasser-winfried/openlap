@@ -277,6 +277,11 @@ Control Unit connection, including while selecting a device.
   and a larger image. Driver only keeps the traditional layout.
   Extended and Strategy show **AVG LAP** below **BEST LAP**, estimated
   range below **FUEL** and pit duration below the **PIT** indicator.
+  The driver and vehicle column, **BEST LAP** and **FUEL** align at the top of each row across
+  practice, qualifying and races. Their text scales with the available space;
+  with **Fit all drivers** enabled, it can shrink further on narrow screens.
+  On wide displays, Extended and Strategy leave more room for names in
+  practice, qualifying and races rather than enlarging the timing text indefinitely.
   In Extended only, a bold **PIT** on red beside the range means to pit this lap (less
   than two laps of fuel left). A check mark means no stop is expected
   before the finish. Extended keeps both hints within the fuel cell.
@@ -541,7 +546,9 @@ Before the first race in an active event, open **Qualifying** from the event.
 Choose **Laps** or **Time**, then enter the number of laps or seconds per
 driver (defaults: 10 laps or 120 seconds). Select the common qualifying
 car and its controller independently of the race grid. Reloading the page
-keeps this setup for the active event, but starts a new timed run. Drivers take turns. The
+keeps this setup for the active event, but starts a new timed run.
+The single-driver leaderboard uses the same display sizing as practice
+without showing empty driver rows. Drivers take turns. The
 event ranks each driver's fastest valid lap and uses that rank for the
 first race. The event's **Qualifying** section also keeps each saved run
 with its date, track, limit, car, controller and individual lap times.

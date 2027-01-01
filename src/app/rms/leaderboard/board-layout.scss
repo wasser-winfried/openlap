@@ -9,12 +9,16 @@
   --height-size: calc((100cqh / var(--rows) - 2px) / var(--row-height));
   --cell-padding: var(--row-padding, 0.16em);
   --target: calc(var(--width-size) * var(--board-scale) * var(--display-scale));
-  font-size: max(13px, var(--target));
+  --minimum-size: 13px;
+  font-size: max(var(--minimum-size), var(--target));
   min-width: calc(var(--columns) * 1em + var(--incident-width));
   font-variant-numeric: tabular-nums;
 
   &.fit {
-    font-size: max(13px, min(var(--target), var(--height-size), var(--width-size)));
+    font-size: max(var(--minimum-size), min(var(--target), var(--height-size), var(--width-size)));
+  }
+  &.extended.fit {
+    --minimum-size: clamp(11px, 3.3cqw, 13px);
   }
   &.incidents {
     --incident-width: clamp(104px, 12cqw, 360px);
@@ -67,6 +71,12 @@
       }
     }
     .incident-title { display: none; }
+  }
+}
+
+@container (min-width: 1200px) {
+  .board.extended {
+    --target: calc(min(24px, var(--width-size) * var(--board-scale)) * var(--display-scale));
   }
 }
 

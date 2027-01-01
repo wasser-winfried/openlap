@@ -149,15 +149,32 @@ leaderboard-lap {
     }
 }
 :host(.extended) {
-    .status, .bestlap, .fuel {
+    .identity, .name, .code, .bestlap, .fuel {
+        align-self: start;
+        line-height: 1.2;
+    }
+    .identity, .status, .bestlap, .fuel {
         display: grid;
-        grid-template-rows: 1.2em auto;
+        grid-template-rows: minmax(1.2em, auto) auto;
     }
     .cell:not(.identity) small {
         grid-row: 2;
-        font-size: max(10px, 0.55em);
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
+    }
+    .identity small, .identity .car-model, .bestlap small, .fuel small, .status small {
+        font-size: max(10px, 0.65em);
+    }
+    .fuel {
+        gauge {
+            align-self: center;
+            display: block;
+            line-height: 1;
+        }
+        small {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
     }
     .box-now {
         background: #b71c1c;
