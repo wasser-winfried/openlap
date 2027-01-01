@@ -127,16 +127,25 @@ Control Unit connection, including while selecting a device.
   A dash means a setting was not sent. Runs without recorded settings
   remain in history but not in the comparison. The unknown-track group
   may include different layouts.
-- In **Garage → Tuning**, set **Global defaults** on the speed, brake and
+- In **Garage → Controllers**, set **Global defaults** on the speed, brake and
   fuel tabs. New cars copy these values; existing cars stay unchanged.
   Use the reset arrow beside a driver to stage all three defaults for
   that controller only, even when linked. A `?` clears that setting
   locally, not on the track.
-- **Tuning** remembers speed, brake and fuel settings per controller on
+- The **Controllers** tab remembers speed, brake and fuel settings per controller on
   this device. Select a controller and save its values as a named car
-  profile, or load a profile onto another controller. Only **Apply all**
-  sends the configured values to the Control Unit. Fuel tank capacity for
+  profile, or load a profile onto another controller. **Apply all** sends
+  the configured values to the Control Unit. Fuel tank capacity for
   controllers 5 and 6 must be set on the Control Unit itself.
+- Edit **Speed**, **Brake** and **Fuel** directly in each car's **Tuning** tab.
+  Each setting has a **Default** slider and a separate slider per track.
+  Use the reset arrow beside a track to inherit the car's default again.
+  In race setup, assign the cars and turn on **Apply saved car tuning**
+  before pressing **Start**. The switch is off for every new setup. Only
+  saved values for the race track (or the car's defaults) are sent to the
+  assigned controllers; unset values remain unchanged. Driver changes do not
+  affect a car's settings. When cars rotate,
+  match their physical controller numbers to the new grid before applying.
 - **Difficulty preset** loads speed and brake for the selected controller
   (all six when linked), without changing fuel. Adjust both sliders and
   save under a new or existing name. Loading a preset does not send it.
@@ -151,9 +160,26 @@ Control Unit connection, including while selecting a device.
   When space allows, a thumbnail appears beside the text. Hover over
   a vehicle or track thumbnail with a mouse for a larger preview.
   Choose **New** to immediately create a Garage profile with the current defaults.
-  Add photos and vehicle details later in **Garage**. Selecting a
-  car does not load its tuning or send settings to the Control Unit.
-- **Settings → Import / Export** transfers selected sections together or
+  Add photos and vehicle details later in **Garage**. Selecting a car alone
+  does not send settings to the Control Unit.
+- Open Lap assigns driver profiles a short code when none is set. Existing
+  codes are kept.
+- The live race screen shows the linked Race Event below the track.
+  Leaderboard views that show vehicles use the Garage model name in smaller,
+  wrapping text instead of the vehicle code.
+- The Demo Control Unit uses the configured controller assignments and shared
+  qualifying car first. It fills unassigned drivers and cars from available
+  driver profiles and Garage entries, using demo placeholders only when those
+  profiles run out. The selected track (or the Race Event track) determines
+  which saved vehicle tuning overrides the defaults for the simulation.
+  Drivers and cars are marked as **Demo**. After a completed demo qualifying lap,
+  **Restart** suggests the next driver in the configured pool.
+  Demo qualifying runs for a Race Event appear under **Qualifying → Runs**
+  until the app reloads. Simulated results do not enter race history,
+  track records, official rankings or exports.
+- Open **Import / Export** from the **Garage**, **Drivers** or **Tracks**
+  overview to transfer only that section as JSON or CSV.
+  **Settings → Import / Export** transfers selected sections together or
   separately as JSON: Garage profiles (including images, links and tuning),
   driver profiles (including previous names, notes and archived drivers),
   controller assignments with colors, tracks with images, lengths and lap records, and tuning
@@ -168,11 +194,14 @@ Control Unit connection, including while selecting a device.
   Local-only entries remain. No history or device connection is transferred
   and no tuning commands are sent. Track imports retain the active selection
   and faster local records. Use **JSON** for a full transfer.
+  Transfer cars and tracks together to preserve car tuning overrides when
+  matching tracks have different IDs.
   **CSV** supports drivers (including notes), cars with tuning levels and
   tracks with short codes and lengths. Use the exported UTF-8 semicolon header and column
   order, one `driver`, `car` or `track` per row. CSV excludes previous
   names, controller configuration, photos, links and lap records; local
-  copies of those fields are retained.
+  copies of those fields are retained. Car overrides are stored in an optional
+  `trackTuning` column; older CSV files without that column remain importable.
 - In the Garage JSON/CSV, championship or Race Event import preview, enable
   **Search vehicle catalogs** to look up cars in DIGITAL 132, DIGITAL 124, EVOLUTION
   and the bundled multi-brand selection. This is
@@ -372,6 +401,11 @@ but preserves case and spelling. Renaming reserves the old name for that
 driver so past results and bonuses stay linked without rewriting history.
 Enable **Archived** and save to hide a driver from new selections without
 removing existing assignments or results. Disable it to restore the driver.
+Choose **Delete driver** in a profile's **Details** to remove the profile
+and clear its controller assignments. The driver is no longer offered in
+the picker. Saved grids, races and championship standings are not changed.
+Open Lap keeps the name and its previous spellings locally so older
+results still count together and do not recreate the profile.
 
 **Drivers**, qualifying, race assignments and templates share a driver
 picker. Choose an existing driver or **New** to save a name locally for
@@ -384,8 +418,10 @@ For **Qualifying → One car for all drivers**, choose a controller and
 select a car or choose **New**. Only that controller is timed.
 Select drivers in running order or leave the list empty to choose
 each time. Confirm or change the suggested driver for each run.
-**Restart** after a completed lap saves the result and suggests the next
-driver, wrapping back to the first. Restarting without a lap repeats the
+**Restart** after a completed lap saves the result and suggests the driver
+after the one confirmed for that run, wrapping back to the first.
+Reopening event qualifying uses its last saved run to suggest the next
+driver again. Restarting without a lap repeats the
 same suggestion. This overrides the Garage assignment for qualifying only.
 
 For regular single-driver qualifying,
@@ -434,11 +470,34 @@ enter a name, set **Best Race Events to count** per driver and save.
 series and its Race Events after confirmation but keeps saved races in
 Race history. Export JSON first to keep a copy of the rules and events.
 
+Championship tiles show a code such as `STO-2026-11`, using three characters
+from the name and the date of the earliest saved race. Until there is a saved
+race, the earliest planned event date is used; without either date there is
+no code. A collision in the same month adds the day. If the day also
+matches, Open Lap tries another three characters from the name. If no
+unique combination remains, Open Lap leaves that code blank.
+Tiles are sorted by code (or name if there is no code) and list the number
+of distinct drivers in the results, Race Events and saved races on separate
+lines. A championship is **Active** if any event is active and **Paused** if
+none is active but an event is paused. The newest championship stays
+**Paused** when no event is active, even if all its events are final,
+unless the championship has been manually completed. Older championships
+are **Completed** once all their events are final.
+
+In **Details**, choose **Finalize championship** and confirm to complete
+the championship and finalize all its active and paused Race Events.
+Saved races and standings remain available. Choose **Resume** to allow
+new Race Events again; existing events stay final. Championship JSON
+archives preserve this explicitly set status.
+
 The main tabs are **Details** (championship settings), **Race Events**,
 **Standings** and **Statistics**. Under **Race Events**, the sub-tabs show
 the date below each name, earliest first, with **+ New** at the right.
 Events without a configured date use the first saved race date. Undated
 events appear last with a dash. Long names appear in full above the event details.
+Use **Delete Race Event** in the selected event to remove just that event
+from the championship. Its saved races and qualifying runs stay in Race
+history, but no longer count towards the championship.
 Choose **+ New**, enter a unique **New Race Event** name and choose
 one of these modes under **Race Event setup**:
 
@@ -455,13 +514,15 @@ one of these modes under **Race Event setup**:
   Races without a configured evening count towards the active Race Event
   at save time if it also uses **None**.
 
-For the first two modes, **Copy drivers and cars from** defaults to the last
-configured Race Event in this championship. Choose another evening or the
-race template instead (or **None** if no template exists). **Settings** opens
-an editable copy of the initial grid and participant pools. Waiting drivers
-are used only for flexible assignments. Race rules come from the championship
-template or defaults, not the previous evening. Check today's date and the
-active track before saving. Cancelling leaves the previous evening unchanged.
+New Race Events automatically copy the grid and participant pools from the
+last event added to the same championship. If that event has no configured
+controller assignments, Open Lap uses its most recent saved race, or its
+inherited grid if it has not run yet. Cars without a saved vehicle code
+must be selected manually. **Settings** opens an editable copy. Fixed events do not use
+waiting drivers. If there is no grid to copy, the championship template or
+defaults still apply. Race rules do not come from the previous event. Check
+today's date and the active track before saving. In **None** mode the copied
+grid pre-fills the first race without fixing its track or race rules.
 
 For the first two modes, create tracks under **Tracks** first.
 You can reuse a track on multiple dates. **Save** starts the evening
@@ -472,7 +533,20 @@ if global track settings change. Returning to an evening picks up from
 its last saved race, not from another evening's grid.
 
 Starting or resuming another Race Event pauses the previous one. Pause before
-starting standalone races. Practice and qualifying never count.
+starting standalone races. Practice and qualifying do not count as races.
+
+Before the first race in an active event, open **Qualifying** from the event.
+Choose **Laps** or **Time**, then enter the number of laps or seconds per
+driver (defaults: 10 laps or 120 seconds). Select the common qualifying
+car and its controller independently of the race grid. Drivers take turns. The
+event ranks each driver's fastest valid lap and uses that rank for the
+first race. The event's **Qualifying** section also keeps each saved run
+with its date, track, limit, car, controller and individual lap times.
+Qualifying runs are included in championship and Race Event JSON exports.
+Subsequent races show the previous race's result in reverse
+order. Use this list to position the cars on the track by hand; it does
+not change the controller assignments or rotation. Change the race car
+assignments separately before starting the race.
 
 ### Race Event dashboard
 
@@ -513,9 +587,16 @@ ignored). Each driver must appear exactly once in every race, finish it
 and match that race's highest lap count among controllers 1–6. Incomplete
 entries receive no points. Lowest total time including penalties wins;
 fastest lap breaks ties. An exact tie shares the place and points, skipping
-the next place. Places 1–6 default to 6–1 points respectively. Set the
-six nonnegative integer values in **Championships** and save to apply
-them to the entire season, including earlier events.
+the next place. Places 1–6 default to 6–1 points respectively. Add or
+remove positions in **Details** and save to apply the nonnegative whole
+points to the entire season. Places without a configured value earn zero
+placement points.
+
+**Penalty per incident (seconds)** overrides the race setting, including
+for saved races that recorded incidents. Use `0` for no time penalty.
+Clearing the override restores per-race settings for future races and
+leaves stored rates unchanged. Official classifications from historical
+imports are not recalculated.
 
 **Fastest lap bonus per race** defaults to 1 point for new championships.
 Existing championships and older imports start at 0 (disabled). Save a
@@ -561,7 +642,13 @@ the result. These statistics never change championship points.
 
 ### Moving one championship between computers
 
-Championship JSON version 2 uses vehicle codes. Importing a version 1 file
+Championship JSON version 2 uses vehicle codes. Version 3 also supports
+historical Race Event classifications and race summaries without individual
+lap crossings. These imports retain the recorded points and do not provide a
+lap-by-lap analysis where no crossings are available. Version 4 includes
+the championship code shown at export. The importer recalculates it from
+the races, event dates and other championships in the destination.
+Importing a version 1 file
 converts vehicle names to codes. When a car matches a local profile, its
 local code is used throughout the imported grids, templates and results.
 
@@ -577,8 +664,10 @@ local code is used throughout the imported grids, templates and results.
 2. On the other computer choose **Championships → Import championship**,
    even if there are no championships yet. Do not create a second series
    with the same name. Review the new Race Events and races. Clear **Import
-   drivers, cars and tracks** to skip profile changes. Older files without
-   profiles still work. Matching drivers and tracks keep their local IDs.
+   drivers, cars and tracks** to skip profile changes. With the option
+   enabled, names from results or event setups also create driver profiles
+   when the file has no profile for them, including previously deleted
+   drivers. Matching drivers and tracks keep their local IDs.
    Driver notes, nicknames and previous names stay local. For tracks,
    **File** keeps the faster record in each category and retains categories
    missing from the file. The active track does not change. Choose **Local**
