@@ -31,15 +31,17 @@ export class LeaderboardItemComponent {
     return this.abbreviate && this.item.driver.code ? this.item.driver.code : this.item.driver.name;
   }
 
+  get carFirst() {
+    return this.car && (this.nameMode == 'car' || this.nameMode == 'carDriver');
+  }
+
   get primary() {
-    return this.car && (this.nameMode == 'car' || this.nameMode == 'carDriver') ? this.car : this.driverLabel;
+    return this.carFirst ? this.car : this.driverLabel;
   }
 
   get secondary() {
-    if (this.car) {
-      return this.nameMode == 'carDriver' ? this.driverLabel : this.nameMode == 'driverCar' ? this.car : null;
-    }
-    return null;
+    return this.carFirst && this.nameMode == 'carDriver' ? this.driverLabel :
+      this.nameMode == 'driverCar' ? this.car : null;
   }
 
   abs(n: number) {

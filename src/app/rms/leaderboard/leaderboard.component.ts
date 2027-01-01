@@ -178,7 +178,8 @@ export class LeaderboardComponent implements OnDestroy {
   get rowHeight() {
     const {density, fit} = this.display.options();
     const spacing = density == 'auto' ? (this.display.narrow() ? 'compact' : 'normal') : density;
-    const height = this.extended || (!this.compact && this.nameMode != 'driver') ? 2.3 : 1.8;
+    const height = !this.compact && this.nameMode != 'driver' ? (this.compactIdentity ? 3.3 : 2.3) :
+      this.extended ? 2.3 : 1.8;
     return height + (spacing == 'compact' ? 0 : spacing == 'spacious' ? 0.65 : 0.25) +
       (fit && this.view == 'strategy' && this.pitlane ? 1.35 : 0);
   }
@@ -246,14 +247,11 @@ export class LeaderboardComponent implements OnDestroy {
     return this.profiles.get(item.car?.trim())?.removeWhite !== false;
   }
 
-  carLabel(item: LeaderboardItem, compact = false) {
-    const profile = this.profiles.get(item.car?.trim());
-    const number = profile?.racingNumber?.trim().replace(/^#/, '');
-    const label = compact ? item.car : profile?.name || item.car;
-    if (compact && number && profile?.code?.split('-')[0].endsWith(number.padStart(2, '0'))) {
-      return label;
-    }
-    return number ? `#${number} ${label}` : label;
+  carModel(item: LeaderboardItem) {
+    const code = item.demo ? item.car?.replace(/^Demo · /, '') : item.car;
+    const profile = this.profiles.get(code?.trim());
+    const model = profile?.model?.trim() || profile?.name?.trim();
+    return model && model != code?.trim() ? model : undefined;
   }
 
   getLapTimes(item: LeaderboardItem) {

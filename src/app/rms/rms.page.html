@@ -33,7 +33,10 @@
         <ion-select-option *ngFor="let track of data.list" [value]="track.id">{{track.code}} · {{track.name}}</ion-select-option>
       </ion-select>
       <ng-template #currentTrack>
-        <ion-label>{{sessionTrack?.name || ('Unknown track' | translate)}}</ion-label>
+        <ion-label class="ion-text-wrap">
+          {{sessionTrack?.name || ('Unknown track' | translate)}}
+          <p *ngIf="sessionEvent | async as event">{{'Race Event' | translate}}: {{event.name}}</p>
+        </ion-label>
       </ng-template>
       <ion-note slot="end" *ngIf="sessionTrack?.records?.overall as record">
         {{record.driver}} · {{record.time | time:'s.sss'}}

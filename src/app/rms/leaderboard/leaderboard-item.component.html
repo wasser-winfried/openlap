@@ -10,8 +10,8 @@
         <img *ngIf="image" referrerpolicy="no-referrer" [carPhoto]="image" [removeWhite]="removeWhite" alt="">
     </ng-template>
     <ng-template ngSwitchCase="identity">
-        <span [title]="primary">{{primary}}</span>
-        <small *ngIf="secondary as label" [title]="label">{{label}}</small>
+        <span [class.car-model]="carFirst" [title]="primary">{{primary}}</span>
+        <small *ngIf="secondary as label" [class.car-model]="nameMode == 'driverCar'" [title]="label">{{label}}</small>
     </ng-template>
     <ng-template ngSwitchCase="name">
         {{item.driver?.name}}

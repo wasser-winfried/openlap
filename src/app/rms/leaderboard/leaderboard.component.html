@@ -13,7 +13,8 @@
                       [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
                       [class.compact]="compact" [extended]="extended" [clock]="clock"
                       [pitAdvice]="view == 'compactPlus' ? pitAdvice(item) : null"
-                      [nameMode]="nameMode" [car]="carLabel(item, compactIdentity)" [image]="imageSize == 'off' ? null : image(item)"
+                      [nameMode]="nameMode" [car]="item.car ? (item.demo ? 'Demo · ' : '') + (carModel(item) || ('Car' | translate)) : null"
+                      [image]="imageSize == 'off' ? null : image(item)"
                       [removeWhite]="removeWhite(item)"
                       [abbreviate]="compactIdentity"
                       [ngClass]="isOddRow ? 'odd' : 'even'"
@@ -67,9 +68,9 @@
             </ng-container>
             <div class="telemetry" *ngIf="detail && !compact">
                 <img *ngIf="display.options().images != 'off' && image(detail) as src" referrerpolicy="no-referrer"
-                     [carPhoto]="src" [removeWhite]="removeWhite(detail)" [alt]="detail.car || detail.driver.name">
+                     [carPhoto]="src" [removeWhite]="removeWhite(detail)" [alt]="carModel(detail) || ('Car' | translate)">
                 <span>{{'Controller' | translate}} {{detail.id + 1}}</span>
-                <span *ngIf="detail.car">{{carLabel(detail)}}</span>
+                <span *ngIf="detail.car">{{detail.demo ? 'Demo · ' : ''}}{{carModel(detail) || ('Car' | translate)}}</span>
                 <ng-container *ngTemplateOutlet="stats; context: {$implicit: detail, modal: true}"></ng-container>
                 <span *ngFor="let duration of detail.pitTimes; index as i">
                     PIT {{i + 1}}: {{duration | time:'s.sss'}} s

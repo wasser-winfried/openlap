@@ -5,8 +5,8 @@ import { PopoverController, MenuController, AlertController, ModalController } f
 
 import { TranslateService } from '@ngx-translate/core';
 
-import { BehaviorSubject, Observable, Subscription, combineLatest, firstValueFrom, from, of, merge } from 'rxjs';
-import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, shareReplay, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subscription, combineLatest, defer, firstValueFrom, from, of, merge } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, shareReplay, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { AppSettings, Driver, Options, RaceAssignment, RaceOptions, Vehicle } from '../app-settings';
 import { DemoPeripheral } from '../backend/demo';
@@ -78,6 +78,7 @@ export class RmsPage implements OnDestroy, OnInit {
 
   session: Session;
   sessionTrack?: Track;
+  sessionEvent: Observable<RaceRecord['event']>;
   trackLocked = false;
   controlsRevealed = false;
 
@@ -194,6 +195,7 @@ export class RmsPage implements OnDestroy, OnInit {
         this.session = null;
         this.trackLocked = false;
         this.sessionTrack = undefined;
+        this.sessionEvent = undefined;
         this.liveResults.next([]);
       }
     }));
@@ -219,6 +221,14 @@ export class RmsPage implements OnDestroy, OnInit {
         drivers: shared.drivers.length ? shared.drivers : assigned.driver ? [assigned.driver] : []}};
     }
     const session = new Session(cu, options);
+    const event = options.evening?.event;
+    this.sessionEvent = !event && options.mode == 'race' ? defer(() => this.manualRaceEvent()).pipe(
+      catchError(error => {
+        this.logger.error('Loading active Race Event', error);
+        this.toast.showLongCenter('Could not load history');
+        return of(undefined);
+      })
+    ) : of(event);
 
     this.lapcount = session.currentLap.pipe(
       map(lap => {
@@ -681,13 +691,15 @@ export class RmsPage implements OnDestroy, OnInit {
     });
   }
 
+  private async manualRaceEvent() {
+    const {event, setup} = await this.history.activeRace();
+    return setup ? undefined : event;
+  }
+
   private async storeResults(record: RaceRecord, driver?: Promise<string>) {
     const configured = !!record.event;
     if (record.options.mode == 'race' && !record.event) {
-      const {event, setup} = await this.history.activeRace();
-      if (!setup) {
-        record.event = event;
-      }
+      record.event = await this.manualRaceEvent();
     }
     if (driver) {
       record.qualifyingDriver = await driver;

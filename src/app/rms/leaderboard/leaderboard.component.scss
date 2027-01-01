@@ -68,6 +68,11 @@ leaderboard-lap {
     small {
         font-size: 0.7em;
     }
+    .car-model {
+        font-size: max(10px, 0.65em);
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 .lap {
     text-align: left;
