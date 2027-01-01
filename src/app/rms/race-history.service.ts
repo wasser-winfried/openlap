@@ -42,12 +42,16 @@ export class RaceHistoryService {
   private database = this.open();
   private changed = new Subject<void>();
   private demoRuns = new BehaviorSubject<RaceRecord[]>([]);
+  private removedEvents = new Set<string>();
   private pending = Promise.resolve();
 
   readonly records = this.changed.pipe(startWith(undefined), switchMap(() => this.list()));
   readonly demoQualifyingRuns = this.demoRuns.asObservable();
 
   recordDemoQualifyingRun(record: RaceRecord) {
+    if (this.removedEvents.has(record.event.id)) {
+      return;
+    }
     this.demoRuns.next([record, ...this.demoRuns.value.filter(run => run.id != record.id)]);
   }
 
@@ -238,6 +242,7 @@ export class RaceHistoryService {
         journal.profiles = profiles.before;
       }
       await this.commitChampionships(db, journal, after, writes, profiles?.after);
+      after.forEach(series => series.events.forEach(event => this.removedEvents.delete(event.id)));
     });
     this.changed.next();
   }
@@ -258,6 +263,30 @@ export class RaceHistoryService {
       await this.restore(db, journal);
       throw error;
     }
+  }
+
+  async deleteEvent(championshipId: string, eventId: string) {
+    await this.write(async db => {
+      const championships: Championship[] = await db.get(CHAMPIONSHIPS) ?? [];
+      const series = championships.find(entry => entry.id == championshipId);
+      if (!series?.events.some(event => event.id == eventId)) {
+        throw new Error('Race Event no longer exists');
+      }
+      const after = championships.map(entry => entry == series
+        ? {...series, events: series.events.filter(event => event.id != eventId)} : entry);
+      const previous: ImportJournal['previous'] = [];
+      const detached: RaceRecord[] = [];
+      await db.forEach((record: RaceRecord, key) => {
+        if (key != CHAMPIONSHIPS && key != IMPORT && key != VEHICLE_CODES && record.event?.id == eventId) {
+          previous.push({id: key, record});
+          detached.push({...record, event: undefined});
+        }
+      });
+      await this.commitChampionships(db, {championships, previous}, after, detached);
+      this.removedEvents.add(eventId);
+    });
+    this.demoRuns.next(this.demoRuns.value.filter(run => run.event.id != eventId));
+    this.changed.next();
   }
 
   async championships(): Promise<Championship[]> {
@@ -303,7 +332,8 @@ export class RaceHistoryService {
     await this.write(async db => {
       const series: Championship[] = record.event ? await db.get(CHAMPIONSHIPS) ?? [] : [];
       const championship = series.find(c => c.events.some(event => event.id == record.event.id));
-      await db.set(record.id, applyChampionshipPenalty(record, championship?.penaltyMs));
+      const current = !championship && this.removedEvents.has(record.event?.id) ? {...record, event: undefined} : record;
+      await db.set(record.id, applyChampionshipPenalty(current, championship?.penaltyMs));
     });
     this.changed.next();
   }

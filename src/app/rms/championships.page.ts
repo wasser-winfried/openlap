@@ -336,6 +336,34 @@ export class ChampionshipsPage {
     });
   }
 
+  deleteEvent() {
+    const series = this.championship;
+    const event = this.event;
+    this.alert.show({
+      header: 'Delete Race Event', subHeader: event.name,
+      message: 'Saved races and qualifying runs will remain in Race history.',
+      buttons: [{text: 'Cancel', role: 'cancel'}, {
+        text: 'Delete', role: 'destructive', handler: async () => {
+          this.busy = true;
+          try {
+            await this.history.deleteEvent(series.id, event.id);
+            this.championships = await this.history.championships();
+            this.checkBreak(this.championships);
+            this.selectChampionship(this.championships.find(entry => entry.id == series.id));
+            if (this.championship && (!this.championship.completed || this.event)) {
+              this.tab = 'Race Events';
+            }
+          } catch (error) {
+            this.logger.error('Deleting Race Event', error);
+            await this.toast.showLongCenter('Could not save results');
+          } finally {
+            this.busy = false;
+          }
+        }
+      }]
+    });
+  }
+
   calculate() {
     this.setup = this.directory.template(this.event?.setup);
     this.results = [];
