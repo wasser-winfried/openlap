@@ -316,6 +316,12 @@ App](https://en.wikipedia.org/wiki/Progressive_web_applications) for
 use with modern desktop browsers at
 [https://tkem.github.io/openlap/](https://tkem.github.io/openlap/).
 
+The `championship` branch of `wasser-winfried/openlap` is deployed to
+[https://wasser-winfried.github.io/openlap/](https://wasser-winfried.github.io/openlap/)
+after a successful PWA build. In the fork's **Settings → Pages**, set
+**Source** to **GitHub Actions**. If the `github-pages` environment restricts
+deployments to specific branches, allow `championship` there as well.
+
 To use this with Carrera® Bluetooth Connect, you'll need a Bluetooth
 4.0 or higher adapter and a recent version of [Google
 Chrome](https://www.google.com/chrome) or [Microsoft

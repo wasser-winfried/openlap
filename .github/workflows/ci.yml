@@ -42,9 +42,8 @@ jobs:
       - uses: actions/setup-node@v3
         with:
           node-version: '>=20.5.0'
-      - run: npm install -g @ionic/cli
       - run: npm ci
-      - run: ionic build --prod -- --base-href=/openlap/ --service-worker
+      - run: npm run build -- --base-href=/openlap/ --service-worker=ngsw-config.json
       - uses: actions/upload-artifact@v4
         with:
           name: pwa
@@ -54,7 +53,9 @@ jobs:
           path: www/
 
   deploy:
-    if: ${{ github.ref == 'refs/heads/master' }}
+    if: >-
+      (github.repository == 'wasser-winfried/openlap' && github.ref == 'refs/heads/championship') ||
+      (github.repository != 'wasser-winfried/openlap' && github.ref == 'refs/heads/master')
     needs: pwa
     permissions:
       pages: write
