@@ -35,7 +35,10 @@
       <ng-template #currentTrack>
         <ion-label class="ion-text-wrap">
           {{sessionTrack?.name || ('Unknown track' | translate)}}
-          <p *ngIf="sessionEvent | async as event">{{'Race Event' | translate}}: {{event.name}}</p>
+          <ng-container *ngIf="sessionEvent | async as event">
+            <p>{{'Championship' | translate}}: {{event.championship}}</p>
+            <p>{{'Race Event' | translate}}: {{event.name}}</p>
+          </ng-container>
         </ion-label>
       </ng-template>
       <ion-note slot="end" *ngIf="sessionTrack?.records?.overall as record">

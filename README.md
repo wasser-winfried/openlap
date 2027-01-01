@@ -164,7 +164,8 @@ Control Unit connection, including while selecting a device.
   does not send settings to the Control Unit.
 - Open Lap assigns driver profiles a short code when none is set. Existing
   codes are kept.
-- The live race screen shows the linked Race Event below the track.
+- The live qualifying and race screens show the linked championship and
+  Race Event below the track.
   Leaderboard views that show vehicles use the Garage model name in smaller,
   wrapping text instead of the vehicle code.
 - The Demo Control Unit uses the configured controller assignments and shared
