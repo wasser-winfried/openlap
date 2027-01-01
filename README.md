@@ -538,7 +538,8 @@ starting standalone races. Practice and qualifying do not count as races.
 Before the first race in an active event, open **Qualifying** from the event.
 Choose **Laps** or **Time**, then enter the number of laps or seconds per
 driver (defaults: 10 laps or 120 seconds). Select the common qualifying
-car and its controller independently of the race grid. Drivers take turns. The
+car and its controller independently of the race grid. Reloading the page
+keeps this setup for the active event, but starts a new timed run. Drivers take turns. The
 event ranks each driver's fastest valid lap and uses that rank for the
 first race. The event's **Qualifying** section also keeps each saved run
 with its date, track, limit, car, controller and individual lap times.

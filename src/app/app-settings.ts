@@ -203,7 +203,6 @@ export class RaceOptions {
 })
 export class AppSettings {
   private eveningRace = new BehaviorSubject<RaceOptions>(undefined);
-  private eveningQualifying = new BehaviorSubject<RaceOptions>(undefined);
 
   constructor(private settings: SettingsService) {}
 
@@ -330,19 +329,19 @@ export class AppSettings {
     );
   }
 
-  getQualifyingSettings() {
-    return this.eveningQualifying.pipe(switchMap(options => options ? of(options) : this.sessionSettings('qualifying')));
+  getQualifyingSettings(includeEvent = true): Observable<RaceOptions> {
+    const standalone = this.sessionSettings('qualifying');
+    return includeEvent ? this.settings.observe('eveningQualifying').pipe(
+      switchMap((options: RaceOptions) => options ? of(options) : standalone)
+    ) : standalone;
   }
 
   async setQualifyingSettings(value: RaceOptions) {
     if (value.evening) {
-      this.eveningQualifying.next(value);
-      return;
+      return this.settings.set('eveningQualifying', value);
     }
     await this.settings.set('qualifying', value);
-    if (this.eveningQualifying.value) {
-      this.eveningQualifying.next(undefined);
-    }
+    await this.settings.remove('eveningQualifying');
   }
 
   getRaceSettings() {

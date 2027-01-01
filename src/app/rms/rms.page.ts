@@ -860,7 +860,19 @@ export class RmsPage implements OnDestroy, OnInit {
       case 'race':
         return this.settings.getRaceSettings();
       case 'qualifying':
-        return this.settings.getQualifyingSettings();
+        return this.settings.getQualifyingSettings().pipe(
+          switchMap(options => options.evening ? from(this.history.activeRace()).pipe(
+            switchMap(({event, sessions}) => event?.id == options.evening.event.id &&
+              options.sharedCar && !sessions.some(record => record.options.mode == 'race')
+              ? of({...options, evening: {...options.evening, event}})
+              : this.settings.getQualifyingSettings(false)),
+            catchError(error => {
+              this.logger.error('Restoring event qualifying', error);
+              this.toast.showLongCenter('Could not load history');
+              return of(undefined);
+            })
+          ) : of(options))
+        );
       default:
         return of(new RaceOptions('practice'));
     }
