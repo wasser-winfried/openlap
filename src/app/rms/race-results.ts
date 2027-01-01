@@ -68,17 +68,19 @@ export function resultsCsv(records: RaceRecord[]) {
     const leader = record.results[0];
     for (const item of record.results) {
       const race = record.options.mode == 'race';
-      const behind = race ? leader.laps - item.laps : null;
-      const gap = race && !behind && Number.isFinite(item.time) && Number.isFinite(leader.time)
+      const behind = race && (!leader.summary || leader.laps) && (!item.summary || item.laps)
+        ? leader.laps - item.laps : null;
+      const gap = behind == 0 && Number.isFinite(item.time) && Number.isFinite(leader.time)
         ? item.time - leader.time : null;
       const name = item.driver?.name || '';
       rows.push([
-        index + 1, record.id, record.startedAt, record.options.mode, item.position + 1, item.id + 1,
+        index + 1, record.id, record.startedAt, record.options.mode, item.position + 1,
+        !item.summary || item.summary.controllerKnown ? item.id + 1 : null,
         csvText(record.qualifyingDriver || name), csvText(item.driver?.controllerName || name), csvText(item.driver?.code || ''),
-        item.laps, Number.isFinite(item.time) ? item.time : null, gap, behind,
+        item.summary && !item.laps ? null : item.laps, Number.isFinite(item.time) ? item.time : null, gap, behind,
         Number.isFinite(item.best[0]) ? item.best[0] : null,
         Number.isFinite(item.last[0]) ? item.last[0] : null, item.pits, item.finished,
-        csvText(item.car || ''), item.incidents, penaltyMs(record, item),
+        csvText(item.car || item.summary?.carLabel || ''), item.incidents, penaltyMs(record, item),
         csvText(record.event?.championship || ''), csvText(record.event?.name || ''),
         csvText(record.track?.name || ''), record.track?.length
       ].join(';'));

@@ -45,7 +45,10 @@ export function linkVehicles(resolve: (value: string) => string) {
   }
   function championship(value: Championship) {
     template(value.template);
-    value.events.forEach(event => template(event.setup));
+    value.events.forEach(event => {
+      template(event.setup);
+      template(event.initialGrid);
+    });
   }
   function record(value: RaceRecord) {
     options(value.options);

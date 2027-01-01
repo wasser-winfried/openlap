@@ -8,9 +8,9 @@
         <small *ngIf="record.options.mode == 'race' && !item.finished">{{'Incomplete' | translate}}</small>
       </th>
       <td>{{item.position + 1}}</td>
-      <td>#{{item.id + 1}}</td>
-      <td>{{item.car || '—'}}</td>
-      <td>{{item.laps}}</td>
+      <td>{{!item.summary || item.summary.controllerKnown ? '#' + (item.id + 1) : '—'}}</td>
+      <td>{{item.car || item.summary?.carLabel || '—'}}</td>
+      <td>{{item.summary && !item.laps ? '—' : item.laps}}</td>
       <td>{{(item.time | time:'m:ss.sss') || '—'}}</td>
       <td>{{(item.best[0] | time:'s.sss') || '—'}}</td>
       <td>{{item.incidents ?? '—'}}</td>

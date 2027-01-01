@@ -8,8 +8,9 @@ import { firstValueFrom } from 'rxjs';
 import { AppSettings, RaceAssignment, RaceOptions } from '../app-settings';
 import { AssignmentPickerService, ControlUnitService, GarageService, I18nToastService, LoggingService, TracksService } from '../services';
 import { assignedCarTuning, sendControllerTuning } from '../tuning/controller-tuning';
-import { EventSetup, RaceTemplate } from './championship';
+import { EventSetup, eventStartOrder, RaceTemplate } from './championship';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
+import { nextQualifyingLineup } from './rotation';
 
 function formatTime(milliseconds: number) {
   const h = Math.floor(milliseconds / 3600000);
@@ -43,22 +44,34 @@ function lapsOrTimeRequired(group: FormGroup): {[key: string]: any} {
   return {'required': true};
 }
 
-function createQualifyingForm(fb: FormBuilder, params: RaceSettingsComponent) {
+function qualifyingLimitRequired(group: AbstractControl) {
+  const timed = group.get('limit').value == 'time';
+  const value = group.get(timed ? 'seconds' : 'laps').value;
+  return value > 0 && Number.isSafeInteger(value) && (!timed || Number.isSafeInteger(value * 1000)) ?
+    null : {required: true};
+}
+
+function createQualifyingForm(fb: FormBuilder, params: RaceSettingsComponent, event = false, lineup: string[] = [],
+    previous?: RaceOptions) {
+  const sharedCar = previous?.sharedCar ?? params.sharedCar;
   return fb.group({
-    shared: !!params.sharedCar,
-    controller: params.sharedCar?.controller ?? 0,
-    car: params.sharedCar?.car || '',
-    lineup: fb.control(params.sharedCar?.drivers || []),
+    shared: event || !!sharedCar,
+    controller: sharedCar?.controller ?? 0,
+    car: sharedCar?.car || '',
+    lineup: fb.control(event ? lineup : sharedCar?.drivers ?? []),
+    limit: previous?.laps && !previous.time ? 'laps' : 'time',
+    laps: fb.control(event ? previous?.laps || 10 : 0),
+    seconds: fb.control(previous?.time ? previous.time / 1000 : 120),
     time: new FormControl(formatTime(params['time'] || 300000), timeRequired),
     pause: new FormControl({
-      value: params['pause'] || false,
-      disabled: !params['time']
+      value: previous?.pause ?? params.pause ?? false,
+      disabled: !event && !params.time
     }),
     stopfin: new FormControl(params['stopfin'] || false),
     drivers: new FormControl(params['drivers'] || ''),
     auto: new FormControl(params['auto'] || false),
     pace: new FormControl(params['pace'] || false)
-  });
+  }, {validators: event ? qualifyingLimitRequired : undefined});
 }
 
 function createRaceForm(fb: FormBuilder, params: RaceSettingsComponent) {
@@ -117,6 +130,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @Input() changeSeat: number;
   @Input() countIncidents = false;
   @Input() penaltyMs = 2000;
+  championshipPenaltyMs?: number;
   @Input() auto: boolean;
   @Input() pace: boolean;
   @Input() editingTemplate = false;
@@ -128,6 +142,10 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
 
   form: FormGroup;
   setup?: EventSetup;
+  private initialGrid?: RaceTemplate;
+  eventQualifying = false;
+  startOrder: string[] = [];
+  qualifyingTrack?: RaceRecord['track'];
   loading = false;
   starting = false;
   applyCarTuning = false;
@@ -158,13 +176,29 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     if (this.mode == 'race') {
       if (!this.editingTemplate) {
         this.loading = true;
-        this.activeEvent = this.history.activeRace().then(async ({event, template, setup}) => {
+        this.activeEvent = this.history.activeRace().then(async ({event, template, setup, initialGrid, penaltyMs, sessions}) => {
           const directory = await firstValueFrom(this.settings.getDirectory());
           this.setup = directory.template(setup);
           this.template = this.setup || directory.template(template);
+          this.initialGrid = directory.template(initialGrid);
+          this.startOrder = eventStartOrder((sessions ?? []).map(directory.record));
           if (this.setup) {
             this.fixed = this.setup.fixed;
             this.loadTemplate();
+          } else if (this.initialGrid) {
+            const {assignments, drivers, rotation, waiting, changeSeat} = this.initialGrid.options;
+            this.form.patchValue({
+              useAssignments: !!assignments?.length, drivers: drivers || '', rotation: rotation || '',
+              waiting: waiting || [],
+              assignments: Array.from({length: 6}, (_, i) => assignments?.[i] || {driver: '', car: ''})
+            });
+            this.changeSeat = changeSeat;
+          }
+          this.championshipPenaltyMs = penaltyMs;
+          if (penaltyMs != null) {
+            this.form.patchValue({countIncidents: true, penaltySeconds: penaltyMs / 1000}, {emitEvent: false});
+            this.form.get('countIncidents').disable();
+            this.form.get('penaltySeconds').disable();
           }
           this.loading = false;
           return event;
@@ -185,6 +219,35 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       }
     } else {
       this.form = createQualifyingForm(this.fb, this);
+      if (this.mode == 'qualifying') {
+        this.loading = true;
+        this.activeEvent = this.history.activeRace().then(async ({event, setup, track, initialGrid, template, sessions}) => {
+          if (event && !sessions.some(record => record.options.mode == 'race')) {
+            const [directory, current] = await Promise.all([
+              firstValueFrom(this.settings.getDirectory()), firstValueFrom(this.settings.getQualifyingSettings())
+            ]);
+            this.eventQualifying = true;
+            this.qualifyingTrack = track;
+            if (track) {
+              this.trackId = track.id;
+            }
+            const grid = setup || initialGrid || template;
+            const lastRun = sessions.find(record => record.options.mode == 'qualifying');
+            const previous = current.evening?.event.id == event.id ? current : lastRun?.options;
+            const lineup = [...new Set((previous?.sharedCar?.drivers ??
+              (grid?.drivers.length ? grid.drivers : this.sharedCar?.drivers ?? [])).map(directory.name))];
+            this.form = createQualifyingForm(this.fb, this, true,
+              nextQualifyingLineup(lineup, directory.name(lastRun?.qualifyingDriver)), previous);
+            return event;
+          }
+          return undefined;
+        }).catch(error => {
+          this.logger.error('Loading active qualifying', error);
+          this.toast.showLongCenter('Could not load history');
+          this.mod.dismiss();
+          return undefined;
+        }).finally(() => this.loading = false);
+      }
     }
   }
 
@@ -206,7 +269,8 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   }
 
   pool(field: 'driver' | 'car') {
-    return this.editingTemplate ? this.form.value[field + 'Pool'] : this.template?.[field == 'driver' ? 'drivers' : 'cars'] || [];
+    return this.editingTemplate ? this.form.value[field + 'Pool'] :
+      (this.initialGrid || this.template)?.[field == 'driver' ? 'drivers' : 'cars'] || [];
   }
 
   async choose(field: 'driver' | 'car', i?: number) {
@@ -348,7 +412,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     if (this.starting) {
       return;
     }
-    if (this.trackId != null && !this.configuring && !this.setup) {
+    if (this.trackId != null && !this.configuring && !this.setup && !this.qualifyingTrack) {
       this.starting = true;
       if (!await this.tracks.select(this.trackId)) {
         this.starting = false;
@@ -360,11 +424,11 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       assignments: options.useAssignments ? assignments.slice(0, this.gridSize).map(row => ({
         driver: row.driver?.trim() || '', car: row.car?.trim() || ''
       })) : undefined,
-      countIncidents: !!options.countIncidents,
-      penaltyMs: options.countIncidents ? Math.round(options.penaltySeconds * 1000) : this.penaltyMs,
-      laps: parseInt(options.laps || '0'),
-      time: parseTime(options.time || '0:00'),
-      pause: options.pause,
+      countIncidents: this.championshipPenaltyMs != null || !!options.countIncidents,
+      penaltyMs: this.championshipPenaltyMs ?? (options.countIncidents ? Math.round(options.penaltySeconds * 1000) : this.penaltyMs),
+      laps: this.eventQualifying ? (options.limit == 'laps' ? options.laps : 0) : parseInt(options.laps || '0'),
+      time: this.eventQualifying ? (options.limit == 'time' ? options.seconds * 1000 : 0) : parseTime(options.time || '0:00'),
+      pause: this.eventQualifying && options.limit == 'laps' ? false : options.pause,
       drivers: options.drivers ? parseInt(options.drivers) : undefined,
       auto: options.auto,
       pace: options.pace,
@@ -404,8 +468,8 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
         this.mod.dismiss(template);
       }
     } else {
-      if (this.setup) {
-        settings.evening = {event: await this.activeEvent, track: this.setup.track};
+      if (this.setup || this.championshipPenaltyMs != null || this.eventQualifying || this.initialGrid) {
+        settings.evening = {event: await this.activeEvent, track: this.setup?.track || this.qualifyingTrack};
       }
       if (this.mode == 'race' && !this.configuring && options.useAssignments && this.applyCarTuning) {
         this.starting = true;

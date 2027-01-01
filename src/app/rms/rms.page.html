@@ -49,6 +49,10 @@
   <ng-container *ngIf="cu | async; else nocu">
     <div *ngIf="breakEvent" class="break-grid ion-padding-horizontal">
       <race-break [eventId]="breakEvent"></race-break>
+      <div *ngIf="nextStartOrder.length">
+        <strong>{{'Starting order' | translate}}</strong>
+        <ol><li *ngFor="let driver of nextStartOrder">{{driver}}</li></ol>
+      </div>
       <div *ngIf="countdown.eventId == breakEvent && nextGrid?.assignments?.length">
         <strong>{{'Next race' | translate}}</strong>
         <p *ngFor="let row of nextGrid.assignments; index as i">

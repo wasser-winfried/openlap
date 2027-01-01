@@ -37,8 +37,10 @@ export class GarageService {
         return;
       }
       const device = unit.peripheral;
-      this.key = 'garage:' + JSON.stringify([device.type, device.address || device.name]);
-      this.connection.add(settings.observe(this.key).subscribe(logs => this.logs = logs ?? []));
+      this.key = device.type == 'demo' ? undefined : 'garage:' + JSON.stringify([device.type, device.address || device.name]);
+      if (this.key) {
+        this.connection.add(settings.observe(this.key).subscribe(logs => this.logs = logs ?? []));
+      }
       this.connection.add(unit.getState().subscribe(state => {
         this.connected = state == 'connected';
         if (!this.connected) {
@@ -79,6 +81,10 @@ export class GarageService {
 
   private update(id: number, change: (log: ControllerLog) => ControllerLog) {
     const key = this.key;
+    if (!key) {
+      this.logs[id] = change(this.logs[id] ?? {});
+      return;
+    }
     this.pending = this.pending.then(async () => {
       const logs: ControllerLog[] = [...(await firstValueFrom(this.settings.observe(key)) ?? [])];
       logs[id] = change(logs[id] ?? {});

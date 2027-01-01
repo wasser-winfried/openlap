@@ -23,7 +23,7 @@
   <ion-item *ngIf="configuring">
     <ion-input type="date" [label]="'Date' | translate" [value]="eventDate" (ionChange)="eventDate = $event.detail.value"></ion-input>
   </ion-item>
-  <ng-container *ngIf="configuring || (!editingTemplate && !setup && !loading)">
+  <ng-container *ngIf="configuring || (!editingTemplate && !setup && !qualifyingTrack && !loading)">
     <ion-item *ngIf="tracks.tracks | async as data">
       <ion-select [label]="'Track' | translate" [value]="trackId ?? data.active"
                   [cancelText]="'Cancel' | translate" [okText]="'OK' | translate"
@@ -57,9 +57,16 @@
         <ion-label class="ion-text-wrap">
           <h2>{{event.championship}} · {{event.name}}</h2>
           <p *ngIf="setup">{{setup.date | date:'mediumDate'}} · {{setup.track.name}}</p>
-          <p>{{'New races count towards this Race Event.' | translate}}</p>
+          <p *ngIf="qualifyingTrack">{{qualifyingTrack.name}}</p>
+          <p *ngIf="mode == 'race'">{{'New races count towards this Race Event.' | translate}}</p>
           <p *ngIf="template?.fuel">{{'Fuel' | translate}} · Control Unit: {{template.fuel}}</p>
           <ion-button *ngIf="template && !setup" type="button" (click)="loadTemplate()">{{'Load template' | translate}}</ion-button>
+        </ion-label>
+      </ion-item>
+      <ion-item *ngIf="startOrder.length">
+        <ion-label>
+          <h2>{{'Starting order' | translate}}</h2>
+          <ol><li *ngFor="let driver of startOrder">{{driver}}</li></ol>
         </ion-label>
       </ion-item>
       <ng-container *ngIf="editingTemplate">
@@ -74,7 +81,7 @@
           </ion-select>
         </ion-item>
       </ng-container>
-      <ion-item>
+      <ion-item *ngIf="!eventQualifying; else qualifyingLimit">
         <ion-input #time formControlName="time" class="right-align"
                    label="{{'Time' | translate}}"
                    placeholder="0:00"
@@ -86,6 +93,25 @@
                    (ionChange)="onChangeTime($event)">
         </ion-input>
       </ion-item>
+      <ng-template #qualifyingLimit>
+        <ion-item>
+          <ion-select formControlName="limit" [label]="'Qualifying' | translate"
+                      [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
+            <ion-select-option value="laps">{{'Laps' | translate}}</ion-select-option>
+            <ion-select-option value="time">{{'Time' | translate}}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item *ngIf="form.value.limit == 'laps'; else qualifyingTime">
+          <ion-input type="number" min="1" step="1" inputmode="numeric" formControlName="laps"
+                     [label]="'Number of laps' | translate"></ion-input>
+        </ion-item>
+        <ng-template #qualifyingTime>
+          <ion-item>
+            <ion-input type="number" min="1" step="1" inputmode="numeric" formControlName="seconds"
+                       [label]="'Time (seconds)' | translate"></ion-input>
+          </ion-item>
+        </ng-template>
+      </ng-template>
       <ion-item *ngIf="mode == 'race'">
         <ion-input #laps formControlName="laps" class="right-align"
                    label="{{'Number of laps' | translate}}"
@@ -99,7 +125,7 @@
         </ion-input>
       </ion-item>
       <ng-container *ngIf="mode == 'qualifying'">
-        <ion-item>
+        <ion-item *ngIf="!eventQualifying">
           <ion-toggle formControlName="shared">{{'One car for all drivers' | translate}}</ion-toggle>
         </ion-item>
         <ng-container *ngIf="form.value.shared">
@@ -136,7 +162,8 @@
       </ion-item>
       </ng-container>
       <ion-item>
-        <ion-toggle #pause formControlName="pause" translate>Stop time when paused</ion-toggle>
+        <ion-toggle #pause formControlName="pause" [hidden]="eventQualifying && form.value.limit == 'laps'"
+                    translate>Stop time when paused</ion-toggle>
       </ion-item>
       <ion-item *ngIf="mode == 'race'">
         <ion-toggle #slotmode formControlName="slotmode" translate>Finish all laps</ion-toggle>
@@ -150,7 +177,7 @@
             {{'Count incidents' | translate}}
           </ion-toggle>
         </ion-item>
-        <ion-item *ngIf="form.value.countIncidents">
+        <ion-item *ngIf="form.value.countIncidents || championshipPenaltyMs != null">
           <ion-input type="number" min="0" step="0.001" inputmode="decimal" formControlName="penaltySeconds"
                      [label]="'Penalty per incident (seconds)' | translate" labelPlacement="stacked">
           </ion-input>

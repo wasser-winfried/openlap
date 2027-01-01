@@ -3,6 +3,7 @@ import { EventEmitter, Injectable } from '@angular/core';
 import { NextObserver, Observable, Subscriber, of } from 'rxjs';
 
 import { Backend } from './backend';
+import type { Tuning } from '../app-settings';
 import { DataView, Peripheral } from '../carrera';
 import { createSubject } from '../carrera/peripheral';
 import { LoggingService } from '../services';
@@ -30,6 +31,7 @@ class Car {
   sector = 0;
 
   pit = false;
+  tuning?: Tuning;
 
   events = new EventEmitter<Car>();
 
@@ -91,16 +93,19 @@ class Car {
 
   private onFuel() {
     this.pit = false;
-    this.fuel = Math.max(0, this.fuel - random(0x04, 0x10));
+    const consumption = this.tuning?.fuel == null ? 1 : 1 + (6 - this.tuning.fuel) * 0.08;
+    this.fuel = Math.max(0, this.fuel - random(0x04, 0x10) * consumption);
     this.timeout = setTimeout(() => this.onNext(), this.fuelTime());
   }
 
   private fuelTime() {
-    return random(this.minSectorTime, this.maxSectorTime) / 2;
+    const speed = this.tuning?.speed ?? 15;
+    const brake = this.tuning?.brake ?? 0;
+    return random(this.minSectorTime, this.maxSectorTime) * (1 + (15 - speed) * 0.04 + brake * 0.01) / 2;
   }
 }
 
-class DemoPeripheral implements Peripheral {
+export class DemoPeripheral implements Peripheral {
 
   private start = Date.now();
 
@@ -149,6 +154,15 @@ class DemoPeripheral implements Peripheral {
 
   equals(other: Peripheral) {
     return other && other.type === this.type && other.name == this.name;
+  }
+
+  setTuning(commands: {id: number, values: Tuning}[]) {
+    for (const car of this.cars) {
+      car.tuning = undefined;
+    }
+    for (const {id, values} of commands) {
+      this.cars[id].tuning = id < 4 ? values : {...values, fuel: null};
+    }
   }
 
   private createObservable(connected?: NextObserver<void>, disconnected?: NextObserver<void>) {

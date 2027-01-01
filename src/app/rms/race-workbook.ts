@@ -56,8 +56,8 @@ function highlight(sheet: Worksheet, column: string, fastest = false) {
   });
 }
 
-function eventSheet(book: Workbook, t: Translate, pointsRef: string, number: number, name: string, heats: RaceRecord[],
-    rows: ReturnType<typeof eventStandings>, sources: Map<Item, number>, results: Worksheet) {
+function eventSheet(book: Workbook, t: Translate, pointsRef: string, pointsLength: number, number: number, name: string,
+    heats: RaceRecord[], rows: ReturnType<typeof eventStandings>, sources: Map<Item, number>, results: Worksheet, historical: boolean) {
   const resultRef = sheetRef(results);
   const sheet = table(book, `${t('Race Event')} ${number}`, [
     ...['Position', 'Driver', 'Total', 'Fastest lap', 'Incidents', 'Penalty', 'Manual bonus', 'Points'].map(t),
@@ -79,12 +79,12 @@ function eventSheet(book: Workbook, t: Translate, pointsRef: string, number: num
       const item = matches[0];
       const source = sources.get(item);
       if (row.fastestRaces.has(heat.id)) {
-        results.getCell(`O${source}`).value = calc(`${pointsRef}$B$8`, row.fastestBonus / row.fastestRaces.size);
+        results.getCell(`O${source}`).value = calc(`${pointsRef}$B$${pointsLength + 2}`, row.fastestBonus / row.fastestRaces.size);
       }
       refs.push(source);
       incidents += item.incidents ?? 0;
       penalty += penaltyMs(heat, item) ?? 0;
-      return [item.car || `#${item.id + 1}`, Number.isFinite(item.time) ?
+      return [item.car || item.summary?.carLabel || `#${item.id + 1}`, Number.isFinite(item.time) ?
         calc(`${resultRef}G${source}`, duration(item.time)) : null];
     });
     const sum = (column: string, value: number) => refs.length ?
@@ -95,10 +95,13 @@ function eventSheet(book: Workbook, t: Translate, pointsRef: string, number: num
     const rank = `1+SUMPRODUCT(ISNUMBER(${totals})*(${totals}<C${n}))` +
       `+SUMPRODUCT((${totals}=C${n})*ISNUMBER(${best})*(${best}<IF(ISNUMBER(D${n}),D${n},1E99)))`;
     sheet.addRow([
-      row.position ? calc(rank, row.position) : t('Incomplete'), row.driver,
-      row.position ? calc(`ROUND((${rawTimes}+F${n})*86400000,0)/86400000`, duration(row.time)) : null,
+      row.position ? (historical ? row.position : calc(rank, row.position)) : t('Incomplete'), row.driver,
+      row.position ? (historical ? duration(row.time) :
+        calc(`ROUND((${rawTimes}+F${n})*86400000,0)/86400000`, duration(row.time))) : null,
       duration(row.best), sum('L', incidents), sum('M', duration(penalty)), row.bonus,
-      row.position ? calc(`INDEX(${pointsRef}$B$2:$B$7,A${n})+G${n}+${bonusColumn}${n}`, row.points) : 0,
+      row.position ? (historical ? row.points :
+        calc(`IF(A${n}<=${pointsLength},INDEX(${pointsRef}$B$2:$B$${pointsLength + 1},A${n}),0)+G${n}+${bonusColumn}${n}`,
+          row.points)) : 0,
       ...cells, sum('O', row.fastestBonus)
     ]);
   }
@@ -110,21 +113,22 @@ function eventSheet(book: Workbook, t: Translate, pointsRef: string, number: num
 function championshipSheets(book: Workbook, t: Translate, championship: Championship, records: RaceRecord[],
     charts: Chart[], sources: Map<Item, number>, resultSheet: Worksheet) {
   const {bestN, events} = championship;
-  const heats = events.map(event => records.filter(record => record.event?.id == event.id));
+  const heats = events.map(event => records.filter(record => record.event?.id == event.id && record.options.mode == 'race'));
   const results = events.map((event, i) => eventStandings(event, heats[i], championship.points, championship.fastestLapPoints));
   const standings = seasonStandings(results, bestN);
   const state = events.some((e, i) => heats[i].length && e.state != 'final') ? 'Provisional' : 'Final';
-  const places = ['D', 'E', 'F', 'G', 'H', 'I'];
+  const placeCount = Math.max(championship.points.length, ...results.flatMap(rows => rows.map(row => row.position)));
   const season = table(book, t('Championship'), [t('Position'), t('Driver'), t('Points'),
-    ...places.map((_, i) => `${t('Position')} ${i + 1}`), ...events.map((event, i) => `${i + 1}. ${event.name}`)], [],
+    ...Array.from({length: placeCount}, (_, i) => `${t('Position')} ${i + 1}`),
+    ...events.map((event, i) => `${i + 1}. ${event.name}`)], [],
     `${championship.name} · ${t(state)} · ${t('Best Race Events to count')}: ${bestN} · ${t('Crossed out = dropped')}`);
   book.views = [{x: 0, y: 0, width: 24000, height: 14000, firstSheet: 0, activeTab: season.id - 1, visibility: 'visible'}];
   const points = table(book, t('Points'), [t('Position'), t('Points')]);
   championship.points.forEach((value, i) => points.addRow([i + 1, value]));
   points.addRow([t('Fastest lap bonus per race'), championship.fastestLapPoints ?? 0]);
-  const sheets = events.map((event, i) => eventSheet(book, t, sheetRef(points), i + 1,
+  const sheets = events.map((event, i) => eventSheet(book, t, sheetRef(points), championship.points.length, i + 1,
     `${event.name} · ${t({active: 'Active', paused: 'Paused', final: 'Final'}[event.state])}`,
-    heats[i], results[i], sources, resultSheet));
+    heats[i], results[i], sources, resultSheet, !!event.classification));
   const progress = table(book, t('Points progression'), [t('Race Event'), ...standings.map(row => row.driver)]);
   const history = events.map((event, i) => {
     progress.addRow([event.name]);
@@ -135,7 +139,10 @@ function championshipSheets(book: Workbook, t: Translate, championship: Champion
   const limit = Math.min(size, bestN);
   const last = standings.length + 2;
   const prefix = sheetRef(season);
-  const col = (i: number) => season.getColumn(10 + i).letter;
+  const firstEventColumn = placeCount + 4;
+  const col = (i: number) => season.getColumn(firstEventColumn + i).letter;
+  const places = Array.from({length: placeCount}, (_, i) => season.getColumn(4 + i).letter);
+  const weight = placeCount + 1;
   standings.forEach((driver, index) => {
     const n = index + 3;
     const row = season.addRow([driver.position, driver.driver, driver.points]);
@@ -143,16 +150,16 @@ function championshipSheets(book: Workbook, t: Translate, championship: Champion
     const cutoff = `LARGE(${keys},${limit})`;
     const values = events.map((_, i) => {
       const r = results[i].findIndex(result => result.driver == driver.driver && result.position);
-      const key = row.getCell(10 + size + i);
-      const place = row.getCell(10 + 2 * size + i);
-      const score = row.getCell(10 + i);
+      const key = row.getCell(firstEventColumn + size + i);
+      const place = row.getCell(firstEventColumn + 2 * size + i);
+      const score = row.getCell(firstEventColumn + i);
       if (r >= 0) {
         const entry = results[i][r];
         const ref = sheetRef(sheets[i]);
         score.value = calc(`${ref}H${r + 3}`, entry.points);
         // Unique ordering: points first, then better place, then earlier event.
-        key.value = calc(`(${score.address}*7+7-${ref}A${r + 3})*${size}-${i}`,
-          (entry.points * 7 + 7 - entry.position) * size - i);
+        key.value = calc(`(${score.address}*${weight}+${weight}-${ref}A${r + 3})*${size}-${i}`,
+          (entry.points * weight + weight - entry.position) * size - i);
         place.value = calc(`IF(${key.address}>=${cutoff},${ref}A${r + 3},0)`,
           driver.counted.includes(entry) ? entry.position : 0);
       } else {
@@ -161,12 +168,12 @@ function championshipSheets(book: Workbook, t: Translate, championship: Champion
       const points = history[i].find(result => result.driver == driver.driver)?.points ?? 0;
       const range = `${prefix}${col(size)}${n}:${col(size + i)}${n}`;
       progress.getCell(i + 2, index + 2).value = calc(
-        `SUMIF(${range},">="&LARGE(${range},${Math.min(limit, i + 1)}),${prefix}J${n}:${col(i)}${n})`, points);
+        `SUMIF(${range},">="&LARGE(${range},${Math.min(limit, i + 1)}),${prefix}${col(0)}${n}:${col(i)}${n})`, points);
       return points;
     });
     const letter = progress.getColumn(index + 2).letter;
     lines.push({label: driver.driver, range: `${sheetRef(progress)}$${letter}$2:$${letter}$${size + 1}`, values});
-    row.getCell(3).value = calc(`SUMIF(${keys},">="&${cutoff},J${n}:${col(size - 1)}${n})`, driver.points);
+    row.getCell(3).value = calc(`SUMIF(${keys},">="&${cutoff},${col(0)}${n}:${col(size - 1)}${n})`, driver.points);
     const counts = `${col(2 * size)}${n}:${col(3 * size - 1)}${n}`;
     places.forEach((_, i) => {
       row.getCell(4 + i).value = calc(`COUNTIF(${counts},${i + 1})`, driver.finishes.filter(p => p == i + 1).length);
@@ -183,12 +190,12 @@ function championshipSheets(book: Workbook, t: Translate, championship: Champion
   });
   if (standings.length) {
     for (let i = size; i < size * 3; i++) {
-      season.getColumn(10 + i).hidden = true;
+      season.getColumn(firstEventColumn + i).hidden = true;
     }
     season.addConditionalFormatting({
-      ref: `J3:${col(size - 1)}${last}`,
+      ref: `${col(0)}3:${col(size - 1)}${last}`,
       rules: [{type: 'expression', priority: 2,
-        formulae: [`AND(ISNUMBER(J3),${col(size)}3<LARGE($${col(size)}3:$${col(2 * size - 1)}3,${limit}))`],
+        formulae: [`AND(ISNUMBER(${col(0)}3),${col(size)}3<LARGE($${col(size)}3:$${col(2 * size - 1)}3,${limit}))`],
         style: {font: {strike: true, color: {argb: 'FF777777'}}}}]
     });
   }
@@ -223,10 +230,12 @@ export async function raceWorkbook(records: RaceRecord[], t: Translate, champion
     const series: Chart['series'] = [];
     for (const item of record.results) {
       const driver = (record.qualifyingDriver || item.driver.name).trim();
-      const car = item.car?.trim() || `#${item.id + 1}`;
-      const identity = [heat, item.id + 1, driver, car];
+      const controller = !item.summary || item.summary.controllerKnown ? item.id + 1 : null;
+      const car = item.car?.trim() || item.summary?.carLabel || (controller ? `#${controller}` : '');
+      const identity = [heat, controller, driver, car];
       const penalty = duration(penaltyMs(record, item));
-      const row = results.addRow([...identity, item.position + 1, item.laps, duration(item.time), duration(item.best[0]),
+      const row = results.addRow([...identity, item.position + 1, item.summary && !item.laps ? null : item.laps,
+        duration(item.time), duration(item.best[0]),
         duration(item.last[0]), item.pits, item.finished, item.incidents, penalty, item.driver.controllerName || item.driver.name]);
       sources.set(item, row.number);
       if (record.options.countIncidents) {

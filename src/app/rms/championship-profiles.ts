@@ -2,17 +2,18 @@ import { z } from 'zod';
 
 import { defaultTuning, type RaceOptions, type TuningSettings } from '../app-settings';
 import { CatalogImport } from '../tuning/catalog-import';
-import { DriverDirectory, DriverProfile } from '../driver-directory';
+import { DriverDirectory, DriverIdentity, DriverProfile, withDriverCodes } from '../driver-directory';
 import type { Tracks } from '../services/tracks.service';
 import { circuit, mergeTracks, profile, ProfileConflict, vehicle } from '../settings/profile-transfer';
 import { importVehicles, vehicleCodeLength, vehicleCodes } from '../vehicle-codes';
 import { canonical } from '../shared/canonical';
-import type { Championship, RaceTemplate } from './championship';
+import { newId, type Championship, type RaceTemplate } from './championship';
 import type { RaceRecord } from './race-history.service';
 
 export interface ProfileState {
   driverProfiles?: DriverProfile[];
   driverNames?: string[];
+  deletedDrivers?: DriverIdentity[];
   tuning?: TuningSettings;
   tracks?: Tracks;
 }
@@ -37,6 +38,10 @@ function references(series: Championship, records: RaceRecord[]) {
       cars.add(row.car.trim());
     });
     options.waiting?.forEach(value => drivers.add(value.trim()));
+    if (options.sharedCar) {
+      cars.add(options.sharedCar.car.trim());
+      options.sharedCar.drivers.forEach(driver => drivers.add(driver.trim()));
+    }
   };
   const addTemplate = (template?: RaceTemplate) => {
     if (template) {
@@ -48,13 +53,18 @@ function references(series: Championship, records: RaceRecord[]) {
   addTemplate(series.template);
   for (const event of series.events) {
     event.bonuses.forEach(b => drivers.add(b.driver.trim()));
+    event.classification?.forEach(row => drivers.add(row.driver.trim()));
     addTemplate(event.setup);
+    addTemplate(event.initialGrid);
     if (event.setup) {
       tracks.set(event.setup.track.id, event.setup.track);
     }
   }
   for (const record of records) {
     addOptions(record.options);
+    if (record.qualifyingDriver) {
+      drivers.add(record.qualifyingDriver.trim());
+    }
     if (record.track && !tracks.has(record.track.id)) {
       tracks.set(record.track.id, record.track);
     }
@@ -67,6 +77,7 @@ function references(series: Championship, records: RaceRecord[]) {
       }
     }
   }
+  drivers.delete('');
   return {drivers, cars, tracks};
 }
 
@@ -109,10 +120,11 @@ function catalogLink(value: string) {
 
 export function collectProfiles(series: Championship, records: RaceRecord[], state: ProfileState): Profiles {
   const refs = references(series, records);
-  const directory = new DriverDirectory(state.driverProfiles ?? []);
+  const directory = new DriverDirectory(withDriverCodes(state.driverProfiles ?? []), state.deletedDrivers ?? []);
   const drivers = directory.profiles.filter(p => refs.drivers.has(p.name)).map(publicDriver);
   const vehicles = vehicleCodes(state.tuning?.profiles ?? []).filter(p => refs.cars.has(p.code)).map(p => ({
     ...p, image: p.image && !p.image.startsWith('data:') ? catalogLink(p.image) : p.image,
+    trackTuning: p.trackTuning && Object.fromEntries(Object.entries(p.trackTuning).filter(([id]) => refs.tracks.has(id))),
     photos: p.photos?.map(catalogLink), sources: p.sources?.map(catalogLink)
   }));
   const tracks = Array.from(refs.tracks.values(), snapshot => {
@@ -133,13 +145,13 @@ export function collectProfiles(series: Championship, records: RaceRecord[], sta
   return {drivers, vehicles, tracks};
 }
 
-export function previewChampionshipProfiles(file: Profiles, state: ProfileState, names: Set<string> = new Set(), legacy = false) {
+export function previewChampionshipProfiles(file: Profiles, state: ProfileState, refs: ReturnType<typeof references>, legacy = false) {
   const additions: {label: string, detail: string}[] = [];
   const conflicts: ProfileConflict[] = [];
   const drivers = [...(state.driverProfiles ?? [])];
   const vehicles = vehicleCodes(state.tuning?.profiles ?? []);
   const tracks = [...(state.tracks?.list ?? [])];
-  const directory = new DriverDirectory(drivers);
+  const directory = new DriverDirectory(drivers, state.deletedDrivers ?? []);
   const driverIds = new Map<string, string>();
   const matched = new Set<string>();
 
@@ -176,8 +188,25 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState,
       }
     });
   }
+  const knownNames = new Set([...drivers.flatMap(profile => [profile.name, ...profile.aliases]),
+    ...file.drivers.map(profile => profile.name)]);
+  const knownIds = new Set(drivers.map(profile => profile.id));
+  for (const reference of refs.drivers) {
+    const deleted = directory.findDeleted(reference);
+    const name = deleted?.name ?? reference;
+    if (knownNames.has(reference) || knownNames.has(name)) {
+      continue;
+    }
+    const id = deleted && !knownIds.has(deleted.id) ? deleted.id : newId();
+    const aliases = deleted?.aliases.filter(alias => !knownNames.has(alias)) ?? [];
+    drivers.push({id, name, aliases});
+    knownIds.add(id);
+    [name, ...aliases].forEach(alias => knownNames.add(alias));
+    additions.push({label: 'Driver', detail: name});
+  }
   const codes = new Map<string, string>();
-  const cars = importVehicles(file.vehicles, vehicles, state.tuning?.retiredCodes);
+  const trackIds = mergeTracks(tracks, file.tracks, compare);
+  const cars = importVehicles(file.vehicles, vehicles, state.tuning?.retiredCodes, trackIds);
   cars.forEach((incoming, i) => {
     const source = file.vehicles[i];
     codes.set(legacy ? source.name : source.code, incoming.code);
@@ -186,9 +215,8 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState,
       vehicles[index < 0 ? vehicles.length : index] = incoming;
     });
   });
-  const trackIds = mergeTracks(tracks, file.tracks, compare);
   const aliases = new Map(state.tuning?.legacyVehicles);
-  for (const name of names) {
+  for (const name of refs.cars) {
     if (name && !codes.has(name)) {
       const local = vehicles.find(car => (legacy ? car.name : car.code) == name);
       if (legacy && !local && aliases.has(name)) {
@@ -222,7 +250,7 @@ export function previewChampionshipProfiles(file: Profiles, state: ProfileState,
         const updated = new DriverDirectory(drivers);
         before.driverProfiles = state.driverProfiles;
         before.driverNames = state.driverNames;
-        after.driverProfiles = drivers;
+        after.driverProfiles = withDriverCodes(drivers);
         after.driverNames = [...new Set([...(state.driverNames ?? []).map(updated.name), ...drivers.map(p => p.name)])];
       }
       const enriched = lookup.apply(vehicles);

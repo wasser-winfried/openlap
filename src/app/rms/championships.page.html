@@ -27,7 +27,7 @@
         <ion-badge *ngIf="entry.event.state == 'active'" color="success">{{'Active' | translate}}</ion-badge>
       </small>
     </ion-segment-button>
-    <ion-segment-button value="New">
+    <ion-segment-button *ngIf="!championship.completed" value="New">
       <ion-label>+ {{'New' | translate}}</ion-label>
     </ion-segment-button>
   </ion-segment>
@@ -103,16 +103,21 @@
         {{'Import championship' | translate}} JSON
       </ion-button>
     </div>
-    <div class="profiles">
+    <div class="profiles championship-tiles">
       <button type="button" class="profile" *ngFor="let tile of tiles | sortTiles" [disabled]="busy" [title]="tile.series.name"
-              [style.border-inline-start-color]="tile.active ? 'var(--ion-color-success)' : null"
+              [style.border-inline-start-color]="tile.status ? 'var(--ion-color-' + tile.status.color + ')' : null"
               (click)="selectChampionship(tile.series)">
         <span class="identity">
-          <strong>{{tile.series.name}}</strong>
+          <strong>{{tile.code || tile.series.name}}</strong>
           <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
         </span>
-        <span>{{'Race Events' | translate}}: {{tile.series.events.length}} · {{'Races' | translate}}: {{tile.races}}</span>
-        <span *ngIf="tile.active"><ion-badge color="success">{{'Active' | translate}}</ion-badge> {{tile.active.name}}</span>
+        <span *ngIf="tile.code">{{tile.series.name}}</span>
+        <span>{{'Drivers' | translate}}: {{tile.drivers}}</span>
+        <span>{{'Race Events' | translate}}: {{tile.series.events.length}}</span>
+        <span>{{'Races' | translate}}: {{tile.races}}</span>
+        <span *ngIf="tile.status"><ion-badge [color]="tile.status.color">{{tile.status.label | translate}}</ion-badge>
+          {{tile.active?.name}}
+        </span>
       </button>
     </div>
   </div>
@@ -120,6 +125,8 @@
     <ion-item lines="none" *ngIf="championship">
       <ion-label class="ion-text-wrap">
         <h1>{{championship.name}}</h1>
+        <ion-badge *ngIf="codes.get(championship.id) as code">{{code}}</ion-badge>
+        <ion-badge *ngIf="championship.completed" color="medium">{{'Completed' | translate}}</ion-badge>
         <h2 *ngIf="tab == 'Race Events' && eventTab != 'New'">{{event?.name}}</h2>
       </ion-label>
     </ion-item>
@@ -145,14 +152,19 @@
         <ion-input type="number" min="0" step="1" inputmode="numeric" labelPlacement="stacked"
                    [label]="'Fastest lap bonus per race' | translate" [(ngModel)]="fastestLapPoints"></ion-input>
       </ion-item>
-      <ion-grid>
-        <ion-row>
-          <ion-col *ngFor="let i of places" size="4" size-sm="2">
-            <ion-input type="number" min="0" step="1" labelPlacement="stacked" [(ngModel)]="points[i]"
-                       [label]="('Points' | translate) + ' · #' + (i + 1)"></ion-input>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
+      <ion-item>
+        <ion-input type="number" min="0" step="0.001" inputmode="decimal" labelPlacement="stacked"
+                   [label]="'Penalty per incident (seconds)' | translate" [(ngModel)]="penaltySeconds"></ion-input>
+      </ion-item>
+      <ion-list-header>{{'Points' | translate}}</ion-list-header>
+      <ion-item *ngFor="let pointsValue of points; index as i; trackBy: pointIndex">
+        <ion-input type="number" min="0" step="1" inputmode="numeric" [(ngModel)]="points[i]"
+                   [label]="('Position' | translate) + ' ' + (i + 1)"></ion-input>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-button fill="outline" [disabled]="busy" (click)="points.push(0)">+ {{'Position' | translate}}</ion-button>
+        <ion-button fill="clear" [disabled]="busy || points.length < 2" (click)="points.pop()">− {{'Position' | translate}}</ion-button>
+      </ion-item>
       <div class="ion-padding-horizontal">
         <ion-button [disabled]="busy || !validSettings || !settingsChanged" (click)="saveSettings()">
           {{'Save' | translate}}
@@ -161,23 +173,20 @@
         <ion-button *ngIf="championship" fill="clear" color="danger" [disabled]="busy || exporting" (click)="deleteChampionship()">
           {{'Delete championship' | translate}}
         </ion-button>
+        <ion-button *ngIf="championship" fill="outline" [disabled]="busy || exporting || settingsChanged"
+                    (click)="changeChampionshipState()">
+          {{(championship.completed ? 'Resume' : 'Finalize championship') | translate}}
+        </ion-button>
       </div>
       <ion-button *ngIf="championship" fill="clear" [disabled]="busy" (click)="editTemplate()">{{'Race template' | translate}}</ion-button>
     </ng-container>
-    <ng-container *ngIf="championship && tab == 'Race Events' && eventTab == 'New'">
+    <ng-container *ngIf="championship && !championship.completed && tab == 'Race Events' && eventTab == 'New'">
       <ion-item>
         <ion-select [(ngModel)]="setupMode" [label]="'Race Event setup' | translate" labelPlacement="stacked"
                     [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
           <ion-select-option value="fixed">{{'Fixed cars' | translate}} · {{'Rotate drivers' | translate}}</ion-select-option>
           <ion-select-option value="flexible">{{'Flexible assignments' | translate}}</ion-select-option>
           <ion-select-option value="none">{{'None' | translate}}</ion-select-option>
-        </ion-select>
-      </ion-item>
-      <ion-item *ngIf="setupMode != 'none' && sources.length">
-        <ion-select [(ngModel)]="sourceId" [label]="'Copy drivers and cars from' | translate" labelPlacement="stacked"
-                    [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-          <ion-select-option *ngFor="let entry of sources" [value]="entry.id">{{entry.name}}</ion-select-option>
-          <ion-select-option value="">{{(championship.template ? 'Race template' : 'None') | translate}}</ion-select-option>
         </ion-select>
       </ion-item>
       <ion-item>
@@ -254,6 +263,38 @@
             <p>{{'Race' | translate}} → {{'Driver and car assignments' | translate}}</p>
           </ng-template>
         </ng-container>
+        <section>
+          <h3>{{'Qualifying' | translate}}</h3>
+          <ion-button *ngIf="event.state == 'active' && !heatCount" size="small" fill="outline" [disabled]="busy"
+                      (click)="startQualifying()">
+            {{'Qualifying' | translate}}
+          </ion-button>
+          <p *ngIf="!qualifyingRuns.length">{{'No results' | translate}}</p>
+          <ng-container *ngIf="qualifying.length">
+            <h4>{{'Fastest lap' | translate}}</h4>
+            <ol><li *ngFor="let row of qualifying">{{row.driver}} · {{row.lap | time:'s.sss'}} s</li></ol>
+          </ng-container>
+          <details *ngIf="qualifyingRuns.length">
+            <summary>{{'Runs' | translate}} · {{qualifyingRuns.length}}</summary>
+            <details *ngFor="let run of qualifyingRuns; index as i" class="ion-padding-top">
+              <summary>#{{i + 1}} · <ion-badge *ngIf="run.demo" color="medium">Demo</ion-badge>
+                {{run.record.qualifyingDriver}} · {{run.record.startedAt | date:'short'}}
+              </summary>
+              <p *ngIf="run.record.track">{{'Track' | translate}}: {{run.record.track.name}}</p>
+              <p *ngIf="run.record.options.laps">{{'Number of laps' | translate}}: {{run.record.options.laps}}</p>
+              <p *ngIf="run.record.options.time">{{'Time (seconds)' | translate}}: {{run.record.options.time / 1000}}</p>
+              <results-table [record]="run.record"></results-table>
+              <ng-container *ngIf="run.laps.length">
+                <h4>{{'Lap times' | translate}}</h4>
+                <ol><li *ngFor="let lap of run.laps">{{lap.timeMs | time:'s.sss'}} s</li></ol>
+              </ng-container>
+            </details>
+          </details>
+        </section>
+        <div *ngIf="startOrder.length && event.state != 'final'">
+          <h3>{{'Starting order' | translate}}</h3>
+          <ol><li *ngFor="let driver of startOrder">{{driver}}</li></ol>
+        </div>
         <stats-table *ngIf="results.length" #eventTable [rows]="results"
                      [caption]="('Race Event' | translate) + ' · ' + ('Results' | translate) +
                        (event.state != 'final' ? ' · ' + ('Provisional' | translate) : '')"
@@ -272,7 +313,8 @@
                 +{{row.fastestBonus}}
               </td>
               <td>
-                <ion-buttons *ngIf="row.position">
+                <span *ngIf="event.classification && row.position">{{row.bonus}}</span>
+                <ion-buttons *ngIf="!event.classification && row.position">
                   <ion-button [disabled]="busy || !row.bonus" (click)="changeBonus(row, -1)">−</ion-button>
                   {{row.bonus}}
                   <ion-button [disabled]="busy" (click)="changeBonus(row, 1)">+</ion-button>

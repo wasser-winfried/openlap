@@ -152,6 +152,10 @@ export class RaceHistoryPage {
     this.records.forEach(record => this.select(record.id, checked));
   }
 
+  hasLapHistory(record: RaceRecord) {
+    return record.results.some(item => !item.summary);
+  }
+
   async exportResults(format: 'csv' | 'json' | 'xlsx') {
     const records = this.records.filter(record => this.selected.has(record.id)).reverse();
     const name = 'openlap-' + new Date().toISOString().replace(/[:.]/g, '-') + '.' + format;

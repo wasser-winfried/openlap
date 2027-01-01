@@ -48,7 +48,7 @@ export class AssignmentPickerService {
       }
       add(qualifying.sharedCar?.car);
       championships.forEach(c => c.template?.cars.forEach(add));
-      championships.forEach(c => c.events.forEach(event => event.setup?.cars.forEach(add)));
+      championships.forEach(c => c.events.forEach(event => (event.setup || event.initialGrid)?.cars.forEach(add)));
     } else {
       (await this.settings.driverNames()).forEach(add);
       const controllers = await firstValueFrom(this.settings.getDrivers());
@@ -60,7 +60,7 @@ export class AssignmentPickerService {
         c.template?.options.assignments?.forEach(row => add(row.driver));
         c.template?.options.waiting?.forEach(add);
         c.events.forEach(event => {
-          event.setup?.drivers.forEach(add);
+          (event.setup || event.initialGrid)?.drivers.forEach(add);
           event.bonuses.forEach(bonus => add(bonus.driver));
         });
       });

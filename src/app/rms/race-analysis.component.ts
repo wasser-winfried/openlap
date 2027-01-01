@@ -8,7 +8,7 @@ import { lapTimes } from './race-results';
 type Metric = 'Lap times' | 'Position' | 'Gap to leader';
 
 export function lapSeries(items: LeaderboardItem[], metric: Metric) {
-  const cars = items.filter(item => item.laps).sort((a, b) => a.id - b.id);
+  const cars = items.filter(item => item.laps && !item.summary).sort((a, b) => a.id - b.id);
   const series = cars.map(car => ({car, values: [] as number[]}));
   if (metric == 'Lap times') {
     for (const line of series) {

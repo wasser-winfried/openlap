@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage-angular';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { startWith, switchMap } from 'rxjs/operators';
 
 import { RaceOptions, TuningSettings } from '../app-settings';
@@ -8,7 +8,7 @@ import { vehicleCodes } from '../vehicle-codes';
 import { legacyVehicleCodes, linkVehicles } from '../vehicle-references';
 import { SettingsService } from '../services/settings.service';
 import { canonical } from '../shared/canonical';
-import { Championship, defaultPoints, EventSetup, RaceTemplate } from './championship';
+import { applyChampionshipPenalty, Championship, defaultPoints, EventSetup, RaceTemplate } from './championship';
 import type { ProfileState } from './championship-profiles';
 import { nextEventSetup, rotationSize } from './rotation';
 import { LeaderboardItem } from './leaderboard';
@@ -41,9 +41,15 @@ export class RaceHistoryService {
 
   private database = this.open();
   private changed = new Subject<void>();
+  private demoRuns = new BehaviorSubject<RaceRecord[]>([]);
   private pending = Promise.resolve();
 
   readonly records = this.changed.pipe(startWith(undefined), switchMap(() => this.list()));
+  readonly demoQualifyingRuns = this.demoRuns.asObservable();
+
+  recordDemoQualifyingRun(record: RaceRecord) {
+    this.demoRuns.next([record, ...this.demoRuns.value.filter(run => run.id != record.id)]);
+  }
 
   private async open() {
     const db = await new Storage({name: 'openlap_history'}).create();
@@ -154,11 +160,11 @@ export class RaceHistoryService {
 
   async profileState(): Promise<ProfileState> {
     await this.database;
-    const [driverProfiles, driverNames, tuning, tracks] = await Promise.all([
+    const [driverProfiles, driverNames, tuning, tracks, deletedDrivers] = await Promise.all([
       this.settings.get('driverProfiles'), this.settings.get('driverNames'),
-      this.settings.get('tuning'), this.settings.get('tracks')
+      this.settings.get('tuning'), this.settings.get('tracks'), this.settings.get('deletedDrivers')
     ]);
-    return {driverProfiles, driverNames, tuning, tracks};
+    return {driverProfiles, driverNames, tuning, tracks, deletedDrivers};
   }
 
   async importChampionship(before: Championship[], records: RaceRecord[], after: Championship[], writes: RaceRecord[],
@@ -169,6 +175,19 @@ export class RaceHistoryService {
         throw new Error('Championships changed during preview');
       }
       const journal: ImportJournal = {championships: before, previous: []};
+      const oldPenalties = new Map(before.flatMap(series => series.events.map(event => [event.id, series.penaltyMs] as const)));
+      const penalties = new Map(after.flatMap(series => series.events.map(event => [event.id, series.penaltyMs] as const)));
+      const updates = new Map(writes.map(record => [record.id, applyChampionshipPenalty(record, penalties.get(record.event?.id))]));
+      for (const record of records) {
+        const event = record.event?.id;
+        if (!updates.has(record.id) && oldPenalties.get(event) != penalties.get(event)) {
+          const updated = applyChampionshipPenalty(record, penalties.get(event));
+          if (updated != record) {
+            updates.set(record.id, updated);
+          }
+        }
+      }
+      writes = [...updates.values()];
       // Archives without Garage profiles must not let a later car claim a historical code.
       const saved: TuningSettings = await this.settings.get('tuning');
       const tuning = profiles?.after.tuning ?? saved;
@@ -181,7 +200,7 @@ export class RaceHistoryService {
         }
       };
       for (const series of after) {
-        for (const template of [series.template, ...series.events.map(event => event.setup)]) {
+        for (const template of [series.template, ...series.events.flatMap(event => [event.setup, event.initialGrid])]) {
           template?.cars.forEach(reserve);
           template?.options.assignments?.forEach(row => reserve(row.car));
         }
@@ -218,22 +237,27 @@ export class RaceHistoryService {
         }
         journal.profiles = profiles.before;
       }
-      await db.set(IMPORT, journal);
-      try {
-        for (const record of writes) {
-          await db.set(record.id, record);
-        }
-        await db.set(CHAMPIONSHIPS, after);
-        if (journal.profiles) {
-          await this.settings.setMany({...profiles.after});
-        }
-        await db.remove(IMPORT);
-      } catch (error) {
-        await this.restore(db, journal);
-        throw error;
-      }
+      await this.commitChampionships(db, journal, after, writes, profiles?.after);
     });
     this.changed.next();
+  }
+
+  private async commitChampionships(db: Storage, journal: ImportJournal, championships: Championship[],
+      records: RaceRecord[], profiles?: ProfileState) {
+    await db.set(IMPORT, journal);
+    try {
+      for (const record of records) {
+        await db.set(record.id, record);
+      }
+      await db.set(CHAMPIONSHIPS, championships);
+      if (journal.profiles) {
+        await this.settings.setMany({...profiles});
+      }
+      await db.remove(IMPORT);
+    } catch (error) {
+      await this.restore(db, journal);
+      throw error;
+    }
   }
 
   async championships(): Promise<Championship[]> {
@@ -241,23 +265,33 @@ export class RaceHistoryService {
     return (await (await this.database).get(CHAMPIONSHIPS)) ?? [];
   }
 
-  async saveChampionships(championships: Championship[]) {
+  async saveChampionships(championships: Championship[], scoring = false) {
+    if (scoring) {
+      const [before, records] = await Promise.all([this.championships(), this.list()]);
+      await this.importChampionship(before, records, championships, []);
+      return;
+    }
     await this.write(async db => { await db.set(CHAMPIONSHIPS, championships); });
   }
 
-  async activeRace(checkTarget = false): Promise<{
-    event?: RaceRecord['event'], template?: RaceTemplate, setup?: EventSetup, targetReached?: boolean
+  async activeRace(): Promise<{
+    event?: RaceRecord['event'], template?: RaceTemplate, setup?: EventSetup, initialGrid?: RaceTemplate,
+    targetReached?: boolean, penaltyMs?: number, sessions?: RaceRecord[], track?: RaceRecord['track']
   }> {
     for (const championship of await this.championships()) {
       const event = championship.events.find(entry => entry.state == 'active');
       if (event) {
         const setup = event.setup;
-        const heats = setup || checkTarget ? (await this.list()).filter(record => record.event?.id == event.id) : [];
+        const sessions = (await this.list()).filter(record => record.event?.id == event.id);
+        const heats = sessions.filter(record => record.options.mode == 'race');
         const next = nextEventSetup(setup, heats);
         const target = event.raceTarget ?? rotationSize(setup?.options) ?? rotationSize(next?.options);
         return {
           event: {id: event.id, name: event.name, championship: championship.name},
           template: championship.template,
+          sessions, track: setup?.track,
+          initialGrid: !setup && !heats.length ? event.initialGrid : undefined,
+          penaltyMs: championship.penaltyMs,
           setup: next, targetReached: target != null && heats.length >= target
         };
       }
@@ -266,7 +300,11 @@ export class RaceHistoryService {
   }
 
   async save(record: RaceRecord) {
-    await this.write(async db => { await db.set(record.id, record); });
+    await this.write(async db => {
+      const series: Championship[] = record.event ? await db.get(CHAMPIONSHIPS) ?? [] : [];
+      const championship = series.find(c => c.events.some(event => event.id == record.event.id));
+      await db.set(record.id, applyChampionshipPenalty(record, championship?.penaltyMs));
+    });
     this.changed.next();
   }
 
@@ -279,7 +317,7 @@ export class RaceHistoryService {
         records.push(record);
       }
     });
-    return records.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+    return records.sort((a, b) => b.startedAt.localeCompare(a.startedAt) || b.id.localeCompare(a.id));
   }
 
   async remove(ids: string[]) {

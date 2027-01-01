@@ -186,7 +186,7 @@ export class RaceOptions {
   stopfin = false;
   drivers?: number;
   assignments?: RaceAssignment[];
-  evening?: {event: RaceRecord['event'], track: RaceRecord['track']};
+  evening?: {event: RaceRecord['event'], track?: RaceRecord['track']};
   rotation?: 'drivers' | 'cars';
   waiting?: string[];
   changeSeat?: number;
@@ -203,6 +203,7 @@ export class RaceOptions {
 })
 export class AppSettings {
   private eveningRace = new BehaviorSubject<RaceOptions>(undefined);
+  private eveningQualifying = new BehaviorSubject<RaceOptions>(undefined);
 
   constructor(private settings: SettingsService) {}
 
@@ -330,11 +331,18 @@ export class AppSettings {
   }
 
   getQualifyingSettings() {
-    return this.sessionSettings('qualifying');
+    return this.eveningQualifying.pipe(switchMap(options => options ? of(options) : this.sessionSettings('qualifying')));
   }
 
-  setQualifyingSettings(value: RaceOptions) {
-    return this.settings.set('qualifying', value);
+  async setQualifyingSettings(value: RaceOptions) {
+    if (value.evening) {
+      this.eveningQualifying.next(value);
+      return;
+    }
+    await this.settings.set('qualifying', value);
+    if (this.eveningQualifying.value) {
+      this.eveningQualifying.next(undefined);
+    }
   }
 
   getRaceSettings() {

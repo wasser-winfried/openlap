@@ -8,16 +8,20 @@ import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, Subscription, combineLatest, firstValueFrom, from, of, merge } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, shareReplay, skipWhile, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
-import { AppSettings, Options, RaceOptions } from '../app-settings';
+import { AppSettings, Driver, Options, RaceAssignment, RaceOptions, Vehicle } from '../app-settings';
+import { DemoPeripheral } from '../backend/demo';
 import { ControlUnit } from '../carrera';
+import { DriverDirectory } from '../driver-directory';
 import { DisplayService } from '../services';
 import { AppService, AssignmentPickerService, ControlUnitService, GarageService, LoggingService, SpeechService, I18nAlertService, I18nToastService, Track, TracksService } from '../services';
+import { assignedCarTuning } from '../tuning/controller-tuning';
 
 import { LeaderboardItem } from './leaderboard';
 import { RaceAnalysisComponent } from './race-analysis.component';
 import { RaceHistoryService, RaceRecord } from './race-history.service';
 import { RaceSettingsComponent } from './race-settings.component';
-import { nextHeat } from './rotation';
+import { eventStartOrder } from './championship';
+import { nextHeat, nextQualifyingLineup } from './rotation';
 import { RaceBreakService } from './race-break.service';
 import { RmsMenu } from './rms.menu';
 import { Session } from './session';
@@ -30,6 +34,38 @@ const compare = {
     return lhs.id - rhs.id;
   }
 };
+
+interface DemoProfiles {
+  drivers: Driver[];
+  directory: DriverDirectory;
+  cars: Vehicle[];
+}
+
+function demoAssignments(options: RaceOptions, {drivers, directory, cars}: DemoProfiles, confirmed: string[]) {
+  const shared = options.sharedCar;
+  const count = shared ? shared.controller + 1 : options.drivers || 6;
+  const rows: RaceAssignment[] = Array.from({length: count}, (_, id) => {
+    const configured = options.assignments?.[id];
+    return shared && id != shared.controller ? {driver: '', car: ''} : {
+      driver: directory.name(shared?.drivers[0] || configured?.driver || drivers[id]?.name)?.trim() || '',
+      car: (shared?.car || configured?.car || confirmed[id])?.trim() || ''
+    };
+  });
+  const pools = {
+    driver: directory.profiles.filter(profile => !profile.archived).map(profile => profile.name),
+    car: cars.map(profile => profile.code).filter(Boolean)
+  };
+  for (const key of ['driver', 'car'] as const) {
+    const assigned = new Set(rows.map(row => row[key]));
+    const available = pools[key].filter(value => !assigned.has(value));
+    rows.forEach((row, id) => {
+      if (!row[key] && (!shared || id == shared.controller)) {
+        row[key] = available.shift() || '';
+      }
+    });
+  }
+  return rows;
+}
 
 @Component({
     templateUrl: 'rms.page.html',
@@ -69,9 +105,12 @@ export class RmsPage implements OnDestroy, OnInit {
 
   private sessionSubscription: Subscription;
   private saveResults: () => Promise<boolean>;
+  private qualifyingSelection?: Promise<string>;
+  private demoProfiles?: DemoProfiles;
   private savedHeat: Session;
   breakEvent?: string;
   nextGrid?: RaceOptions;
+  nextStartOrder: string[] = [];
   private readonly liveResults = new BehaviorSubject<LeaderboardItem[]>([]);
   private get latest() {
     return this.liveResults.value;
@@ -135,7 +174,14 @@ export class RmsPage implements OnDestroy, OnInit {
     }
 
   ngOnInit() {
-    this.subscription.add(combineLatest([this.cu, this.getRaceOptions(this.mode)]).subscribe(([cu, options]) => {
+    this.subscription.add(combineLatest([this.cu, this.getRaceOptions(this.mode)]).pipe(
+      switchMap(([cu, options]) => cu?.peripheral instanceof DemoPeripheral && options
+        ? combineLatest([this.settings.getDrivers(), this.settings.getDirectory(), this.settings.getTuning()]).pipe(
+          map(([drivers, directory, tuning]) => ({cu, options, profiles: {drivers, directory, cars: tuning.profiles}}))
+        ) : of({cu, options, profiles: undefined})),
+      tap(({profiles}) => this.demoProfiles = profiles),
+      distinctUntilChanged((previous, current) => previous.cu == current.cu && previous.options == current.options)
+    ).subscribe(({cu, options}) => {
       if (this.session?.options.mode == 'qualifying') {
         this.saveResults();
       }
@@ -162,6 +208,15 @@ export class RmsPage implements OnDestroy, OnInit {
       this.countdown.stop();
       this.breakEvent = undefined;
       this.nextGrid = undefined;
+      this.nextStartOrder = [];
+    }
+    const demo = cu.peripheral.type == 'demo';
+    const assignments = demo && this.demoProfiles ? demoAssignments(options, this.demoProfiles, this.garage.confirmed) : undefined;
+    if (assignments && options.sharedCar) {
+      const shared = options.sharedCar;
+      const assigned = assignments[shared.controller];
+      options = {...options, sharedCar: {...shared, car: assigned.car,
+        drivers: shared.drivers.length ? shared.drivers : assigned.driver ? [assigned.driver] : []}};
     }
     const session = new Session(cu, options);
 
@@ -178,9 +233,24 @@ export class RmsPage implements OnDestroy, OnInit {
       })
     );
 
-    const qualifying = options.mode == 'qualifying' ? this.qualifyingDriver(options.sharedCar) : undefined;
+    const qualifying = options.mode == 'qualifying' ?
+      demo ? this.demoQualifyingDriver(options.sharedCar) : this.qualifyingDriver(options.sharedCar) : undefined;
+    this.qualifyingSelection = qualifying;
     const drivers = combineLatest([this.settings.getDrivers(), this.settings.getDirectory()]).pipe(switchMap(([drivers, directory]) => {
       const observables = drivers.map((obj, index) => {
+        if (demo) {
+          const shared = options.sharedCar?.controller == index ? options.sharedCar : undefined;
+          const assigned = shared?.drivers[0] || assignments?.[index]?.driver;
+          const selection = shared && qualifying ? from(qualifying).pipe(startWith(assigned)) : of(assigned);
+          return combineLatest([selection, this.getTranslations('Driver {{number}}', {number: index + 1})]).pipe(
+            map(([selected, fallback]) => {
+              const profile = directory.find(selected);
+              const code = profile?.code || (directory.name(obj.name) == selected ? obj.code : undefined);
+              return {name: `Demo · ${directory.name(selected) || fallback}`, code: code ? `D·${code}` : `D${index + 1}`,
+                color: profile?.color || obj.color};
+            })
+          );
+        }
         const code = obj.code || '#' + (index + 1);
         const identity = (name: string, assigned = false) => {
           const profile = index < 6 ? directory.find(name) : undefined;
@@ -328,12 +398,14 @@ export class RmsPage implements OnDestroy, OnInit {
     );
     const gridpos = [];
     const pitfuel = [];
-    const cars = options.mode == 'race' ? options.assignments?.map(row => row.car) : [...this.garage.confirmed];
+    const cars = demo ? assignments?.map(row => row.car) ?? [] :
+      options.mode == 'race' ? options.assignments?.map(row => row.car) ?? [] : [...this.garage.confirmed];
     if (options.sharedCar) {
       cars[options.sharedCar.controller] = options.sharedCar.car;
     }
-    this.items = combineLatest([session.ranking, drivers, order, session.incidents]).pipe(
-      map(([ranks, drivers, order, incidents]) => {
+    const carLabel = demo ? this.getTranslations('Car') : of('');
+    this.items = combineLatest([session.ranking, drivers, order, session.incidents, carLabel]).pipe(
+      map(([ranks, drivers, order, incidents, carLabel]) => {
         const items = ranks.map((item, index) => {
           if (options.mode == 'race' && gridpos[item.id] === undefined && item.time !== undefined) {
             gridpos[item.id] = index;
@@ -344,7 +416,8 @@ export class RmsPage implements OnDestroy, OnInit {
           return Object.assign({}, item, {
             position: index,
             driver: drivers[item.id],
-            car: cars?.[item.id] || undefined,
+            car: demo ? `Demo · ${cars[item.id] || `${carLabel} ${item.id + 1}`}` : cars[item.id] || undefined,
+            demo: demo || undefined,
             incidents: options.countIncidents ? incidents[item.id] || 0 : undefined,
             gridpos: gridpos[item.id],
             refuel: item.pit && item.fuel > pitfuel[item.id]
@@ -400,7 +473,10 @@ export class RmsPage implements OnDestroy, OnInit {
       })
     );
 
-    this.trackResults(session, qualifying);
+    const peripheral = cu.peripheral;
+    const profiles = this.demoProfiles?.cars;
+    this.trackResults(session, qualifying, peripheral instanceof DemoPeripheral && assignments && profiles
+      ? track => peripheral.setTuning(assignedCarTuning(assignments, profiles, track)) : undefined);
 
     if (options.mode != 'practice') {
       const start = cu.getStart().pipe(distinctUntilChanged());
@@ -425,16 +501,19 @@ export class RmsPage implements OnDestroy, OnInit {
     return session;
   }
 
-  private trackResults(session: Session, driver?: Promise<string>) {
+  private trackResults(session: Session, driver?: Promise<string>, tune?: (trackId?: string) => void) {
     const mode = session.options.mode;
+    const demo = session.cu.peripheral.type == 'demo';
     const createdAt = new Date().toISOString();
     const id = createdAt + '-' + Math.random().toString(36).slice(2);
     const evening = session.options.evening;
-    this.trackLocked = !!evening;
-    this.sessionTrack = evening ? {...evening.track, records: {}} : undefined;
+    const demoQualifying = demo && mode == 'qualifying' && !!evening?.event;
+    this.trackLocked = !!evening?.track;
+    this.sessionTrack = evening?.track ? {...evening.track, records: {}} : undefined;
     const setups: LeaderboardItem['setup'][] = [];
     const crossings = new Map<number, {time: number, track: string}>();
-    let initialized = !!evening;
+    let initialized = !!evening?.track;
+    let tunedTrack: string = null;
     this.sessionSubscription.add(this.tracks.tracks.subscribe(({active, list}) => {
       if (!initialized || !this.trackLocked) {
         this.sessionTrack = list.find(t => t.id == active);
@@ -445,11 +524,19 @@ export class RmsPage implements OnDestroy, OnInit {
           this.sessionTrack = {...this.sessionTrack, records: current.records};
         }
       }
+      const trackId = this.sessionTrack?.id || '';
+      if (tune && trackId !== tunedTrack) {
+        tune(trackId);
+        tunedTrack = trackId;
+      }
     }));
     this.liveResults.next([]);
     let saving: Promise<boolean>;
     let attempted = false;
     this.saveResults = () => {
+      if (demo && !demoQualifying) {
+        return Promise.resolve(false);
+      }
       if (saving) {
         return saving;
       }
@@ -473,7 +560,15 @@ export class RmsPage implements OnDestroy, OnInit {
         }))
       };
       attempted = true;
-      saving = this.storeResults(record, driver).then(() => {
+      const store = async () => {
+        if (demoQualifying) {
+          record.qualifyingDriver = await driver;
+          this.history.recordDemoQualifyingRun(record);
+        } else {
+          await this.storeResults(record, driver);
+        }
+      };
+      saving = store().then(() => {
         if (mode == 'race') {
           this.savedHeat = session;
           if (record.event && this.session == session && results.every(item => item.finished)) {
@@ -494,6 +589,16 @@ export class RmsPage implements OnDestroy, OnInit {
     };
     this.sessionSubscription.add(this.items.subscribe(items => {
       this.liveResults.next(items);
+      if (demo) {
+        if (items.some(item => item.time != null)) {
+          this.trackLocked = true;
+        }
+        if (demoQualifying && !attempted && this.decidingRestart != session &&
+            items.some(item => item.finished && item.laps > 0)) {
+          this.saveResults();
+        }
+        return;
+      }
       for (const item of items) {
         const previous = crossings.get(item.id);
         if (item.time == null || item.time == previous?.time) {
@@ -526,18 +631,24 @@ export class RmsPage implements OnDestroy, OnInit {
         this.saveResults();
       }
     }));
+    if (mode == 'qualifying' && evening?.event && session.options.time) {
+      this.sessionSubscription.add(session.timer.pipe(filter(time => time == 0), take(1)).subscribe(() => {
+        this.saveResults();
+      }));
+    }
   }
 
   private async prepareBreak(session: Session, record: RaceRecord) {
     try {
       const [{event, setup, targetReached}, directory] = await Promise.all([
-        this.history.activeRace(true), firstValueFrom(this.settings.getDirectory())
+        this.history.activeRace(), firstValueFrom(this.settings.getDirectory())
       ]);
       if (this.subscription.closed || session != this.session || event?.id != record.event.id || targetReached) {
         return;
       }
       this.breakEvent = event.id;
       this.nextGrid = directory.options(setup?.options ?? nextHeat(record.options));
+      this.nextStartOrder = eventStartOrder([directory.record(record)]);
       if (this.options?.automaticBreaks) {
         this.countdown.start(event.id);
       }
@@ -550,6 +661,23 @@ export class RmsPage implements OnDestroy, OnInit {
   private qualifyingDriver(shared?: RaceOptions['sharedCar']) {
     return this.picker.pick('driver', shared?.drivers[0], shared?.drivers, {
       qualifying: true, subHeader: shared ? `#${shared.controller + 1} · ${shared.car}` : undefined
+    });
+  }
+
+  private demoQualifyingDriver(shared?: RaceOptions['sharedCar']): Promise<string> | undefined {
+    if (!shared?.drivers.length) {
+      return undefined;
+    }
+    return this.alert.create({
+      header: 'Qualifying', subHeader: `Demo · #${shared.controller + 1} · ${shared.car}`,
+      inputs: shared.drivers.map((name, index) => ({
+        type: 'radio', label: name, value: name, checked: index == 0
+      })),
+      buttons: [{text: 'OK', role: 'confirm'}]
+    }).then(async dialog => {
+      await dialog.present();
+      const {data} = await dialog.onDidDismiss<{values: string}>();
+      return data?.values ?? shared.drivers[0];
     });
   }
 
@@ -617,12 +745,20 @@ export class RmsPage implements OnDestroy, OnInit {
   }
 
   ionViewWillLeave(){
+    if (this.session?.options.mode == 'qualifying') {
+      this.saveResults();
+    }
     this.backButtonSubscription.unsubscribe();
   }
 
   async restartSession(options = this.session?.options): Promise<void> {
     const session = this.session;
     if (!session || this.decidingRestart == session) {
+      return;
+    }
+    const demo = session.cu.peripheral.type == 'demo';
+    if (demo && this.mode != 'qualifying') {
+      this.session = this.startSession(session.cu, options);
       return;
     }
     if (this.mode == 'race' && session.finished.value && !session.cancelled && this.latest.some(item => item.laps)) {
@@ -664,7 +800,8 @@ export class RmsPage implements OnDestroy, OnInit {
         this.decidingRestart = session;
         try {
           const modal = await this.modalCtrl.create({
-            component: RaceSettingsComponent, cssClass: 'wide-dialog', componentProps: await this.settings.nextRaceSettings()
+            component: RaceSettingsComponent, cssClass: 'wide-dialog',
+            componentProps: options.evening && !options.evening.track ? nextHeat(options) : await this.settings.nextRaceSettings()
           });
           await modal.present();
           const {data} = await modal.onDidDismiss<RaceOptions>();
@@ -682,11 +819,19 @@ export class RmsPage implements OnDestroy, OnInit {
       const saved = this.saveResults();
       const shared = options.sharedCar;
       if (shared && this.latest.some(item => item.laps)) {
-        if (!await saved || this.session != session) {
-          return;
+        this.decidingRestart = session;
+        try {
+          if ((!await saved && (!demo || !!session.options.evening?.event)) || this.session != session) {
+            return;
+          }
+          const driver = await this.qualifyingSelection;
+          if (this.session != session) {
+            return;
+          }
+          options = {...options, sharedCar: {...shared, drivers: nextQualifyingLineup(shared.drivers, driver)}};
+        } finally {
+          this.decidingRestart = null;
         }
-        const names = shared.drivers;
-        options = {...options, sharedCar: {...shared, drivers: [...names.slice(1), ...names.slice(0, 1)]}};
       }
     }
     this.session = this.startSession(session.cu, options);
@@ -736,13 +881,14 @@ export class RmsPage implements OnDestroy, OnInit {
   }
 
   showMenu(event: Event) {
+    const demo = this.session?.cu.peripheral.type == 'demo';
     return this.popover.create({
       component: RmsMenu,
       componentProps: {
         mode: this.mode,
-        items: this.session && this.mode == 'race' ? this.items : null,
+        items: this.session && this.mode == 'race' && !demo ? this.items : null,
         analyze: this.session ? () => this.analyze() : null,
-        save: this.session && this.mode == 'practice' ? this.saveResults : null,
+        save: this.session && this.mode == 'practice' && !demo ? this.saveResults : null,
         active: this.session && !this.session.finished.value && this.mode != 'practice',
         restart: () => this.restartSession(),
         cancel:  () => this.cancelSession()

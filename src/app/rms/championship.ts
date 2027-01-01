@@ -22,6 +22,8 @@ export interface Championship {
   name: string;
   bestN: number;
   points: number[];
+  penaltyMs?: number;
+  completed?: boolean;
   fastestLapPoints?: number;
   template?: RaceTemplate;
   events: ChampionshipEvent[];
@@ -36,8 +38,16 @@ export interface ChampionshipEvent {
   name: string;
   state: 'active' | 'paused' | 'final';
   setup?: EventSetup;
+  initialGrid?: RaceTemplate;
   raceTarget?: number;
   bonuses: {driver: string, points: number}[];
+  classification?: {driver: string, position: number, points: number, time?: number}[];
+}
+
+export function applyChampionshipPenalty(record: RaceRecord, penaltyMs?: number): RaceRecord {
+  return penaltyMs != null && record.options.mode == 'race' && record.options.countIncidents &&
+    record.options.penaltyMs != penaltyMs
+    ? {...record, options: {...record.options, penaltyMs}} : record;
 }
 
 export interface EventResult {
@@ -58,13 +68,38 @@ export function raceEntries(heat: RaceRecord) {
   return cars.map(item => {
     const driver = item.driver.name.trim();
     const unique = driver && !cars.some(other => other != item && other.driver.name.trim() == driver);
-    const finished = unique && item.finished && laps > 0 && item.laps == laps && Number.isFinite(item.time);
+    const finished = unique && item.finished && (item.summary || laps > 0 && item.laps == laps) && Number.isFinite(item.time);
     return {
       driver, item, unique,
       time: finished ? item.time + (penaltyMs(heat, item) ?? 0) : Infinity,
       best: item.best[0] > 0 ? item.best[0] : Infinity
     };
   });
+}
+
+export function qualifyingOrder(records: RaceRecord[]) {
+  const best = new Map<string, number>();
+  for (const record of records) {
+    if (record.options.mode != 'qualifying') {
+      continue;
+    }
+    for (const item of record.results) {
+      const driver = (record.qualifyingDriver || item.driver.name).trim();
+      const lap = item.best[0];
+      if (item.id < 6 && driver && lap > 0 && Number.isFinite(lap) && lap < (best.get(driver) ?? Infinity)) {
+        best.set(driver, lap);
+      }
+    }
+  }
+  return [...best].map(([driver, lap]) => ({driver, lap}))
+    .sort((a, b) => a.lap - b.lap || a.driver.localeCompare(b.driver));
+}
+
+export function eventStartOrder(records: RaceRecord[]) {
+  const previous = records.find(record => record.options.mode == 'race');
+  return previous ? raceEntries(previous).filter(entry => entry.unique)
+    .sort((a, b) => a.item.laps - b.item.laps || b.time - a.time || b.item.position - a.item.position)
+    .map(entry => entry.driver) : qualifyingOrder(records).map(entry => entry.driver);
 }
 
 export function raceSummary(heat: RaceRecord, rows: EventResult[]) {
@@ -112,6 +147,18 @@ export function eventStandings(event: ChampionshipEvent, heats: RaceRecord[], po
   const rows = [...drivers.values()].sort((a, b) =>
     b.heats - a.heats || a.time - b.time || a.best - b.best || a.driver.localeCompare(b.driver)
   );
+  if (event.classification) {
+    const classified = new Set(event.classification.map(row => row.driver));
+    return [...event.classification.map(({driver, position, points: total, time}) => {
+      const row = drivers.get(driver);
+      return {
+        driver, position, points: total, time: time ?? (row?.heats && row.heats == heats.length ? row.time : Infinity),
+        best: row?.best ?? Infinity, heats: row?.heats ?? 0,
+        fastestRaces: row?.fastestRaces ?? new Set<string>(), fastestBonus: 0,
+        bonus: event.bonuses.find(bonus => bonus.driver == driver)?.points ?? 0
+      };
+    }).sort((a, b) => a.position - b.position), ...rows.filter(row => !classified.has(row.driver))];
+  }
   rows.forEach((row, index) => {
     if (row.heats != heats.length) {
       return;
@@ -121,7 +168,7 @@ export function eventStandings(event: ChampionshipEvent, heats: RaceRecord[], po
       ? previous.position : index + 1;
     row.bonus = event.bonuses.find(bonus => bonus.driver == row.driver)?.points ?? 0;
     row.fastestBonus = row.fastestRaces.size * fastestLapPoints;
-    row.points = points[row.position - 1] + row.bonus + row.fastestBonus;
+    row.points = (points[row.position - 1] ?? 0) + row.bonus + row.fastestBonus;
   });
   return rows;
 }

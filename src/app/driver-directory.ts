@@ -116,7 +116,9 @@ export class DriverDirectory {
 
   championship(series: Championship): Championship {
     return {...series, template: this.template(series.template), events: series.events.map(event => ({
-      ...event, setup: this.template(event.setup), bonuses: event.bonuses.map(b => ({...b, driver: this.name(b.driver)}))
+      ...event, setup: this.template(event.setup), initialGrid: this.template(event.initialGrid),
+      bonuses: event.bonuses.map(b => ({...b, driver: this.name(b.driver)})),
+      classification: event.classification?.map(row => ({...row, driver: this.name(row.driver)}))
     }))};
   }
 

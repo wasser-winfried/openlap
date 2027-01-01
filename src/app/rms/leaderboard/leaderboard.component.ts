@@ -48,6 +48,8 @@ export interface LeaderboardItem extends Telemetry {
   id: number;
   driver: { name: string, code: string, color: string, controllerName?: string, profileId?: string };
   car?: string;
+  demo?: boolean;
+  summary?: {carLabel?: string, controllerKnown?: boolean};
   setup?: Partial<Tuning>;
   incidents?: number;
   position: number;
@@ -237,7 +239,7 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   image(item: LeaderboardItem) {
-    return this.profiles.get(item.car?.trim())?.image || this.images[item.id];
+    return item.demo ? undefined : this.profiles.get(item.car?.trim())?.image || this.images[item.id];
   }
 
   removeWhite(item: LeaderboardItem) {

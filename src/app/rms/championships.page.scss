@@ -1,3 +1,12 @@
+.championship-tiles {
+  grid-auto-rows: minmax(max(8rem, var(--tile-height)), auto);
+
+  .profile {
+    container-type: normal;
+    font-size: clamp(11px, 0.85em, 26px);
+  }
+}
+
 .events ion-segment-button {
   max-width: min(16em, 55vw);
 
