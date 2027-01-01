@@ -268,7 +268,8 @@ Control Unit connection, including while selecting a device.
   the previous Compact layout with vehicle information and telemetry.
   The following **Show** options apply to all views except **Compact**.
   Under **Show**, choose **Driver only**, **Driver + Car** (default),
-  **Car + Driver** or **Car only**. **POS** shows the current race position.
+  **Car + Driver** or **Car only**. The **DRIVER** and **CAR** headings follow
+  the selected order. **POS** shows the current race position.
   The **CTRL** column shows the controller
   number and a small Garage or controller photo when available. A `#`
   before the car name identifies its racing number, not the controller.

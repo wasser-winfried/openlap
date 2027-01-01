@@ -4,9 +4,14 @@
 <div *ngFor="let field of fields" [ngSwitch]="field" [ngClass]="[field, 'cell']">
     <span class="title" *ngSwitchCase="'number'" [title]="'Controller' | translate">CTRL</span>
     <span class="title" *ngSwitchCase="'controller'" [title]="'Controller' | translate">CTRL</span>
-    <span class="title" *ngSwitchCase="'identity'">NAME</span>
-    <span class="title" *ngSwitchCase="'name'">NAME</span>
-    <span class="title" *ngSwitchCase="'code'">NAME</span>
+    <ng-template ngSwitchCase="identity">
+        <span class="title identity-title">{{(carFirst ? 'Car' : 'Driver') | translate}}</span>
+        <small class="identity-title" *ngIf="nameMode == 'driverCar' || nameMode == 'carDriver'">
+            {{(carFirst ? 'Driver' : 'Car') | translate}}
+        </small>
+    </ng-template>
+    <span class="title identity-title" *ngSwitchCase="'name'">{{'Driver' | translate}}</span>
+    <span class="title identity-title" *ngSwitchCase="'code'">{{'Short code' | translate}}</span>
     <span class="title" *ngSwitchCase="'time'">TIME</span>
     <span class="title" *ngSwitchCase="'lastlap'">LAST LAP</span>
     <ng-template ngSwitchCase="bestlap">

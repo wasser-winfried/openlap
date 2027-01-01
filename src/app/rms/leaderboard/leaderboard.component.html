@@ -4,7 +4,8 @@
      [style.--rows]="(items?.length || 1) + 1" [style.--row-height]="rowHeight">
 <div class="line">
 <leaderboard-head class="row" [class.vehicles]="columns[0] == 'controller'" [class.sectors]="sectors"
-                  [class.compact]="compact" [extended]="extended" [fields]="columns" [pos]="true"></leaderboard-head>
+                  [class.compact]="compact" [extended]="extended" [fields]="columns" [pos]="true"
+                  [nameMode]="nameMode"></leaderboard-head>
     <span class="incident-title" *ngIf="inlineIncidents">{{'Incidents' | translate}}</span>
 </div>
 <ng-container *ngFor="let item of items; odd as isOddRow; trackBy: controllerId">

@@ -211,6 +211,16 @@ span.title {
     font-size: 75%;
 }
 
+.identity-title {
+    text-transform: uppercase;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+small.identity-title {
+    font-size: max(10px, 0.65em);
+}
+
 span.best {
     &.allbest {
         color: magenta;
