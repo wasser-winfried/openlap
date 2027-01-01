@@ -69,16 +69,20 @@ Control Unit connection, including while selecting a device.
   for display only. Turn it off for a car if white bodywork disappears. The
   stored image is unchanged. New PNG and WebP uploads retain transparency.
   Online photos are shown unchanged if their host blocks pixel access.
-- Searches run locally against a merged index: the paginated Carrera
-  DIGITAL car collections, bundled EVOLUTION cars, retained models from earlier
-  updates, Carrera Slots listings and individually verified references
-  such as Slot Car-Union. The app matches short and full article numbers
-  and EANs, preferring Carrera data. It does not send search terms to
+- Searches run locally against a merged index: the live Carrera DIGITAL car
+  collections, a bundled snapshot of publicly listed DIGITAL 124, DIGITAL 132
+  and EVOLUTION cars (including the Carrera archive), retained models from earlier
+  updates, confirmed Carrera DIGITAL 124/132 cars from Carrera Slots and GOKarli,
+  and individually verified references from retailers such as Slot Car-Union and
+  Slot32. The app matches short and full article numbers
+  and EANs, preferring Carrera data. Use `#51`, `No. 51` or `Nr. 51`
+  to search by racing number. It does not send search terms to
   dealers. The bundled index remains available if the live feed fails.
   Refresh it with `node --experimental-strip-types scripts/update-catalog.mjs`
-  on Node 22.18 or newer. The script checks official product pages for
-  missing barcodes (use `--skip-barcodes` to skip this step) and retains
-  prior entries. Coverage is not exhaustive.
+  on Node 22.18 or newer. The script paginates Carrera's public product feed
+  and retains prior entries. It also checks official product pages for missing
+  barcodes (use `--skip-barcodes` to skip this step). Records not published
+  in Carrera's feed may still be missing; linked photos need internet access.
 - The same search includes a bundled selection from Slot Car-Union,
   Slot Car Corner and the official Scalextric, NSR and Slot.it sites. It includes Scalextric, NSR,
   Slot.it, RevoSlot, Sideways, Scaleauto, Policar, SCX, MR Slotcar and Thunder Slot.

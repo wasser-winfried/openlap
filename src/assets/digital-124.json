@@ -1,5 +1,18 @@
 [
   {
+    "model": "2009 Porsche RS Spyder Testversion",
+    "article": "20023741",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011881_4.jpg?v=1755099086&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023741-2009-porsche-rs-spyder-testversion"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Advent Calendar Lola T70 MKIIIb Kit",
     "article": "20023942",
     "manufacturer": "Carrera",
@@ -11,6 +24,71 @@
     ],
     "sources": [
       "https://carrera-toys.com/products/20023942-advent-calendar-lola-t70-mkiiib-kit"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Aston Martin DBR 9 Jetalliance 2008",
+    "article": "20023763",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012292_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023763-aston-martin-dbr-9-jetalliance-2008"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Aston Martin DBR 9 Team Modena",
+    "article": "20023785",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013541_4.jpg?v=1755099080&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023785-aston-martin-dbr-9-team-modena"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Aston Martin DBR9 Aston Martin Racing",
+    "article": "20023747",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012189_4.jpg?v=1755099086&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023747-aston-martin-dbr9-aston-martin-racing"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Aston Martin DBR9 Le Mans 2008",
+    "article": "20023737",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011437_4.jpg?v=1755099086&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023737-aston-martin-dbr9-le-mans-2008"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Aston Martin DBR9 Vitaphone Racing - Le Mans 2008",
+    "article": "20023738",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011441_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023738-aston-martin-dbr9-vitaphone-racing-le-mans-2008"
     ],
     "scale": "1:24"
   },
@@ -28,6 +106,45 @@
     "scale": "1:24"
   },
   {
+    "model": "Audi R8 LMS Audi Sport Team WRT - 24h Spa 2011",
+    "article": "20023775",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013193_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023775-audi-r8-lms-audi-sport-team-wrt-24h-spa-2011"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R8 LMS Clubmodell 2014",
+    "article": "20023802",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014213_4.jpg?v=1755099079&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023802-audi-r8-lms-clubmodell-2014"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R8 LMS Fitzgerald Racing, No.2A",
+    "article": "20023840",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015272_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023840-audi-r8-lms-fitzgerald-racing-no-2a"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Audi R8 LMS GT3 evo II \"Abt Sportsline - Red Bull, No.7\" DTM 2024",
     "article": "20023982",
     "manufacturer": "Carrera",
@@ -35,14 +152,17 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_a1dc9ac1e14bf205f807c9dbf5df76efa84c756475653e489231f760256843db_20023982.jpg?v=1795077733&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_aa0d863d5c285b9834ac517dbe1bf4c31f6c7f62a0f47d5e4410176e84e5187c_20023982.jpg?v=1795077742&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/574960_3eac5252-8d99-4f5f-b9e1-b98d5a74eb2e.webp?v=1754376124&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/574960_3eac5252-8d99-4f5f-b9e1-b98d5a74eb2e.webp?v=1754376124&width=320",
+      "https://www.gokarli.de/media/image/product/31956/md/carrera-digital-124-auto-audi-r8-lms-gt3-abt-sportsline-red-bull-dtm-nr7-23982.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023982-audi-r8-lms-gt3-evo-ii-abt-sportsline-red-bull-no-7-dtm-2024"
+      "https://carrera-toys.com/products/20023982-audi-r8-lms-gt3-evo-ii-abt-sportsline-red-bull-no-7-dtm-2024",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Audi-R8-LMS-GT3-Abt-Sportsline-Red-Bull-DTM-Nr7-23982"
     ],
     "scale": "1:24",
     "racingNumber": "7",
-    "team": "Abt Sportsline - Red Bull"
+    "team": "Abt Sportsline - Red Bull",
+    "ean": "4007486239821"
   },
   {
     "model": "Audi R8 LMS GT3 evo II \"Engstler Motorsport, No.8\"",
@@ -51,10 +171,12 @@
     "series": "DIGITAL 124",
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/412194.webp?v=1754375527&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/574917.webp?v=1754375529&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/574917.webp?v=1754375529&width=320",
+      "https://www.gokarli.de/media/image/product/31691/md/carrera-digital-124-auto-audi-r8-lms-gt3-evo-ii-engstler-motorsport-nr8-dtm-2023-23966.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023966-audi-r8-lms-gt3-evo-ii-engstler-motorsport-no-8"
+      "https://carrera-toys.com/products/20023966-audi-r8-lms-gt3-evo-ii-engstler-motorsport-no-8",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Audi-R8-LMS-GT3-evo-II-Engstler-Motorsport-Nr8-DTM-2023-23966"
     ],
     "scale": "1:24",
     "racingNumber": "8",
@@ -69,10 +191,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_90ea1e0472014f277c2d745ecf552233e9f598f44e12d8f0131a88abb33a1d4c_20023991.jpg?v=1795077969&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_81616ce5312491dfbd74db1cb41a798e9071733abb56a1e5d4db8b9bc54b1d93_20023991.jpg?v=1795077976&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_22658bede734c016967814b585a7b671565253424a33bf75103875fac48890c0_20023991.jpg?v=1795077983&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_22658bede734c016967814b585a7b671565253424a33bf75103875fac48890c0_20023991.jpg?v=1795077983&width=320",
+      "https://www.gokarli.de/media/image/product/34339/md/carrera-digital-124-auto-audi-r8-lms-gt3-evo-ii-kfc-racing-nr2-23991.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023991-audi-r8-lms-gt3-evo-ii-kfc-racing-no-2"
+      "https://carrera-toys.com/products/20023991-audi-r8-lms-gt3-evo-ii-kfc-racing-no-2",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Audi-R8-LMS-GT3-evo-II-KFC-Racing-Nr2-23991"
     ],
     "scale": "1:24",
     "racingNumber": "2",
@@ -87,10 +211,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_e2fe98c05a09c798c728a15a0034ad9f47ada709f07b4fe06122b35a2882386b_20023990.jpg?v=1795077941&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_17a7760c77edff9cf51792df252cdfe19676bd30b300da149d126f5e50f7b27b_20023990.jpg?v=1795077948&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_92650c24de4d9ba89338dbb4ed08bdf2984d6065ee9fc35fe41966d3938252cd_20023990.jpg?v=1795077956&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_92650c24de4d9ba89338dbb4ed08bdf2984d6065ee9fc35fe41966d3938252cd_20023990.jpg?v=1795077956&width=320",
+      "https://www.gokarli.de/media/image/product/34338/md/carrera-digital-124-auto-audi-r8-lms-gt3-evo-ii-land-motorsport-nr23-23990.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023990-audi-r8-lms-gt3-evo-ii-land-motorsport-no-23"
+      "https://carrera-toys.com/products/20023990-audi-r8-lms-gt3-evo-ii-land-motorsport-no-23",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Audi-R8-LMS-GT3-evo-II-Land-Motorsport-Nr23-23990"
     ],
     "scale": "1:24",
     "racingNumber": "23",
@@ -105,11 +231,13 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_2a579389db2c7d9f9478a282f4e9ed75680311e97a03eb718a4c06c7e8d1d821_20024014.jpg?v=1794993187&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_9c0d06700deaa2dc3cf9ccb0183bd427f74dea8d521e176d072d7c4b6e020898_20024014.jpg?v=1794993197&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24014_2_384x214.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24014_2_384x214.jpg",
+      "https://www.gokarli.de/media/image/product/37547/md/carrera-digital-124-auto-audi-r8-lms-gt3-evo-ii-land-motorsport-nr29-dtm-2025-24014.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024014-audi-r8-lms-gt3-evo-ii-land-motorsport-no29-dtm-2025",
-      "https://www.carreraslots.com/slot-car/24014.html"
+      "https://www.carreraslots.com/slot-car/24014.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Audi-R8-LMS-GT3-evo-II-Land-Motorsport-Nr29-DTM-2025-24014"
     ],
     "scale": "1:24",
     "racingNumber": "29",
@@ -158,10 +286,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_f55cdc51eaceefafb98e61fdf16276da0cdfab063347e6648e89678ac56bfc61_20023992.jpg?v=1794564225&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_05ad364bc65edac33cde05f21055f8024e2e81a943c359abc018394e23c506b6_20023992.jpg?v=1795078000&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_20c45aaa629d1e58d2843ecddc4dd79014f735f125ba3dca46ba78df73624300_20023992.jpg?v=1795078007&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_20c45aaa629d1e58d2843ecddc4dd79014f735f125ba3dca46ba78df73624300_20023992.jpg?v=1795078007&width=320",
+      "https://www.gokarli.de/media/image/product/34340/md/carrera-digital-124-auto-audi-r8-lms-gt3-evo-ii-uno-racing-team-nr16-23992.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023992-audi-r8-lms-gt3-evo-ii-uno-racing-team-no-16"
+      "https://carrera-toys.com/products/20023992-audi-r8-lms-gt3-evo-ii-uno-racing-team-no-16",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Audi-R8-LMS-GT3-evo-II-Uno-Racing-Team-Nr16-23992"
     ],
     "scale": "1:24",
     "racingNumber": "16",
@@ -176,15 +306,147 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_1395bd409be7e07583c848965421e097fb233e3778945f2da12ea146a4622e41_20023980.jpg?v=1795077667&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_f6d1fb605688935ef2ab988ff1981c3920d56cbf8fa5651f9b7c58a553cfe3bc_20023980.jpg?v=1795077674&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_5af2dcb3d136e8e1e963280c80926b053cc0c311f70f9262e83287458cecdaf5_20023980.jpg?v=1795077682&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_5af2dcb3d136e8e1e963280c80926b053cc0c311f70f9262e83287458cecdaf5_20023980.jpg?v=1795077682&width=320",
+      "https://www.gokarli.de/media/image/product/31702/md/carrera-digital-124-auto-audi-r8-lms-gt3-evo-ii-valentino-rossi-nr46-23980.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023980-audi-r8-lms-gt3-evo-ii-valentino-rossi-no-46"
+      "https://carrera-toys.com/products/20023980-audi-r8-lms-gt3-evo-ii-valentino-rossi-no-46",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Audi-R8-LMS-GT3-evo-II-Valentino-Rossi-Nr46-23980"
     ],
     "scale": "1:24",
     "racingNumber": "46",
     "team": "Valentino Rossi",
     "ean": "4007486239807"
+  },
+  {
+    "model": "Audi R8 LMS Phoenix Racing Racetaxi",
+    "article": "20023781",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013525_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023781-audi-r8-lms-phoenix-racing-racetaxi"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R8 LMS Prosperia Abt Racing",
+    "article": "20023808",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014229_4.jpg?v=1755099079&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023808-audi-r8-lms-prosperia-abt-racing"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R8 LMS Safety Car",
+    "article": "20023799",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014185_4.jpg?v=1755099079&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023799-audi-r8-lms-safety-car"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R8 LMS Team Phoenix - 24h Nürburgring 2009",
+    "article": "20023774",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013189_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023774-audi-r8-lms-team-phoenix-24h-na1-4rburgring-2009"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R8 LMS Team Phoenix - Bathurst 2012",
+    "article": "20023793",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014161_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023793-audi-r8-lms-team-phoenix-bathurst-2012"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R8 LMS Team Phoenix - Winner 12h Bathrust 2012",
+    "article": "20023782",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013529_4.jpg?v=1755099080&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023782-audi-r8-lms-team-phoenix-winner-12h-bathrust-2012"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R8 LMS Yaco Racing - 2015",
+    "article": "20023826",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014621_4.jpg?v=1755099072&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023826-audi-r8-lms-yaco-racing-2015"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R10 TDI Le Mans 2006",
+    "article": "20023707",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007879_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023707-audi-r10-tdi-le-mans-2006"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R10 TDI Test 2005",
+    "article": "20023727",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011357_4.jpg?v=1755099085&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023727-audi-r10-tdi-test-2005"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi R10 TDI Winner Le Mans 2007",
+    "article": "20023716",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007911_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023716-audi-r10-tdi-winner-le-mans-2007"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Audi RS 5 DTM \"M.Rockenfeller, No.99\"",
@@ -202,6 +464,97 @@
     "team": "M.Rockenfeller"
   },
   {
+    "model": "Audi RS 5 DTM Clubmodell 2020",
+    "article": "20023904",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017069_4.jpg?v=1755099069&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023904-audi-rs-5-dtm-clubmodell-2020"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi RS5 DTM Audi Sport Team Phoenix - Loic Duval",
+    "article": "20023933",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017710_4.jpg?v=1755099070&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023933-audi-rs5-dtm-audi-sport-team-phoenix-loic-duval"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi RS5 DTM Audi Sport Team Phoenix - Mike Rockenfeller",
+    "article": "20023900",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016609_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023900-audi-rs5-dtm-audi-sport-team-phoenix-mike-rockenfeller"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Audi RS5 DTM Audi Sport Team Rosberg - Rene Rast",
+    "article": "20023847",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015617_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023847-audi-rs5-dtm-audi-sport-team-rosberg-rene-rast"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Auto Union Typ C Stromlinie Avus 1937",
+    "article": "20023750",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012201_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023750-auto-union-typ-c-stromlinie-avus-1937"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Bill Thomas Cheetah Gaisbergrennen 2011",
+    "article": "20023767",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012693_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023767-bill-thomas-cheetah-gaisbergrennen-2011"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "BMW M1 Gaisbergmodell 2017",
+    "article": "20023849",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015565_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023849-bmw-m1-gaisbergmodell-2017"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "BMW M1 Procar \"BMW France, Dieter Quester, No.43\"",
     "article": "20024022",
     "manufacturer": "Carrera",
@@ -210,11 +563,13 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_8d36c440801f316112b8b6a5a0a440ff1c052bd8415a5136568cf4727d3bc880_20024022.jpg?v=1794993392&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_ff35e3765c2dffe306978b4a73b545a96378a378aa736e339ff1d83a9e4fa0aa_20024022.jpg?v=1794993399&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_15d9ceeabc419c6ee201e7e72566cbde9b82efcdbe8adc6bb50ac0ffcd85d6a3_20024022.jpg?v=1794993410&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24022_2_384x248.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24022_2_384x248.jpg",
+      "https://www.gokarli.de/media/image/product/37555/md/carrera-digital-124-auto-bmw-m1-procar-bmw-france-dieter-quester-nr43-24022.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024022-bmw-m1-procar-bmw-france-dieter-quester-no43",
-      "https://www.carreraslots.com/slot-car/24022.html"
+      "https://www.carreraslots.com/slot-car/24022.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M1-Procar-BMW-France-Dieter-Quester-Nr43-24022"
     ],
     "scale": "1:24",
     "racingNumber": "43",
@@ -244,14 +599,17 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_e9f95c60286916c4fc941bceb8fa9839e8e7ba304a0a8a51150b1045641d6b4f_20023976.jpg?v=1795077565&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_243be93b8dc5d72052512a573b6f11f063788dd8baeee6cb6e3c227114bed84a_20023976.jpg?v=1795077572&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_c41b6b79a7cd9947c86c7fbab1dd95ecfc3be110ad17f10a091134f6dc2a3ef6_20023976.jpg?v=1795077580&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_c41b6b79a7cd9947c86c7fbab1dd95ecfc3be110ad17f10a091134f6dc2a3ef6_20023976.jpg?v=1795077580&width=320",
+      "https://www.gokarli.de/media/image/product/31701/md/carrera-digital-124-auto-bmw-m1-procar-jaegermeister-racing-team-nr1-23976.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023976-bmw-m1-procar-jagermeister-racing-team-no-1"
+      "https://carrera-toys.com/products/20023976-bmw-m1-procar-jagermeister-racing-team-no-1",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M1-Procar-Jaegermeister-Racing-Team-Nr1-23976"
     ],
     "scale": "1:24",
     "racingNumber": "1",
-    "team": "Jägermeister Racing Team"
+    "team": "Jägermeister Racing Team",
+    "ean": "4007486239760"
   },
   {
     "model": "BMW M1 Procar \"MK-Motorsport, No.151\" DRM 1986",
@@ -278,10 +636,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_b0bedb97da8e88c8b63fd9b0d541bbe9e588947f9080b14b3690fb1d80a2d2ca_20023997.jpg?v=1795078148&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_21b651692f28294ad66d9529e6832c29b62d8222e94d1813f93cf8c6adae523c_20023997.jpg?v=1795078154&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_dc12f465ce2f48c2cd62ae28d039aef412ab42615dba36a565d3c1fa8e381264_20023997.jpg?v=1795078163&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_dc12f465ce2f48c2cd62ae28d039aef412ab42615dba36a565d3c1fa8e381264_20023997.jpg?v=1795078163&width=320",
+      "https://www.gokarli.de/media/image/product/34346/md/carrera-digital-124-auto-bmw-m1-procar-moderegger-race-and-classics-nr32-23997.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023997-bmw-m1-procar-moderegger-race-and-classics-no-32"
+      "https://carrera-toys.com/products/20023997-bmw-m1-procar-moderegger-race-and-classics-no-32",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M1-Procar-Moderegger-Race-and-Classics-Nr32-23997"
     ],
     "scale": "1:24",
     "racingNumber": "32",
@@ -318,6 +678,102 @@
     "scale": "1:24"
   },
   {
+    "model": "BMW M1 Procar Daytona 1981",
+    "article": "20023833",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014563_4.jpg?v=1755099079&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023833-bmw-m1-procar-daytona-1981"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "BMW M1 Procar Gaisbergrennen 2020",
+    "article": "20023905",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017025_4.jpg?v=1755099072&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023905-bmw-m1-procar-gaisbergrennen-2020"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "BMW M1 Procar Procar 1979 - Clay Regazzoni",
+    "article": "20023820",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014265_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023820-bmw-m1-procar-procar-1979-clay-regazzoni"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "BMW M1 Procar Procar 1980 - BASF",
+    "article": "20023821",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014269_4.jpg?v=1755099077&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023821-bmw-m1-procar-procar-1980-basf"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "BMW M1 Procar Procar 1980 - Sauber Racing - Norisring 1980",
+    "article": "20023828",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014625_4.jpg?v=1755099075&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023828-bmw-m1-procar-procar-1980-sauber-racing-norisring-1980"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "BMW M1 Procar Team Castrol Denmark, No.101",
+    "article": "20023842",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015232_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023842-bmw-m1-procar-team-castrol-denmark-no-101"
+    ],
+    "scale": "1:24",
+    "racingNumber": "101"
+  },
+  {
+    "model": "BMW M1 Procar ZolAuto - 24h Le Mans 1981",
+    "article": "20023935",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017718_4.jpg?v=1755099067&width=320",
+      "https://www.gokarli.de/media/image/product/25179/md/carrera-digital-124-auto-bmw-m1-procar-bmw-zolauto-nr-72-24h-1981-23935.jpg"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023935-bmw-m1-procar-zolauto-24h-le-mans-1981",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M1-Procar-BMW-ZolAuto-Nr-72-24h-1981-23935"
+    ],
+    "scale": "1:24",
+    "racingNumber": "72",
+    "ean": "4007486239357"
+  },
+  {
     "model": "BMW M4 GT3 „60 Jahre Carrera, No.60“",
     "article": "20023953",
     "manufacturer": "Carrera",
@@ -341,14 +797,17 @@
     "series": "DIGITAL 124",
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_dac5d804b0828d2aed9353e839bce8689a76ec44432f9f87bc6123cab25359ab_20023926.png?v=1794563688&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_f70e192596dd8bd1e4b73799b734997563dcf687d3ea45191e509fb258af3bfc_20023926.jpg?v=1795076810&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_f70e192596dd8bd1e4b73799b734997563dcf687d3ea45191e509fb258af3bfc_20023926.jpg?v=1795076810&width=320",
+      "https://www.gokarli.de/media/image/product/25166/md/carrera-digital-124-auto-bmw-m4-gt3-bmw-m-motorsport-nr-1-2021-23926.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023926-bmw-m4-gt3-bmw-m-motorsport-no-1-2021"
+      "https://carrera-toys.com/products/20023926-bmw-m4-gt3-bmw-m-motorsport-no-1-2021",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-BMW-M-Motorsport-Nr-1-2021-23926"
     ],
     "scale": "1:24",
     "racingNumber": "1",
-    "team": "BMW M Motorsport"
+    "team": "BMW M Motorsport",
+    "ean": "4007486239265"
   },
   {
     "model": "BMW M4 GT3 \"BMW M-Team WRT, No.31\" São Paulo, 2025",
@@ -357,11 +816,13 @@
     "series": "DIGITAL 124",
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/20024011_03_HIGH_7c53b546-0f20-47bd-819e-b6e012c5ce40.webp?v=1769181226&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24011_384x231.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24011_384x231.jpg",
+      "https://www.gokarli.de/media/image/product/37542/md/carrera-digital-124-auto-bmw-m4-gt3-bmw-m-team-wrt-nr31-sao-paulo-2025-24011.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024011-bmw-m4-gt3-bmw-m-team-wrt-no31-sao-paulo-2025",
-      "https://www.carreraslots.com/slot-car/24011.html"
+      "https://www.carreraslots.com/slot-car/24011.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-BMW-M-Team-WRT-Nr31-Sao-Paulo-2025-24011"
     ],
     "scale": "1:24",
     "racingNumber": "31",
@@ -375,12 +836,15 @@
     "series": "DIGITAL 124",
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_258616742a8e79603df3011c4f0094a4923faf90344b0467222a877129663de7_20023927.png?v=1794563634&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_441f527a341720cedb7e451e2a09d22430cc87ce97ebaeebc001281cd1939fc8_20023927.jpg?v=1795076827&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_441f527a341720cedb7e451e2a09d22430cc87ce97ebaeebc001281cd1939fc8_20023927.jpg?v=1795076827&width=320",
+      "https://www.gokarli.de/media/image/product/25167/md/carrera-digital-124-auto-bmw-m4-gt3-mahle-racing-team-digitale-nuerburgring-langstrecken-serie-2021-23927.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023927-bmw-m4-gt3-mahle-racing-team-digitale-nurburgring-langstrecken-serie-2021"
+      "https://carrera-toys.com/products/20023927-bmw-m4-gt3-mahle-racing-team-digitale-nurburgring-langstrecken-serie-2021",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-Mahle-Racing-Team-Digitale-Nuerburgring-Langstrecken-Serie-2021-23927"
     ],
-    "scale": "1:24"
+    "scale": "1:24",
+    "ean": "4007486239272"
   },
   {
     "model": "BMW M4 GT3 \"Project 1, No.11\"",
@@ -390,14 +854,17 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_d9a25c71d71afd3f655c64c221e47272a7507441e6fa3c2be8f606c44f59ae2f_20023968.jpg?v=1795077326&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_b29680b87ab032fdaa8d2e74eabcde3fa6f9d5d3191ea246ee949b01a6627eb0_20023968.jpg?v=1795077333&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_19f658d3201e0e4658f4bf34246a24fe4f00e929f442e8035503f7407fca4389_20023968.jpg?v=1795077340&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_19f658d3201e0e4658f4bf34246a24fe4f00e929f442e8035503f7407fca4389_20023968.jpg?v=1795077340&width=320",
+      "https://www.gokarli.de/media/image/product/31693/md/carrera-digital-124-auto-bmw-m4-gt3-project-1-nr11-dtm-2023-23968.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023968-bmw-m4-gt3-project-1-no-11"
+      "https://carrera-toys.com/products/20023968-bmw-m4-gt3-project-1-no-11",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-Project-1-Nr11-DTM-2023-23968"
     ],
     "scale": "1:24",
     "racingNumber": "11",
-    "team": "Project 1"
+    "team": "Project 1",
+    "ean": "4007486239685"
   },
   {
     "model": "BMW M4 GT3 \"RAM Racing, No. 15\" British GT 2024",
@@ -407,10 +874,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_276e9c14d77dc75972fb432fd6577d1a982081a15e456abfe95bd4698b41e7f3_20023995.jpg?v=1795078079&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_0fe2267e49981276623b120ba4572f8d70e6ac54942f484ac25b04ae3c35a4a5_20023995.jpg?v=1795078084&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3ab7def988445b25140bbedbfd3d8f9b8b12c467c8f6656198ba35da5eff601d_20023995.jpg?v=1795078092&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3ab7def988445b25140bbedbfd3d8f9b8b12c467c8f6656198ba35da5eff601d_20023995.jpg?v=1795078092&width=320",
+      "https://www.gokarli.de/media/image/product/34343/md/carrera-digital-124-auto-bmw-m4-gt3-ram-racing-nr15-british-gt-2024-23995.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023995-bmw-m4-gt3-ram-racing-no-15-british-gt-2024"
+      "https://carrera-toys.com/products/20023995-bmw-m4-gt3-ram-racing-no-15-british-gt-2024",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-RAM-Racing-Nr15-British-GT-2024-23995"
     ],
     "scale": "1:24",
     "racingNumber": "15",
@@ -425,12 +894,15 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_97561cb993f139838955a77ba44c985f9c928e11ea4e6dda2a1e718e3605a9c4_20023970.jpg?v=1795077389&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_1e02b2563af2c9755e5d2f2be77de145af19741d709a10801c310844e9b48a83_20023970.jpg?v=1795077396&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_b74872fed71b5a8dcc4e16a99849819ce91c3cb4e80f3a9e2d4aab6ebe47ea09_20023970.jpg?v=1795077404&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_b74872fed71b5a8dcc4e16a99849819ce91c3cb4e80f3a9e2d4aab6ebe47ea09_20023970.jpg?v=1795077404&width=320",
+      "https://www.gokarli.de/media/image/product/31695/md/carrera-digital-124-auto-bmw-m4-gt3-pace-car-safety-car-23970.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023970-bmw-m4-gt3-safety-car"
+      "https://carrera-toys.com/products/20023970-bmw-m4-gt3-safety-car",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-Pace-Car-Safety-Car-23970"
     ],
-    "scale": "1:24"
+    "scale": "1:24",
+    "ean": "4007486239708"
   },
   {
     "model": "BMW M4 GT3 \"Schubert Motorsport, No. 31\" DTM 2024",
@@ -440,10 +912,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_bb081a0c48baf5c5823f06c6f49a068d26f3c2ef47b447a952abfcf7b8643566_20023993.jpg?v=1795078021&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_eacba78d37b91b20870429968eb00542b4a75ed8fe5f9682ec250be4668fb6e2_20023993.jpg?v=1795078028&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_ce1f3982147ddc6698c4e1240725018ad04eab66f1b9320df6f0b25a2271245e_20023993.jpg?v=1795078036&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_ce1f3982147ddc6698c4e1240725018ad04eab66f1b9320df6f0b25a2271245e_20023993.jpg?v=1795078036&width=320",
+      "https://www.gokarli.de/media/image/product/34341/md/carrera-digital-124-auto-bmw-m4-gt3-schubert-motorsport-nr-31-dtm-2024-23993.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023993-bmw-m4-gt3-schubert-motorsport-no-31-dtm-2024"
+      "https://carrera-toys.com/products/20023993-bmw-m4-gt3-schubert-motorsport-no-31-dtm-2024",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-Schubert-Motorsport-Nr-31-DTM-2024-23993"
     ],
     "scale": "1:24",
     "racingNumber": "31",
@@ -458,10 +932,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3babf210f08b01f7d1ba4482a75ac15173b2e06417d8e83ac77cb19f711694f5_20023994.jpg?v=1795078053&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_30941ff15c04b385c7390d5d5c80fb1cde9ff1305dbeff68d5e8cdc1deb0f7dc_20023994.jpg?v=1795078058&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_457ddf1762e008ded021d0a720494eb85e9b60a3c051d39eb89a38cc7abc9169_20023994.jpg?v=1795078065&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_457ddf1762e008ded021d0a720494eb85e9b60a3c051d39eb89a38cc7abc9169_20023994.jpg?v=1795078065&width=320",
+      "https://www.gokarli.de/media/image/product/34342/md/carrera-digital-124-auto-bmw-m4-gt3-schubert-motorsport-nr-33-dtm-2024-23994.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023994-bmw-m4-gt3-schubert-motorsport-no-33-dtm-2024"
+      "https://carrera-toys.com/products/20023994-bmw-m4-gt3-schubert-motorsport-no-33-dtm-2024",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-Schubert-Motorsport-Nr-33-DTM-2024-23994"
     ],
     "scale": "1:24",
     "racingNumber": "33",
@@ -476,14 +952,17 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_8c3f1ec3a4b35342e83b86a9bf89d1f64fe8ca84f2bab45dbd6b616b9434d5e0_20023952.jpg?v=1795077099&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_103b7d3818f410550e60201c84c1fa8845fe975ac0bfd286bcb2a58f6273c66d_20023952.jpg?v=1795077105&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_d3e2972fb7664afa0092391b9a846d060071bf3dfed718479a6b1894a1f65913_20023952.jpg?v=1795077110&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_d3e2972fb7664afa0092391b9a846d060071bf3dfed718479a6b1894a1f65913_20023952.jpg?v=1795077110&width=320",
+      "https://www.gokarli.de/media/image/product/28614/md/carrera-digital-124-auto-bmw-m4-gt3-schubert-motorsport-nr-10-23952.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023952-bmw-m4-gt3-schubert-motorsport-no-10"
+      "https://carrera-toys.com/products/20023952-bmw-m4-gt3-schubert-motorsport-no-10",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-Schubert-Motorsport-Nr-10-23952"
     ],
     "scale": "1:24",
     "racingNumber": "10",
-    "team": "Schubert Motorsport"
+    "team": "Schubert Motorsport",
+    "ean": "4007486239524"
   },
   {
     "model": "BMW M4 GT3 \"Valentino Rossi, No.46\"",
@@ -511,16 +990,188 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3a51e4dc205960b91b492a570407a8c9a2638c015b66be99fb9d151908faf8ae_20024013.jpg?v=1794993142&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_37db0def647500bf2e50bf5d9673f971999c7fa2335e4b612322a5d45eab7fad_20024013.jpg?v=1794993149&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_e9148fd9e2b225834df754107aed3f3f1767dcc116191e4a1c29e524b8b671c0_20024013.jpg?v=1794993161&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24013_2_384x235.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24013_2_384x235.jpg",
+      "https://www.gokarli.de/media/image/product/37543/md/carrera-digital-124-auto-bmw-m4-gt3-evo-rowe-racing-nr98-24h-nuerburgring-2025-24013.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024013-bmw-m4-gt3-evo-rowe-racing-no98-24h-nuerburgring-2025",
-      "https://www.carreraslots.com/slot-car/24013.html"
+      "https://www.carreraslots.com/slot-car/24013.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-BMW-M4-GT3-Evo-ROWE-Racing-Nr98-24h-Nuerburgring-2025-24013"
     ],
     "scale": "1:24",
     "racingNumber": "98",
     "team": "ROWE Racing",
     "ean": "4007486240131"
+  },
+  {
+    "model": "BMW Mi1 Clubmodell 2016",
+    "article": "20023830",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015228_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023830-bmw-mi1-clubmodell-2016"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Camera Car",
+    "article": "20030372",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015677_4.jpg?v=1755098978&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20030372-camera-car"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Cheetah",
+    "article": "20023744",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012177_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023744-cheetah"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Cheetah",
+    "article": "20023745",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012181_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023745-cheetah"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Cheetah",
+    "article": "20023761",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012284_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023761-cheetah"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Cheetah",
+    "article": "20023783",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013533_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023783-cheetah"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Cheetah Limited Edition 2012",
+    "article": "20023773",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013185_4.jpg?v=1755099083&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023773-cheetah-limited-edition-2012"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C6R Bad Boys",
+    "article": "20023733",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011421_4.jpg?v=1755099088&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023733-chevrolet-corvette-c6r-bad-boys"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C6R Bad Boys",
+    "article": "20023734",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011425_4.jpg?v=1755099085&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023734-chevrolet-corvette-c6r-bad-boys"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C6R GT Open 2013",
+    "article": "20023796",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014173_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023796-chevrolet-corvette-c6r-gt-open-2013"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C6R PSI Experience - late 2006",
+    "article": "20023708",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011318_4.jpg?v=1755099090&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023708-chevrolet-corvette-c6r-psi-experience-late-2006"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C6R Rohfahrzeug",
+    "article": "999999",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011334_4.jpg?v=1755099104&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/999999-chevrolet-corvette-c6r-rohfahrzeug"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C7.R AAI Motorsports, No.57",
+    "article": "20023836",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015268_4.jpg?v=1755099075&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023836-chevrolet-corvette-c7-r-aai-motorsports-no-57"
+    ],
+    "scale": "1:24",
+    "racingNumber": "57"
   },
   {
     "model": "Chevrolet Corvette C7.R Callaway Competition USA \"No.26\"",
@@ -537,6 +1188,58 @@
     ],
     "scale": "1:24",
     "racingNumber": "26"
+  },
+  {
+    "model": "Chevrolet Corvette C7R",
+    "article": "20023818",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014257_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023818-chevrolet-corvette-c7r"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C7R",
+    "article": "20023819",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014261_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023819-chevrolet-corvette-c7r"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C7R Limited Edition",
+    "article": "20023831",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014905_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023831-chevrolet-corvette-c7r-limited-edition"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette C7R Spirit of Sebring \\'65",
+    "article": "20023829",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014629_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023829-chevrolet-corvette-c7r-spirit-of-sebring-65"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Chevrolet Corvette C8.R \"No.3\"",
@@ -575,13 +1278,16 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_ed00a8a4d4ad426b2ca90dc8316fe7709c1551caf3612d6e98e6738b8e3a9b85_20023972.jpg?v=1795077450&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_d696f2e010b5165860c9a8178e3ba3f7bbaffc8c3ed7aa531e67bba2eb205913_20023972.jpg?v=1795077456&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_890307dbf9fe25f3f337ff90db2d478264bcfd00196507bc00d370c99654a822_20023972.jpg?v=1795077464&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_890307dbf9fe25f3f337ff90db2d478264bcfd00196507bc00d370c99654a822_20023972.jpg?v=1795077464&width=320",
+      "https://www.gokarli.de/media/image/product/31697/md/carrera-digital-124-auto-chevrolet-corvette-c8r-sebring-nr4-23972.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023972-chevrolet-corvette-c8-r-no-4"
+      "https://carrera-toys.com/products/20023972-chevrolet-corvette-c8-r-no-4",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Chevrolet-Corvette-C8R-Sebring-Nr4-23972"
     ],
     "scale": "1:24",
-    "racingNumber": "4"
+    "racingNumber": "4",
+    "ean": "4007486239722"
   },
   {
     "model": "Chevrolet Corvette C8.R \"Sebring, No.3\"",
@@ -630,6 +1336,253 @@
     "ean": "4007486240254"
   },
   {
+    "model": "Chevrolet Corvette Grand Sport 1964 Presentation Version",
+    "article": "20023713",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007899_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023713-chevrolet-corvette-grand-sport-1964-presentation-version"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette Grand Sport 1964 Sebring 12h 1964",
+    "article": "20023712",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007895_4.jpg?v=1755099088&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023712-chevrolet-corvette-grand-sport-1964-sebring-12h-1964"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette Grand Sport Clubmodell 2009",
+    "article": "20023740",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011877_4.jpg?v=1755099088&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023740-chevrolet-corvette-grand-sport-clubmodell-2009"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette Grand Sport Gaisbergrennen 2009",
+    "article": "20023739",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011853_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023739-chevrolet-corvette-grand-sport-gaisbergrennen-2009"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette Grand Sport Kit Car",
+    "article": "20023730",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011409_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023730-chevrolet-corvette-grand-sport-kit-car"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette Grand Sport Mecom Racing Team - Sebring 12h 1964",
+    "article": "20023748",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012193_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023748-chevrolet-corvette-grand-sport-mecom-racing-team-sebring-12h-1964"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette Grand Sport Sebring 12h 1965",
+    "article": "20023729",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011405_4.jpg?v=1755099085&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023729-chevrolet-corvette-grand-sport-sebring-12h-1965"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Chevrolet Corvette Grand Sport Time Twist II",
+    "article": "20023866",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015941_4.jpg?v=1755099069&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023866-chevrolet-corvette-grand-sport-time-twist-ii"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GT \\\"Breadvan\\ Contemporary Version",
+    "article": "20023754",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012636_4.jpg?v=1755099090&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023754-ferrari-250-gt-breadvan-contemporary-version"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GT \\\"Breadvan\\ Coppa Gallenga 1965",
+    "article": "20023755",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012260_4.jpg?v=1755099083&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023755-ferrari-250-gt-breadvan-coppa-gallenga-1965"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GT \\\"Breadvan\\ Monaco Testcar 1962",
+    "article": "20023771",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013177_4.jpg?v=1755099080&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023771-ferrari-250-gt-breadvan-monaco-testcar-1962"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GT Berlinetta \\'Breadvan\\' Gaisbergrennen 2012",
+    "article": "20023778",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013445_4.jpg?v=1755099083&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023778-ferrari-250-gt-berlinetta-breadvan-gaisbergrennen-2012"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GTO",
+    "article": "20023726",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011373_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023726-ferrari-250-gto"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GTO 1962 Presentation Version",
+    "article": "20023715",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007907_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023715-ferrari-250-gto-1962-presentation-version"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GTO 1962 Sebring 12h 1964",
+    "article": "20023714",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007903_4.jpg?v=1755099097&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023714-ferrari-250-gto-1962-sebring-12h-1964"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GTO Norisring 1964",
+    "article": "20023753",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012252_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023753-ferrari-250-gto-norisring-1964"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GTO RoÃŸfeldrennen 1963",
+    "article": "20023784",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013537_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023784-ferrari-250-gto-roayfeldrennen-1963"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GTO Second of the GTOs",
+    "article": "20023764",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012296_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023764-ferrari-250-gto-second-of-the-gtos"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 250 GTO Targa Florio 1964",
+    "article": "20023728",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011669_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023728-ferrari-250-gto-targa-florio-1964"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Ferrari 296 GT3 \"AF Corse, No.21\"",
     "article": "20023965",
     "manufacturer": "Carrera",
@@ -637,14 +1590,17 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_c6b55ebee0b9f5581219e109b198e5061384ee1236615192495ec3e5275992e6_20023965.jpg?v=1795077296&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_c6180adf9ac7445a4e5bf9a42e4e1e1722109033cd0c6811cf25ac2b297a73ff_20023965.jpg?v=1795077303&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_1699e99bccc8bcbe3cbf9b04adcf5041a5feadfb82e06bf715c5bf4a6125963f_20023965.jpg?v=1795077311&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_1699e99bccc8bcbe3cbf9b04adcf5041a5feadfb82e06bf715c5bf4a6125963f_20023965.jpg?v=1795077311&width=320",
+      "https://www.gokarli.de/media/image/product/31690/md/carrera-digital-124-auto-ferrari-296-gt3-af-corse-nr21-23965.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023965-ferrari-296-gt3-af-corse-no-21"
+      "https://carrera-toys.com/products/20023965-ferrari-296-gt3-af-corse-no-21",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ferrari-296-GT3-AF-Corse-Nr21-23965"
     ],
     "scale": "1:24",
     "racingNumber": "21",
-    "team": "AF Corse"
+    "team": "AF Corse",
+    "ean": "4007486239654"
   },
   {
     "model": "Ferrari 296 GT3 \"Carrera, No.6\" 24H Dubai",
@@ -654,14 +1610,17 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_1c7b8ec6ed72e3efb88e4335cb139c7f3662370ff8d203f834879129ecf35f61_20023981.jpg?v=1795077697&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_2369be68e56ffb63803d8b3cdde84a2ff0e3f84ffe62f19fb1657af1ed7bd884_20023981.jpg?v=1795077712&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_7a1526ca3ac4341ce717ec4fd31eca55bd6455a2e43bbabea02a9fa9986629bb_20023981.jpg?v=1795077720&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_7a1526ca3ac4341ce717ec4fd31eca55bd6455a2e43bbabea02a9fa9986629bb_20023981.jpg?v=1795077720&width=320",
+      "https://www.gokarli.de/media/image/product/31955/md/carrera-digital-124-auto-ferrari-296-gt3-carrera-nr20-24h-dubai-23981.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023981-ferrari-296-gt3-carrera-no-6-24h-dubai"
+      "https://carrera-toys.com/products/20023981-ferrari-296-gt3-carrera-no-6-24h-dubai",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ferrari-296-GT3-Carrera-Nr20-24H-Dubai-23981"
     ],
     "scale": "1:24",
     "racingNumber": "6",
-    "team": "Carrera"
+    "team": "Carrera",
+    "ean": "4007486239814"
   },
   {
     "model": "Ferrari 296 GT3 \"Emil Frey Racing, No.10\", DTM 2025",
@@ -672,11 +1631,13 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_5709c27aa0671cefb8fe46dbd7b7f1648eb556602e049c50825fdf066bc00b68_20024016.jpg?v=1794993224&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_072ffef9cfbc75d7a4c3d0b8442eb6e4182c98c555ffc5803ee80f55e3c8bbd8_20024016.jpg?v=1794993233&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_f0454679bf4dcf262a61d08d355a6f1966d3be945de7aa735072b30ad7940c1b_20024016.jpg?v=1794993243&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24016_2_384x243.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24016_2_384x243.jpg",
+      "https://www.gokarli.de/media/image/product/37549/md/carrera-digital-124-auto-ferrari-296-gt3-emil-frey-racing-nr10-dtm-2025-24016.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024016-ferrari-296-gt3-emil-frey-racing-no10-dtm-2025",
-      "https://www.carreraslots.com/slot-car/24016.html"
+      "https://www.carreraslots.com/slot-car/24016.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ferrari-296-GT3-Emil-Frey-Racing-Nr10-DTM-2025-24016"
     ],
     "scale": "1:24",
     "racingNumber": "10",
@@ -691,14 +1652,17 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_20c5bb59cfba3eaa631c9b5518c90de649b46149befdf38bd51f5ec06fb89218_20023964.jpg?v=1795077270&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_4bb4e5e095b3c1024b6b46051b033f807fddaa41a2b8b68c52158d647e4b6bc4_20023964.jpg?v=1795077275&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_d8e26756757148d05941901972b2775224cb29a83811545c8cc1e2c550863e51_20023964.jpg?v=1795077281&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_d8e26756757148d05941901972b2775224cb29a83811545c8cc1e2c550863e51_20023964.jpg?v=1795077281&width=320",
+      "https://www.gokarli.de/media/image/product/31689/md/carrera-digital-124-auto-ferrari-296-gt3-emil-frey-racing-nr14-dtm-2023-23964.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023964-ferrari-296-gt3-emil-frey-racing-no-14-dtm-2023"
+      "https://carrera-toys.com/products/20023964-ferrari-296-gt3-emil-frey-racing-no-14-dtm-2023",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ferrari-296-GT3-Emil-Frey-Racing-Nr14-DTM-2023-23964"
     ],
     "scale": "1:24",
     "racingNumber": "14",
-    "team": "Emil Frey Racing"
+    "team": "Emil Frey Racing",
+    "ean": "4007486239647"
   },
   {
     "model": "Ferrari 296 GT3 «Frikadelli Racing, No.1» 24H Nürburgring",
@@ -708,10 +1672,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_4ccf8f59ee5683bb6f04d26642409c8ac2a8ceb9b5af695616905b025758e7bf_20023988.jpg?v=1795077884&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_fd283451a494aa62a07211fb7fec343fde6b9608a4cb4e48ed6cd102c1fc354a_20023988.jpg?v=1795077891&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_89b9068b636c7e7f6d09cfbe8b482a80fb3ec80e54f38fa624384cefa2ef54e3_20023988.jpg?v=1795077898&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_89b9068b636c7e7f6d09cfbe8b482a80fb3ec80e54f38fa624384cefa2ef54e3_20023988.jpg?v=1795077898&width=320",
+      "https://www.gokarli.de/media/image/product/34336/md/carrera-digital-124-auto-ferrari-296-gt3-frikadelli-racing-nr1-24h-nuerburgring-23988.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023988-ferrari-296-gt3-frikadelli-racing-no-1-24h-nurburgring"
+      "https://carrera-toys.com/products/20023988-ferrari-296-gt3-frikadelli-racing-no-1-24h-nurburgring",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ferrari-296-GT3-Frikadelli-Racing-Nr1-24H-Nuerburgring-23988"
     ],
     "scale": "1:24",
     "racingNumber": "1",
@@ -726,14 +1692,147 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_e0b74b545bea43cf4fa35141020adb05f264f52c206252019eec85bcecf328fa_20023989.jpg?v=1795077910&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_243ec212f3c7862166da714aeff390a020144587707cf445758e6214d62af52f_20023989.jpg?v=1795077918&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3926f0cf3bb63a8dcaddb548a45ecc9560f844e6fb228cb5749ef223936bc55a_20023989.jpg?v=1795077926&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3926f0cf3bb63a8dcaddb548a45ecc9560f844e6fb228cb5749ef223936bc55a_20023989.jpg?v=1795077926&width=320",
+      "https://www.gokarli.de/media/image/product/34337/md/carrera-digital-124-auto-ferrari-296-gt3-kessel-racing-nr8-24h-spa-2024-23989.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023989-ferrari-296-gt3-kessel-racing-no-8-24h-spa-2024"
+      "https://carrera-toys.com/products/20023989-ferrari-296-gt3-kessel-racing-no-8-24h-spa-2024",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ferrari-296-GT3-Kessel-Racing-Nr8-24H-Spa-2024-23989"
     ],
     "scale": "1:24",
     "racingNumber": "8",
     "ean": "4007486239890"
+  },
+  {
+    "model": "Ferrari 330 P4 Equipe Nationale Belge",
+    "article": "20023709",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007883_4.jpg?v=1755099095&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023709-ferrari-330-p4-equipe-nationale-belge"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 330 P4 Le Mans 1967",
+    "article": "20023731",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011413_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023731-ferrari-330-p4-le-mans-1967"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 330 P4 Monza 1967",
+    "article": "20023814",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014253_4.jpg?v=1755099077&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023814-ferrari-330-p4-monza-1967"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 330 P4 Presentation Version",
+    "article": "20023725",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011369_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023725-ferrari-330-p4-presentation-version"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 330P4 Gaisberg 2018",
+    "article": "20023868",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015945_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023868-ferrari-330p4-gaisberg-2018"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 412 P NART Le Mans 1967",
+    "article": "20023732",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011417_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023732-ferrari-412-p-nart-le-mans-1967"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 458 GT3 AF Corse - Blancpain Endurance 2015",
+    "article": "20023824",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014613_4.jpg?v=1755099077&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023824-ferrari-458-gt3-af-corse-blancpain-endurance-2015"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 458 GT3 Black Bull Racing - GT Open 2014",
+    "article": "20023811",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014241_4.jpg?v=1755099079&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023811-ferrari-458-gt3-black-bull-racing-gt-open-2014"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 458 GT3 Clearwater Racing No.1",
+    "article": "20023822",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014529_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023822-ferrari-458-gt3-clearwater-racing-no-1"
+    ],
+    "scale": "1:24",
+    "racingNumber": "1"
+  },
+  {
+    "model": "Ferrari 458 GT3 Momo NGT",
+    "article": "20023865",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015669_4.jpg?v=1755099071&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023865-ferrari-458-gt3-momo-ngt"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Ferrari 458 Italia GT3 \"Kessel Racing, No.65\"",
@@ -782,6 +1881,112 @@
     "team": "Team Sport Garage"
   },
   {
+    "model": "Ferrari 458 Italia GT3 AF Corse",
+    "article": "20023804",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014189_4.jpg?v=1755099079&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023804-ferrari-458-italia-gt3-af-corse"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 458 Italia GT3 AF Corse",
+    "article": "20023805",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014193_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023805-ferrari-458-italia-gt3-af-corse"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 458 Italia GT3 AF Corse, No.90",
+    "article": "20023839",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015260_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023839-ferrari-458-italia-gt3-af-corse-no-90"
+    ],
+    "scale": "1:24",
+    "racingNumber": "90"
+  },
+  {
+    "model": "Ferrari 458 Italia GT3 Kessel Racing, No.69",
+    "article": "20023838",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015256_4.jpg?v=1755099075&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023838-ferrari-458-italia-gt3-kessel-racing-no-69"
+    ],
+    "scale": "1:24",
+    "racingNumber": "69"
+  },
+  {
+    "model": "Ferrari 512 S Berlinetta 24h Daytona 1970",
+    "article": "20023788",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013553_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023788-ferrari-512-s-berlinetta-24h-daytona-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 512 S Berlinetta Brands Hatch 1970",
+    "article": "20023798",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014181_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023798-ferrari-512-s-berlinetta-brands-hatch-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 512 S Berlinetta Ecurie Francorchamps - Spa 1000km 1970",
+    "article": "20023789",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013557_4.jpg?v=1755099093&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023789-ferrari-512-s-berlinetta-ecurie-francorchamps-spa-1000km-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 512 S Berlinetta Scuderia Filipinetti",
+    "article": "20023856",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015633_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023856-ferrari-512-s-berlinetta-scuderia-filipinetti"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Ferrari 512S Berlinetta \"No.382\", Trieste-Opicina 1970",
     "article": "20023899",
     "manufacturer": "Carrera",
@@ -796,6 +2001,19 @@
     "racingNumber": "382"
   },
   {
+    "model": "Ferrari 512S Gaisbergrennen 2014",
+    "article": "20023800",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014201_4.jpg?v=1755099079&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023800-ferrari-512s-gaisbergrennen-2014"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Ferrari 575 GTC \"No.10\"",
     "article": "20023974",
     "manufacturer": "Carrera",
@@ -803,13 +2021,16 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_39dea5cbbf75939ec355fc873b6b308b4aa9223a86b32f20f63bb93db84554b3_20023974.jpg?v=1795077506&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_9d6a69de367af421b9d4dbdc57b1a8bf7e32d830241e4aa73ee50af38843ad23_20023974.jpg?v=1795077511&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_a7bb5593cdb219615f4e9534456d1a3a0a9ec3b1724de63c2e57c8cf5c027a10_20023974.jpg?v=1795077519&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_a7bb5593cdb219615f4e9534456d1a3a0a9ec3b1724de63c2e57c8cf5c027a10_20023974.jpg?v=1795077519&width=320",
+      "https://www.gokarli.de/media/image/product/31699/md/carrera-digital-124-auto-ferrari-575-gtc-nr10-spa-francorchamps-2017-23974.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023974-ferrari-575-gtc-no-10"
+      "https://carrera-toys.com/products/20023974-ferrari-575-gtc-no-10",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ferrari-575-GTC-Nr10-Spa-Francorchamps-2017-23974"
     ],
     "scale": "1:24",
-    "racingNumber": "10"
+    "racingNumber": "10",
+    "ean": "4007486239746"
   },
   {
     "model": "Ferrari 575 GTC \"No.69\"",
@@ -819,14 +2040,134 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_12cd5ed14224e9c850da015f4a8480f2a2606bd2e21c4368f6390b263ed17f46_20023999.jpg?v=1795078209&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_43550642914e15a9718e3397a4cb582aa7431b0aff0a424e771606467e20a83e_20023999.jpg?v=1795078216&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_6633dfea459c8538ef5f264e263b3498d0bfb0e6111b0d5a1fd8490d7bf175e6_20023999.jpg?v=1795078223&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_6633dfea459c8538ef5f264e263b3498d0bfb0e6111b0d5a1fd8490d7bf175e6_20023999.jpg?v=1795078223&width=320",
+      "https://www.gokarli.de/media/image/product/34347/md/carrera-digital-124-auto-ferrari-575-gtc-nr69-23999.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023999-ferrari-575-gtc-no-69"
+      "https://carrera-toys.com/products/20023999-ferrari-575-gtc-no-69",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ferrari-575-GTC-Nr69-23999"
     ],
     "scale": "1:24",
     "racingNumber": "69",
     "ean": "4007486239999"
+  },
+  {
+    "model": "Ferrari 575 GTC Carrera",
+    "article": "20023815",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014517_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023815-ferrari-575-gtc-carrera"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 575 GTC G.P.C. Giesse Squadra Corse - Mil Milhas 2006",
+    "article": "20023704",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007867_4.jpg?v=1755099090&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023704-ferrari-575-gtc-g-p-c-giesse-squadra-corse-mil-milhas-2006"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 575 GTC G.P.C. Giesse Squadra Corse - Spa 24h 2004",
+    "article": "20023721",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007931_4.jpg?v=1755099086&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023721-ferrari-575-gtc-g-p-c-giesse-squadra-corse-spa-24h-2004"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 575 GTC Isolani Racing, No.71",
+    "article": "20023940",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50018146_4.jpg?v=1755099068&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023940-ferrari-575-gtc-isolani-racing-no-71"
+    ],
+    "scale": "1:24",
+    "racingNumber": "71"
+  },
+  {
+    "model": "Ferrari 575 GTC Presentation Version",
+    "article": "20023724",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011365_4.jpg?v=1755099085&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023724-ferrari-575-gtc-presentation-version"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 575 GTC Rock Media Motors GT 2007",
+    "article": "20023719",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007923_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023719-ferrari-575-gtc-rock-media-motors-gt-2007"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 599 XX Geneva Motorshow 2009",
+    "article": "20023756",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012264_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023756-ferrari-599-xx-geneva-motorshow-2009"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ferrari 599 XX Homestead 2010",
+    "article": "20023757",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012268_4.jpg?v=1755099085&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023757-ferrari-599-xx-homestead-2010"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford Capri Turbo Gaisbergrennen 2019",
+    "article": "20023889",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016545_4.jpg?v=1755099070&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023889-ford-capri-turbo-gaisbergrennen-2019"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Ford Capri Zakspeed Turbo \"Lili Reisenbichler, No.4\"",
@@ -837,11 +2178,13 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_9bb9eec8672b7a96ad62e85cbcaf88b7a859df6607d4cd33f2aedb1b33b9898a_20023996.jpg?v=1795078115&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_6dc938d4ae27a5405b7ff8e0ba9301306be001d02fe839ae20ec6fe52f5293e0_20023996.jpg?v=1795078121&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_6e2b95c6b2b91b2e5551833acfc331c5b9586ab2782f4570d877b81c90f371b2_20023996.jpg?v=1795078131&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/3/23996_384x212.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/3/23996_384x212.jpg",
+      "https://www.gokarli.de/media/image/product/34345/md/carrera-digital-124-auto-ford-capri-zakspeed-turbo-lili-reisenbichler-nr4-23996.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20023996-ford-capri-zakspeed-turbo-lili-reisenbichler-no-4",
-      "https://www.carreraslots.com/slot-car/23996.html"
+      "https://www.carreraslots.com/slot-car/23996.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ford-Capri-Zakspeed-Turbo-Lili-Reisenbichler-Nr4-23996"
     ],
     "scale": "1:24",
     "racingNumber": "4",
@@ -862,6 +2205,97 @@
     "scale": "1:24",
     "racingNumber": "52",
     "team": "Sachs Sporting"
+  },
+  {
+    "model": "Ford Capri Zakspeed Turbo D&W-Zakspeed-Team",
+    "article": "20023859",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015645_4.jpg?v=1755099075&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023859-ford-capri-zakspeed-turbo-d-w-zakspeed-team"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford Capri Zakspeed Turbo Jägermeister Racing Team",
+    "article": "20023936",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017722_4.jpg?v=1755099066&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023936-ford-capri-zakspeed-turbo-ja-germeister-racing-team"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford Capri Zakspeed Turbo Liqui Moly Equipe",
+    "article": "20023869",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016477_4.jpg?v=1755099072&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023869-ford-capri-zakspeed-turbo-liqui-moly-equipe"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford Capri Zakspeed Turbo Mampe",
+    "article": "20023895",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016589_4.jpg?v=1755099067&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023895-ford-capri-zakspeed-turbo-mampe"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford Capri Zakspeed Turbo Würth-Zakspeed-Team",
+    "article": "20023858",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015641_4.jpg?v=1755099075&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023858-ford-capri-zakspeed-turbo-wa1-4rth-zakspeed-team"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT 40 Mk II 1966",
+    "article": "20023769",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013169_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023769-ford-gt-40-mk-ii-1966"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT 40 Mk II Sebring 1966",
+    "article": "20023746",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012185_4.jpg?v=1755099086&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023746-ford-gt-40-mk-ii-sebring-1966"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Ford GT 40 MKII \"No.1\", 1966",
@@ -893,6 +2327,32 @@
     "racingNumber": "7"
   },
   {
+    "model": "Ford GT Race Car",
+    "article": "20023832",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014559_4.jpg?v=1755099077&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023832-ford-gt-race-car"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT Race Car",
+    "article": "20023893",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016585_4.jpg?v=1755099069&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023893-ford-gt-race-car"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Ford GT Race Car \"No.67\"",
     "article": "20023932",
     "manufacturer": "Carrera",
@@ -915,10 +2375,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3d803e2d032dd679e94fe81efb2aa6bd546e66eb74d1cc7208d056b31982555d_20024000.jpg?v=1795078240&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_883bbeed599dc65a085c912e43a6f3f29b94d6f7539c36c370723d094090bcf8_20024000.jpg?v=1795078248&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_bc552222a79e8b5942a87ab50eeb4982bccd4c0e40d074ea1f10ccc51d0cae94_20024000.jpg?v=1795078255&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_bc552222a79e8b5942a87ab50eeb4982bccd4c0e40d074ea1f10ccc51d0cae94_20024000.jpg?v=1795078255&width=320",
+      "https://www.gokarli.de/media/image/product/34344/md/carrera-digital-124-auto-ford-gt-race-car-nr-67-24000.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20024000-ford-gt-race-car-no-67"
+      "https://carrera-toys.com/products/20024000-ford-gt-race-car-no-67",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ford-GT-Race-Car-Nr-67-24000"
     ],
     "scale": "1:24",
     "racingNumber": "67",
@@ -939,6 +2401,85 @@
     "racingNumber": "69"
   },
   {
+    "model": "Ford GT Race Car Clubmodell 2017",
+    "article": "20023851",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015605_4.jpg?v=1755099071&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023851-ford-gt-race-car-clubmodell-2017"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT Race Car No. 24",
+    "article": "20023841",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015248_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023841-ford-gt-race-car-no-24"
+    ],
+    "scale": "1:24",
+    "racingNumber": "24"
+  },
+  {
+    "model": "Ford GT40 Mk II 1966",
+    "article": "20023762",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012288_4.jpg?v=1755099085&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023762-ford-gt40-mk-ii-1966"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT40 Mk II Clubmodell 2011",
+    "article": "20023766",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012697_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023766-ford-gt40-mk-ii-clubmodell-2011"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT40 Mk II Le Mans 1966",
+    "article": "20023736",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011433_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023736-ford-gt40-mk-ii-le-mans-1966"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT40 Mk II Le Mans 1967",
+    "article": "20023735",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011429_4.jpg?v=1755099085&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023735-ford-gt40-mk-ii-le-mans-1967"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Ford GT40 MkII \"No.4\"",
     "article": "20023896",
     "manufacturer": "Carrera",
@@ -953,6 +2494,45 @@
     "racingNumber": "4"
   },
   {
+    "model": "Ford GT40 MkII Gaisbergrennen 2010",
+    "article": "20023752",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012224_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023752-ford-gt40-mkii-gaisbergrennen-2010"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT40 MkII Rohfahrzeug",
+    "article": "20099999",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011873_4.jpg?v=1755099104&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/99999-ford-gt40-mkii-rohfahrzeug"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Ford GT40 MKII Time Twist",
+    "article": "20023848",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015589_4.jpg?v=1755099069&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023848-ford-gt40-mkii-time-twist"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Ford Mustang GT3 \"Ford Performance, No.64\"",
     "article": "20024005",
     "manufacturer": "Carrera",
@@ -961,11 +2541,13 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_900016a5827a54bbd6663c55682353874ca257398f9c50334e3013f30436510e_20024005.jpg?v=1794992965&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_51c5d734dc921ee515bb45f9bb6fbd442b8ce961b4b2495fd000097fef8156e2_20024005.jpg?v=1794992975&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_155814ed7e270d4970b936754520906416c0fdb2684d564e17536a40c08f2bb8_20024005.jpg?v=1794992987&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24005_2_384x233.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24005_2_384x233.jpg",
+      "https://www.gokarli.de/media/image/product/37535/md/carrera-digital-124-auto-ford-mustang-gt3-ford-performance-nr64-24005.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024005-ford-mustang-gt3-ford-performance-no64",
-      "https://www.carreraslots.com/slot-car/24005.html"
+      "https://www.carreraslots.com/slot-car/24005.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ford-Mustang-GT3-Ford-Performance-Nr64-24005"
     ],
     "scale": "1:24",
     "racingNumber": "64",
@@ -981,16 +2563,112 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_72a559471f87f403d5abcbe33a8379a937e4398132d8433eab48cd1654b69782_20024006.jpg?v=1794993028&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_60ae9c08c0fd0dc3c2d9295dbbd94e317a9620d27ab3eb9f48b14a73717d96b4_20024006.jpg?v=1794993038&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_1e6e24c823357ada3c44c5a3e91bd350ca4183af4a70771e10f7d765d51733a8_20024006.jpg?v=1794993054&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24006_2_384x245.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24006_2_384x245.jpg",
+      "https://www.gokarli.de/media/image/product/37536/md/carrera-digital-124-auto-ford-mustang-gt3-proton-competition-nr88-spa-2-24006.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024006-ford-mustang-gt3-proton-competition-no88-spa-2024",
-      "https://www.carreraslots.com/slot-car/24006.html"
+      "https://www.carreraslots.com/slot-car/24006.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Ford-Mustang-GT3-Proton-Competition-Nr88-Spa-2-24006"
     ],
     "scale": "1:24",
     "racingNumber": "88",
     "team": "Proton Competition",
     "ean": "4007486240063"
+  },
+  {
+    "model": "Germany, #991 Limited Edition 2020",
+    "article": "20023903",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017045_4.jpg?v=1755099070&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023903-germany-991-limited-edition-2020"
+    ],
+    "scale": "1:24",
+    "racingNumber": "991"
+  },
+  {
+    "model": "Hotrod '34 High Performance",
+    "article": "20023701",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011289_4.jpg?v=1755099093&width=320",
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50011301_4.jpg?v=1755099090&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023701-hotrod-34-high-performance",
+      "https://carrera-toys.com/products/20023701-hotrod-34-supercharged"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Hotrod '41 Classic",
+    "article": "20023703",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007863_4.jpg?v=1755099092&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023703-hotrod-41-classic"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Hotrod \\'34 High Performance Roadster",
+    "article": "20023717",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007915_4.jpg?v=1755099091&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023717-hotrod-34-high-performance-roadster"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Hotrod \\'34 Supercharged Roadster",
+    "article": "20023710",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007887_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023710-hotrod-34-supercharged-roadster"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Hotrod \\'41 High Performance",
+    "article": "20023718",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007919_4.jpg?v=1755099091&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023718-hotrod-41-high-performance"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Hotrod \\'41 Supercharged",
+    "article": "20023711",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007891_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023711-hotrod-41-supercharged"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Lamborghini Huracán GT3 Evo2 \"Abt-Sportsline, No.27\"",
@@ -1000,10 +2678,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_4c348df321bd55657f770140725302fa14e445ef65050ba806130d37cd9c1d64_20023985.jpg?v=1795077785&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_31501c569ce63763820504e90322a5ba3819a10a306f8a117ffeec4618bece02_20023985.jpg?v=1795077792&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_a149229f006760c0180bda7dd265e8ec7c24b8c97418a582cef968e1e26628b4_20023985.jpg?v=1795077803&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_a149229f006760c0180bda7dd265e8ec7c24b8c97418a582cef968e1e26628b4_20023985.jpg?v=1795077803&width=320",
+      "https://www.gokarli.de/media/image/product/34333/md/carrera-digital-124-auto-lamborghini-huracan-gt3-evo2-abt-sportsline-nr27-23985.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023985-lamborghini-huracan-gt3-evo2-abt-sportsline-no-27"
+      "https://carrera-toys.com/products/20023985-lamborghini-huracan-gt3-evo2-abt-sportsline-no-27",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Lamborghini-Huracan-GT3-Evo2-Abt-Sportsline-Nr27-23985"
     ],
     "scale": "1:24",
     "racingNumber": "27",
@@ -1019,11 +2699,13 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_ccada7116bbe55c7bb061fcf16126dd439c066e10b402e1ed559cf242eef46f2_20024019.jpg?v=1794993265&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_9f574999b755ac996da30d73e2afcaa7da19f3c4e225741a2d8b548d657c0c8b_20024019.jpg?v=1794993271&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_7fb10a1fdeac1231dadd29373ec434e8e46704eff4473313dbe6fff8eda90342_20024019.jpg?v=1794993282&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24019_3_384x243.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24019_3_384x243.jpg",
+      "https://www.gokarli.de/media/image/product/37552/md/carrera-digital-124-auto-lamborghini-huracan-gt3-evo2-grt-grasser-racing-nr19-dtm-2025-24019.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024019-lamborghini-huracan-gt3-evo2-grt-grasser-racing-no19-dtm-2025",
-      "https://www.carreraslots.com/slot-car/24019.html"
+      "https://www.carreraslots.com/slot-car/24019.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Lamborghini-Huracan-GT3-Evo2-GRT-Grasser-Racing-Nr19-DTM-2025-24019"
     ],
     "scale": "1:24",
     "racingNumber": "19",
@@ -1038,10 +2720,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_f086f92e3f186823e322251dd67856de4dff5991f85ed842380a1a533a61362b_20023986.jpg?v=1795077827&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_fe55f98e8b5f4f4b0f7a4d59130ef1dddfcbfd16648fac9a8af89aa10e7c47fb_20023986.jpg?v=1795077834&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_4250e34f9716d08fba484108cb96e805366ae68fc5146c587c582744ec42dfbf_20023986.jpg?v=1795077842&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_4250e34f9716d08fba484108cb96e805366ae68fc5146c587c582744ec42dfbf_20023986.jpg?v=1795077842&width=320",
+      "https://www.gokarli.de/media/image/product/34334/md/carrera-digital-124-auto-lamborghini-huracan-gt3-evo2-grt-grasser-racing-nr63-dtm-2024-23986.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023986-lamborghini-huracan-gt3-evo2-grt-grasser-racing-no-63-dtm-2024"
+      "https://carrera-toys.com/products/20023986-lamborghini-huracan-gt3-evo2-grt-grasser-racing-no-63-dtm-2024",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Lamborghini-Huracan-GT3-Evo2-GRT-Grasser-Racing-Nr63-DTM-2024-23986"
     ],
     "scale": "1:24",
     "racingNumber": "63",
@@ -1056,10 +2740,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_0ec912900b8edf35b55982fc6dc32fba7f8b2e354f93567202b758da990bf4bd_20023987.jpg?v=1795077857&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_1004ff3bcd6c6eeb9c57a16c54ed792535d7649392f35b4e3ab358840b97a4ea_20023987.jpg?v=1795077864&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_31f01805c807b50357fc0e26a97e1a87e79febe8bf2621e8903f5e9e9f6854cd_20023987.jpg?v=1795077870&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_31f01805c807b50357fc0e26a97e1a87e79febe8bf2621e8903f5e9e9f6854cd_20023987.jpg?v=1795077870&width=320",
+      "https://www.gokarli.de/media/image/product/34335/md/carrera-digital-124-auto-lamborghini-huracan-gt3-evo2-paul-motorsport-nr71-dtm-2024-23987.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023987-lamborghini-huracan-gt3-evo2-paul-motorsport-no-71-dtm-2024"
+      "https://carrera-toys.com/products/20023987-lamborghini-huracan-gt3-evo2-paul-motorsport-no-71-dtm-2024",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Lamborghini-Huracan-GT3-Evo2-Paul-Motorsport-Nr71-DTM-2024-23987"
     ],
     "scale": "1:24",
     "racingNumber": "71",
@@ -1075,16 +2761,31 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_300fd0fcb72d1c96d9989c89ed9de9fbebe4b4ed242ee95c882d9067cb393019_20024020.jpg?v=1794993306&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_c5dd73af961e13947f5318c5fe5eb29fa2b48c6288494d4d282ceb121a47af02_20024020.jpg?v=1794993313&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_2f078e56e2d60f0f1caae182399d53a73a4096a09fde5f2cd98749d2c8925a2c_20024020.jpg?v=1794993327&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24020_2_384x228.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24020_2_384x228.jpg",
+      "https://www.gokarli.de/media/image/product/37553/md/carrera-digital-124-auto-lamborghini-huracan-gt3-evo2-pfaff-motorsports-nr9-24020.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024020-lamborghini-huracan-gt3-evo2-pfaff-motorsports-no9",
-      "https://www.carreraslots.com/slot-car/24020.html"
+      "https://www.carreraslots.com/slot-car/24020.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Lamborghini-Huracan-GT3-Evo2-Pfaff-Motorsports-Nr9-24020"
     ],
     "scale": "1:24",
     "racingNumber": "9",
     "team": "Pfaff Motorsports",
     "ean": "4007486240209"
+  },
+  {
+    "model": "Lola T70 Mk IIIB Coupe",
+    "article": "20023938",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017730_4.jpg?v=1755099072&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023938-lola-t70-mk-iiib-coupe"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Lola T70 MKIIIb \"Gaisberg 2023\" special model",
@@ -1123,13 +2824,16 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_b28cd59b5b4543ee59ee3ccd9532ca12c4a9fc5345a77f11816f0c9a46253e62_20023973.jpg?v=1795077478&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_7322eb85ed3321ddc209a28aaa5a40c5cbffedf54d4f5c0b2994c50c96a4a691_20023973.jpg?v=1795077485&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_442128250d5d3030ead4ed5d5855f8dc4ae5f3f349506017ad2996d42d44ee85_20023973.jpg?v=1795077492&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_442128250d5d3030ead4ed5d5855f8dc4ae5f3f349506017ad2996d42d44ee85_20023973.jpg?v=1795077492&width=320",
+      "https://www.gokarli.de/media/image/product/31698/md/carrera-digital-124-auto-lola-t70-mkiiib-nr32-23973.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023973-lola-t70-mkiiib-no-32"
+      "https://carrera-toys.com/products/20023973-lola-t70-mkiiib-no-32",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Lola-T70-MKIIIb-Nr32-23973"
     ],
     "scale": "1:24",
-    "racingNumber": "32"
+    "racingNumber": "32",
+    "ean": "4007486239739"
   },
   {
     "model": "Lola T70 MKIIIb \"No.55\", Nürburgring 1.000km 1969",
@@ -1174,6 +2878,32 @@
     "racingNumber": "99"
   },
   {
+    "model": "Maserati 4CL Burnt Copper",
+    "article": "20023765",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012641_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023765-maserati-4cl-burnt-copper"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes Benz SLS AMG GT3 Clubmodell 2015",
+    "article": "20023817",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014525_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023817-mercedes-benz-sls-amg-gt3-clubmodell-2015"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Mercedes C63 AMG DTM \"L.Auer, No.22\"",
     "article": "20023918",
     "manufacturer": "Carrera",
@@ -1187,6 +2917,19 @@
     "scale": "1:24",
     "racingNumber": "22",
     "team": "L.Auer"
+  },
+  {
+    "model": "Mercedes W125 Stromlinie Avus 1937",
+    "article": "20023751",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012205_4.jpg?v=1755099086&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023751-mercedes-w125-stromlinie-avus-1937"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Mercedes-AMG C 63 DTM \"G.Paffett, No.2\"",
@@ -1218,6 +2961,191 @@
     "scale": "1:24"
   },
   {
+    "model": "Mercedes-AMG C 63 DTM Maximilian Götz, No. 84",
+    "article": "20023850",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015597_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023850-mercedes-amg-c-63-dtm-maximilian-gaptz-no-84"
+    ],
+    "scale": "1:24",
+    "racingNumber": "84"
+  },
+  {
+    "model": "Mercedes-AMG C 63 DTM Mercedes-AMG DTM Team HWA - Paul die Resta",
+    "article": "20023852",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015621_4.jpg?v=1755099075&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023852-mercedes-amg-c-63-dtm-mercedes-amg-dtm-team-hwa-paul-die-resta"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-AMG C 63 DTM Paul Di Resta, No.03",
+    "article": "20023845",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015244_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023845-mercedes-amg-c-63-dtm-paul-di-resta-no-03"
+    ],
+    "scale": "1:24",
+    "racingNumber": "03"
+  },
+  {
+    "model": "Mercedes-AMG C 63 DTM Time Twist",
+    "article": "20023887",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016549_4.jpg?v=1755099067&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023887-mercedes-amg-c-63-dtm-time-twist"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-AMG C63 DTM Mercedes-AMG DTM Team HWA - Edoardo Mortara",
+    "article": "20023882",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016525_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023882-mercedes-amg-c63-dtm-mercedes-amg-dtm-team-hwa-edoardo-mortara"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-AMG C63 DTM Mercedes-AMG DTM Team HWA - Pascal Wehrlein",
+    "article": "20023881",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016521_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023881-mercedes-amg-c63-dtm-mercedes-amg-dtm-team-hwa-pascal-wehrlein"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-Benz SLS AMG GT3 Black Falcon",
+    "article": "20023876",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016505_4.jpg?v=1755099071&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023876-mercedes-benz-sls-amg-gt3-black-falcon"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-Benz SLS AMG GT3 Erebus Motorsports",
+    "article": "20023812",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014245_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023812-mercedes-benz-sls-amg-gt3-erebus-motorsports"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-Benz SLS AMG GT3 Erebus Motorsports - Winner Bathurst 2013",
+    "article": "20023795",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014169_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023795-mercedes-benz-sls-amg-gt3-erebus-motorsports-winner-bathurst-2013"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-Benz SLS AMG GT3 Heico Motorsport - VLN 2012",
+    "article": "20023791",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013565_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023791-mercedes-benz-sls-amg-gt3-heico-motorsport-vln-2012"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-Benz SLS AMG GT3 Martini Hankook - Zandvoort",
+    "article": "20023825",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014617_4.jpg?v=1755099079&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023825-mercedes-benz-sls-amg-gt3-martini-hankook-zandvoort"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-Benz SLS AMG GT3 Petronas, No.28",
+    "article": "20023837",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015252_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023837-mercedes-benz-sls-amg-gt3-petronas-no-28"
+    ],
+    "scale": "1:24",
+    "racingNumber": "28"
+  },
+  {
+    "model": "Mercedes-Benz SLS AMG GT3 Ram Racing - Dubai 24h 2015",
+    "article": "20023864",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015665_4.jpg?v=1755099071&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023864-mercedes-benz-sls-amg-gt3-ram-racing-dubai-24h-2015"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Mercedes-Benz SLS AMG GT3 Team Black Falcon - 24h Dubai 2012",
+    "article": "20023790",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013561_4.jpg?v=1755099080&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023790-mercedes-benz-sls-amg-gt3-team-black-falcon-24h-dubai-2012"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Porsche 911 GT3 R \"Absolute Racing, No.25\"  Macao GP 2024",
     "article": "20023998",
     "manufacturer": "Carrera",
@@ -1225,10 +3153,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_9424ed5f0032c05efa32626c207b8b3e765e0c7c19f1e7d3707d8583f4234954_20023998.jpg?v=1795078178&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_c423b1aa7d21be2c1e03c86769db1b9d1f1ff1e47d9754e48413988ab027c412_20023998.jpg?v=1795078185&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_4017305add417f000b3ddf9b8765325b5f133186807d3752c4a5206dbd4d6706_20023998.jpg?v=1795078194&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_4017305add417f000b3ddf9b8765325b5f133186807d3752c4a5206dbd4d6706_20023998.jpg?v=1795078194&width=320",
+      "https://www.gokarli.de/media/image/product/34332/md/carrera-digital-124-auto-porsche-911-gt3-r-absolute-racing-nr25-macao-gp-2024-23998.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023998-porsche-911-gt3-r-absolute-racing-no-25-macao-gp-2024"
+      "https://carrera-toys.com/products/20023998-porsche-911-gt3-r-absolute-racing-no-25-macao-gp-2024",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Porsche-911-GT3-R-Absolute-Racing-Nr25-Macao-GP-2024-23998"
     ],
     "scale": "1:24",
     "racingNumber": "25",
@@ -1243,10 +3173,12 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_91cc3042aa23179487031244449e8ca8f44319a3815bc0307fad81249a0e51c2_20023984.jpg?v=1795077758&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_9050f1daad52bae37e510d6791cff370a526d695634f5fddb67ae4d4bee48a7f_20023984.jpg?v=1795077764&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_8a3f3af82695415c3ffa474b9fb5fc7f6da3800f3232775146ca28e2d10b3fe1_20023984.jpg?v=1795077771&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_8a3f3af82695415c3ffa474b9fb5fc7f6da3800f3232775146ca28e2d10b3fe1_20023984.jpg?v=1795077771&width=320",
+      "https://www.gokarli.de/media/image/product/34331/md/carrera-digital-124-auto-911-gt3-r-lionspeed-gp-nr24-23984.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023984-porsche-911-gt3-r-lionspeed-gp-no-24"
+      "https://carrera-toys.com/products/20023984-porsche-911-gt3-r-lionspeed-gp-no-24",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-911-GT3-R-Lionspeed-GP-Nr24-23984"
     ],
     "scale": "1:24",
     "racingNumber": "24",
@@ -1262,11 +3194,13 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_5a3a911022b86d3d370c5d3493a1e13746a987457f8b505d6faee0c7f95a2680_20024021.jpg?v=1794993353&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_b5c6dd3fb9bd234de73e443089d5b8ea55c08983d0727a20b89e784bc1258030_20024021.jpg?v=1794993362&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3c7879422460a2d77e63570b77a8a4d32ae093c65adc3d57ed1315f1acf38540_20024021.jpg?v=1794993371&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24021_2_384x234.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24021_2_384x234.jpg",
+      "https://www.gokarli.de/media/image/product/37554/md/carrera-digital-124-auto-porsche-911-gt3-r-phantom-global-racing-nr23-suzuka-2025-24021.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024021-porsche-911-gt3-r-phantom-global-racing-no23",
-      "https://www.carreraslots.com/slot-car/24021.html"
+      "https://www.carreraslots.com/slot-car/24021.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Porsche-911-GT3-R-Phantom-Global-Racing-Nr23-Suzuka-2025-24021"
     ],
     "scale": "1:24",
     "racingNumber": "23",
@@ -1282,16 +3216,175 @@
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_02f5b112c6ebe86ea1cdc60f2157324c7f506791ab9345296c5e866cccfa11e4_20024008.jpg?v=1794564200&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_79af5513ef865651ab85ca4980854c8e733c22932d17c91b2e4329d42e38bbea_20024008.jpg?v=1794993095&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_5c05e91349b098fdf82c0bff0f2aad94f789076f607bb06168d4e4f7e6946ef5_20024008.jpg?v=1794993111&width=320",
-      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24008_2_384x223.jpg"
+      "https://www.carreraslots.com/Merchant5/graphics/00000001/4/24008_2_384x223.jpg",
+      "https://www.gokarli.de/media/image/product/37538/md/carrera-digital-124-auto-porsche-911-gt3-r-wright-motorsports-nr24-24008.jpg"
     ],
     "sources": [
       "https://carrera-toys.com/products/20024008-porsche-911-gt3-r-wright-motorsports-no24",
-      "https://www.carreraslots.com/slot-car/24008.html"
+      "https://www.carreraslots.com/slot-car/24008.html",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Porsche-911-GT3-R-Wright-Motorsports-Nr24-24008"
     ],
     "scale": "1:24",
     "racingNumber": "24",
     "team": "Wright Motorsports",
     "ean": "4007486240087"
+  },
+  {
+    "article": "20024024",
+    "model": "Porsche 911 GT3 R 75 Jahre Porsche Motorsport Limited Edition 2026",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "ean": "4007486240247",
+    "photos": [
+      "https://www.gokarli.de/media/image/product/39101/md/carrera-digital-124-auto-porsche-911-gt3-r-75-jahre-porsche-motorsport-limited-edition-2026-24024.jpg"
+    ],
+    "sources": [
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Porsche-911-GT3-R-75-Jahre-Porsche-Motorsport-Limited-Edition-2026-24024"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Blackswan Racing - Test 2010",
+    "article": "20023758",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012272_4.jpg?v=1755099085&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023758-porsche-911-gt3-rsr-blackswan-racing-test-2010"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR BMS Scuderia Italia 2010",
+    "article": "20023770",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013173_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023770-porsche-911-gt3-rsr-bms-scuderia-italia-2010"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Clubmodell 2019",
+    "article": "20023888",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016569_4.jpg?v=1755099068&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023888-porsche-911-gt3-rsr-clubmodell-2019"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Felbermayr Proton 2009",
+    "article": "20023743",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012173_4.jpg?v=1755099088&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023743-porsche-911-gt3-rsr-felbermayr-proton-2009"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Flying Lizard 2009",
+    "article": "20023742",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012209_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023742-porsche-911-gt3-rsr-flying-lizard-2009"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Gulf Racing - Silverstone 4h 2014",
+    "article": "20023810",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014237_4.jpg?v=1755099077&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023810-porsche-911-gt3-rsr-gulf-racing-silverstone-4h-2014"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Haribo Racing",
+    "article": "20023809",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014233_4.jpg?v=1755099075&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023809-porsche-911-gt3-rsr-haribo-racing"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR IMSA Performance Matmut",
+    "article": "20023863",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015661_4.jpg?v=1755099071&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023863-porsche-911-gt3-rsr-imsa-performance-matmut"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Manthey Racing - 24h Nürburgring 2011",
+    "article": "20023794",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014165_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023794-porsche-911-gt3-rsr-manthey-racing-24h-na1-4rburgring-2011"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Team Falken",
+    "article": "20023759",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012276_4.jpg?v=1755099086&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023759-porsche-911-gt3-rsr-team-falken"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 GT3 RSR Team Mamerow - STT 2015",
+    "article": "20023827",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014549_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023827-porsche-911-gt3-rsr-team-mamerow-stt-2015"
+    ],
+    "scale": "1:24"
   },
   {
     "model": "Porsche 911 RSR \"Carrera, No.93\"",
@@ -1300,14 +3393,17 @@
     "series": "DIGITAL 124",
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_bf55108743909c65d525bbb7be6a5831a451656d4301ba489e4e0123387ef37b_20023949.png?v=1795077079&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_19cf7cb90c0fbf5c5e539c0fdd7565ac57e58999f15a938e79068432f373b7b1_20023949.jpg?v=1795077084&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_19cf7cb90c0fbf5c5e539c0fdd7565ac57e58999f15a938e79068432f373b7b1_20023949.jpg?v=1795077084&width=320",
+      "https://www.gokarli.de/media/image/product/28611/md/carrera-digital-124-auto-porsche-911-rsr-carrera-nr-93-23949.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023949-porsche-911-rsr-carrera-no-93"
+      "https://carrera-toys.com/products/20023949-porsche-911-rsr-carrera-no-93",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Porsche-911-RSR-Carrera-Nr-93-23949"
     ],
     "scale": "1:24",
     "racingNumber": "93",
-    "team": "Carrera"
+    "team": "Carrera",
+    "ean": "4007486239494"
   },
   {
     "model": "Porsche 911 RSR \"Ebimotors, No.80\"",
@@ -1317,14 +3413,17 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_3208f604b9769442ad47d549ddad934c43cded68887701fcae3b7962bffcac1a_20023971.jpg?v=1795077418&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_d463027e0ab45acef93259effc044c7adefaaed2644ac29a19c0a20f2728e51d_20023971.jpg?v=1795077425&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_a95ce6e6f7dfc7b04d8eb87bddffc3ef493d0c4778ed313e9c5e561ec0d58e83_20023971.jpg?v=1795077433&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_a95ce6e6f7dfc7b04d8eb87bddffc3ef493d0c4778ed313e9c5e561ec0d58e83_20023971.jpg?v=1795077433&width=320",
+      "https://www.gokarli.de/media/image/product/31696/md/carrera-digital-124-auto-porsche-911-rsr-ebimotors-nr80-23971.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023971-porsche-911-rsr-ebimotors-no-80"
+      "https://carrera-toys.com/products/20023971-porsche-911-rsr-ebimotors-no-80",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Porsche-911-RSR-Ebimotors-Nr80-23971"
     ],
     "scale": "1:24",
     "racingNumber": "80",
-    "team": "Ebimotors"
+    "team": "Ebimotors",
+    "ean": "4007486239715"
   },
   {
     "model": "Porsche 911 RSR \"Project 1, #57\"",
@@ -1373,6 +3472,84 @@
     "team": "Proton Competition"
   },
   {
+    "model": "Porsche 911 RSR (991)",
+    "article": "20023890",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016573_4.jpg?v=1755099072&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023890-porsche-911-rsr-991"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 RSR (991)",
+    "article": "20023891",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016577_4.jpg?v=1755099068&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023891-porsche-911-rsr-991"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 RSR (991) Adventskalender Bausatz",
+    "article": "20023923",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017133_4.jpg?v=1755099066&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023923-porsche-911-rsr-991-adventskalender-bausatz"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 RSR (991) Pink Pig Design",
+    "article": "20023886",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016541_4.jpg?v=1755099070&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023886-porsche-911-rsr-991-pink-pig-design"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 911 RSR (991) Safety Car",
+    "article": "20023924",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017669_4.jpg?v=1755099070&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023924-porsche-911-rsr-991-safety-car"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917 K Martini & Rossi Racing Team",
+    "article": "20023797",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014177_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023797-porsche-917-k-martini-rossi-racing-team"
+    ],
+    "scale": "1:24"
+  },
+  {
     "model": "Porsche 917 KH \"Legends Grand Prix\" Sondermodell 2025",
     "article": "20024004",
     "manufacturer": "Carrera",
@@ -1403,6 +3580,152 @@
     "ean": "4007486240230"
   },
   {
+    "model": "Porsche 917K Gaisbergrennen 2013",
+    "article": "20023787",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013569_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023787-porsche-917k-gaisbergrennen-2013"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917K Gaisbergrennen 2016",
+    "article": "20023834",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014901_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023834-porsche-917k-gaisbergrennen-2016"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917K Gesipa Racing Team - 1000km Nürburgring 1970",
+    "article": "20023780",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013521_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023780-porsche-917k-gesipa-racing-team-1000km-na1-4rburgring-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917K Gulf - Daytona 1970",
+    "article": "20023777",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013201_4.jpg?v=1755099083&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023777-porsche-917k-gulf-daytona-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917K Gulf - Watkins Glen Test 1970",
+    "article": "20023857",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015637_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023857-porsche-917k-gulf-watkins-glen-test-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917K Martini International - Watkins Glen 6h 1970",
+    "article": "20023807",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014225_4.jpg?v=1755099078&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023807-porsche-917k-martini-international-watkins-glen-6h-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917K Martini Racing Team No.2",
+    "article": "20023806",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014217_4.jpg?v=1755099081&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023806-porsche-917k-martini-racing-team-no-2"
+    ],
+    "scale": "1:24",
+    "racingNumber": "2"
+  },
+  {
+    "model": "Porsche 917K Porsche Salzburg - Sebring 1970",
+    "article": "20023823",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014609_4.jpg?v=1755099074&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023823-porsche-917k-porsche-salzburg-sebring-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917K Porsche Salzburg 1970",
+    "article": "20023776",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013197_4.jpg?v=1755099082&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023776-porsche-917k-porsche-salzburg-1970"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche 917K Shortback - Flashback, No.50",
+    "article": "20023786",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50013981_4.jpg?v=1755099084&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023786-porsche-917k-shortback-flashback-no-50"
+    ],
+    "scale": "1:24",
+    "racingNumber": "50"
+  },
+  {
+    "model": "Porsche 917K Team Auto Usdau, No.10",
+    "article": "20023843",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015236_4.jpg?v=1755099073&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023843-porsche-917k-team-auto-usdau-no-10"
+    ],
+    "scale": "1:24",
+    "racingNumber": "10"
+  },
+  {
     "model": "Porsche 917KH \"J.W.Automotive Engineering, No.1\", Daytona 24h 1970",
     "article": "20023937",
     "manufacturer": "Carrera",
@@ -1426,12 +3749,172 @@
     "photos": [
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_5e719fa08e34a52647bb57079b56a7a61872ade05170e1664749c2831f4dda4e_20023975.jpg?v=1795077539&width=320",
       "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_fca51c0c2d6de0e693e8de0edceccd807884e61fd594f9ac95992614ae1f7fbf_20023975.jpg?v=1795077545&width=320",
-      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_f56f4138fb010dddff21455f05c016679c03e44bf5e04cf1ca0304409d452fc8_20023975.jpg?v=1795077551&width=320"
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/cpi_f56f4138fb010dddff21455f05c016679c03e44bf5e04cf1ca0304409d452fc8_20023975.jpg?v=1795077551&width=320",
+      "https://www.gokarli.de/media/image/product/31700/md/carrera-digital-124-auto-porsche-917k-nr43-spa-1000km-1970-23975.jpg"
     ],
     "sources": [
-      "https://carrera-toys.com/products/20023975-porsche-917kh-no-43-spa-1000km-1971"
+      "https://carrera-toys.com/products/20023975-porsche-917kh-no-43-spa-1000km-1971",
+      "https://www.gokarli.de/Carrera-Digital-124-Auto-Porsche-917K-Nr43-Spa-1000km-1970-23975"
     ],
     "scale": "1:24",
-    "racingNumber": "43"
+    "racingNumber": "43",
+    "ean": "4007486239753"
+  },
+  {
+    "model": "Porsche Carrera 6 Clubmodell 2021",
+    "article": "20023925",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50017673_4.jpg?v=1755099069&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023925-porsche-carrera-6-clubmodell-2021"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche Carrera 6 Gaisbergrennen 2008",
+    "article": "20023722",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007939_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023722-porsche-carrera-6-gaisbergrennen-2008"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche Carrera 6 Gaisbergrennen 2015",
+    "article": "20023816",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014505_4.jpg?v=1755099077&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023816-porsche-carrera-6-gaisbergrennen-2015"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche Carrera 6 Limited Edition 2014",
+    "article": "20023801",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014221_4.jpg?v=1755099083&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023801-porsche-carrera-6-limited-edition-2014"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche Carrera 6 Sebring 12h 1967",
+    "article": "20023813",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50014249_4.jpg?v=1755099075&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023813-porsche-carrera-6-sebring-12h-1967"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche Carrera 6 Sebring 1966",
+    "article": "20023723",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007935_4.jpg?v=1755099087&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023723-porsche-carrera-6-sebring-1966"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche Carrera 6 TV",
+    "article": "20023874",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50016497_4.jpg?v=1755099070&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023874-porsche-carrera-6-tv"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche Carrera GT3 RSR Jubiläumsmodell 10 Jahre Carrera Club",
+    "article": "20023768",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50012685_4.jpg?v=1755099080&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023768-porsche-carrera-gt3-rsr-jubila-umsmodell-10-jahre-carrera-club"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche GT3 RSR Lechner Racing",
+    "article": "20023853",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015609_4.jpg?v=1755099077&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023853-porsche-gt3-rsr-lechner-racing"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche GT3 RSR Proton Competition, No. 77",
+    "article": "20023835",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50015264_4.jpg?v=1755099077&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023835-porsche-gt3-rsr-proton-competition-no-77"
+    ],
+    "scale": "1:24",
+    "racingNumber": "77"
+  },
+  {
+    "model": "Porsche RS Spyder ALMS 2006",
+    "article": "20023705",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007871_4.jpg?v=1755099089&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023705-porsche-rs-spyder-alms-2006"
+    ],
+    "scale": "1:24"
+  },
+  {
+    "model": "Porsche RS Spyder ALMS 2006",
+    "article": "20023706",
+    "manufacturer": "Carrera",
+    "series": "DIGITAL 124",
+    "photos": [
+      "https://cdn.shopify.com/s/files/1/0944/1037/5507/files/50007875_4.jpg?v=1755099092&width=320"
+    ],
+    "sources": [
+      "https://carrera-toys.com/products/20023706-porsche-rs-spyder-alms-2006"
+    ],
+    "scale": "1:24"
   }
 ]

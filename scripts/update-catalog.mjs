@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { writeCatalog } from './write-catalog.mjs';
 import { setTimeout as wait } from 'node:timers/promises';
-import { catalog, mergeProducts } from '../src/app/tuning/catalog.ts';
+import { catalog, catalogIncludingArchive, mergeProducts } from '../src/app/tuning/catalog.ts';
 
 const historical = [{
   article: '20030995', ean: '4007486309951', manufacturer: 'Carrera', series: 'DIGITAL 132',
@@ -46,6 +46,62 @@ async function dealer(scale) {
   return cars;
 }
 
+async function gokarli(scale) {
+  const origin = 'https://www.gokarli.de';
+  const category = scale == '124' ? 'Carrera-Digital-124-Fahrzeuge-Autos' : 'Autos-132-Fahrzeuge-Carrera-Digital-132';
+  const articlePattern = scale == '124' ? /^(?:23|24)\d{3}$/ : /^(?:30|31|32)\d{3}$/;
+  const titlePattern = new RegExp(`^Carrera Digital ${scale} Auto\\s+(.+?)\\s+(\\d{5})$`, 'i');
+  const cars = [];
+  const seen = new Set();
+  for (let url = `${origin}/${category}`; url;) {
+    if (seen.has(url) || !new RegExp(`^/${category}(?:_s\\d+)?$`).test(new URL(url).pathname) ||
+        new URL(url).origin != origin) {
+      throw new Error(`Unexpected GOKarli pagination: ${url}`);
+    }
+    seen.add(url);
+    await wait(500);
+    const response = await fetch(url, {signal: AbortSignal.timeout(20000)});
+    if (!response.ok) {
+      throw new Error(`GOKarli ${url}: ${response.status}`);
+    }
+    const html = await response.text();
+    const cards = html.split(/<div class="col product-wrapper [^"]+"[^>]*itemtype="https:\/\/schema\.org\/Product">/).slice(1);
+    if (!cards.length) {
+      throw new Error(`No product cards at ${url}`);
+    }
+    for (const card of cards) {
+      const listing = card.match(/class="productbox-title" itemprop="name" data-href="([^"]+)">\s*<a[^>]*>\s*([^<]+)/);
+      const match = listing?.[2].trim().replace(/\s+/g, ' ').match(titlePattern);
+      if (!match) {
+        continue;
+      }
+      const [, title, sku] = match;
+      if (!articlePattern.test(sku) || !listing[1].startsWith(`${origin}/`) || !listing[1].endsWith(`-${sku}`)) {
+        console.warn('Skipping unconfirmed GOKarli vehicle:', title, sku);
+        continue;
+      }
+      const model = title.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replace(/&#(\d+);/g,
+        (_, code) => String.fromCodePoint(Number(code)));
+      const image = card.match(/<meta itemprop="image" content="([^"]+)"/)?.[1];
+      const ean = card.match(/<meta itemprop="gtin13" content="(\d{13})"/)?.[1];
+      cars.push({article: sku, model, manufacturer: 'Carrera', series: 'DIGITAL ' + scale,
+        ean: ean?.startsWith('4007486' + sku) && validEan(ean) ? ean : undefined,
+        photos: image?.startsWith(`${origin}/media/image/product/`) ? [image] : [],
+        sources: [listing[1]]});
+    }
+    url = html.match(/<link rel="next" href="([^"]+)"/)?.[1];
+  }
+  if (!cars.length) {
+    throw new Error(`No DIGITAL ${scale} cars found at GOKarli`);
+  }
+  console.log(`GOKarli DIGITAL ${scale}: ${cars.length} confirmed listings across ${seen.size} pages`);
+  return cars;
+}
+
+function validEan(ean) {
+  return /^\d{13}$/.test(ean) && [...ean].reduce((sum, n, i) => sum + Number(n) * (i % 2 ? 3 : 1), 0) % 10 == 0;
+}
+
 async function addBarcode(product) {
   const source = product.sources?.find(url => url.startsWith('https://carrera-toys.com/products/'));
   if (!source || product.ean) {
@@ -62,13 +118,15 @@ async function addBarcode(product) {
   }
   const {variants} = await response.json();
   const ean = variants.find(v => v.sku == product.article)?.barcode;
-  if (/^\d{13}$/.test(ean) && [...ean].reduce((sum, n, i) => sum + Number(n) * (i % 2 ? 3 : 1), 0) % 10 == 0) {
+  if (validEan(ean)) {
     product.ean = ean;
   } else {
     console.warn('No valid EAN for', product.article);
   }
 }
 
+console.log('Loading the Carrera product feed including archived cars');
+const official = await catalogIncludingArchive();
 for (const scale of ['124', '132']) {
   console.log(`Loading Carrera ${scale} listings`);
   const url = new URL(`../src/assets/digital-${scale}.json`, import.meta.url);
@@ -87,7 +145,7 @@ for (const scale of ['124', '132']) {
   }
   const included = p => p.series == 'DIGITAL ' + scale || (scale == '132' && p.series == 'EVOLUTION');
   const products = mergeProducts([...live, ...previous.filter(included), ...historical.filter(included),
-    ...await dealer(scale)]);
+    ...official.filter(included), ...await dealer(scale), ...await gokarli(scale)]);
   if (!process.argv.includes('--skip-barcodes')) {
     const missing = products.filter(p => !p.ean && p.sources?.some(s => s.startsWith('https://carrera-toys.com/products/')));
     for (const [index, product] of missing.entries()) {

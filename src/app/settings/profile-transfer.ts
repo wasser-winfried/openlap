@@ -21,8 +21,8 @@ const level = z.int().min(0).max(15);
 const values = z.strictObject({speed: level.nullable(), brake: level.nullable(), fuel: level.nullable()})
   .transform(({speed, brake, fuel}) => ({speed, brake, fuel}));
 const text = z.string().optional();
-const photo = z.url({protocol: /^https$/, hostname: /^(cdn\.shopify\.com|www\.carreraslots\.com|www\.slotcar-union\.com|www\.slot\.it|nsrslot\.com|d63oxfkn1m8sf\.cloudfront\.net)$/});
-const source = z.url({protocol: /^https$/, hostname: /^(carrera-toys\.com|www\.carreraslots\.com|www\.slotcar-union\.com|www\.slot\.it|slotcarcorner\.com|nsrslot\.com|uk\.scalextric\.com)$/});
+const photo = z.url({protocol: /^https$/, hostname: /^(cdn\.shopify\.com|www\.carreraslots\.com|www\.slotcar-union\.com|www\.slot\.it|nsrslot\.com|d63oxfkn1m8sf\.cloudfront\.net|slot32\.de|www\.gokarli\.de)$/});
+const source = z.url({protocol: /^https$/, hostname: /^(carrera-toys\.com|www\.carreraslots\.com|www\.slotcar-union\.com|www\.slot\.it|slotcarcorner\.com|nsrslot\.com|uk\.scalextric\.com|slot32\.de|www\.gokarli\.de)$/});
 export const vehicle = z.strictObject({
   code: z.string().trim().toUpperCase().max(vehicleCodeLength).optional(),
   name, values, image: z.union([image, photo]).optional(), photos: z.array(photo).optional(),

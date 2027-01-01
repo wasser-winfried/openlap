@@ -53,7 +53,7 @@ export const stores = [
   {name: 'Slot.it', search: 'https://www.slot.it/?s='}
 ];
 
-const numberPattern = /(?:#|\bno\.?\s*)(\d+)\b/gi;
+const numberPattern = /(?:#|\b(?:no|nr)\.?\s*)(\d+)\b/gi;
 
 export function requestedNumber(query: string) {
   return query.matchAll(numberPattern).next().value?.[1];
@@ -156,12 +156,27 @@ export async function loadVehicleCatalog(logger: LoggingService) {
 export async function catalog(scale: '132' | '124' | 'evolution'): Promise<Product[]> {
   const collection = scale == 'evolution' ? scale : `digital-${scale}`;
   const series = collection.toUpperCase().replace('-', ' ');
+  return carListings(await catalogListings(`${collection}-cars`), series);
+}
+
+export async function catalogIncludingArchive(): Promise<Product[]> {
+  const listings = await catalogListings('all');
+  return ['DIGITAL 124', 'DIGITAL 132', 'EVOLUTION'].flatMap(series => {
+    const cars = carListings(listings, series);
+    if (!cars.length) {
+      throw new Error(`No ${series} cars in the Carrera product feed`);
+    }
+    return cars;
+  });
+}
+
+async function catalogListings(collection: string) {
   const products: Listing[] = [];
   for (let page = 1; ; page++) {
-    const response = await fetch(`https://carrera-toys.com/collections/${collection}-cars/products.json?limit=250&page=${page}`,
+    const response = await fetch(`https://carrera-toys.com/collections/${collection}/products.json?limit=250&page=${page}`,
       {credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000)});
     if (!response.ok) {
-      throw new Error(`Carrera catalog: ${response.status}`);
+      throw new Error(`Carrera catalog ${collection}, page ${page}: ${response.status}`);
     }
     const batch: {products: Listing[]} = await response.json();
     products.push(...batch.products);
@@ -169,6 +184,10 @@ export async function catalog(scale: '132' | '124' | 'evolution'): Promise<Produ
       break;
     }
   }
+  return products;
+}
+
+function carListings(products: Listing[], series: string): Product[] {
   return products.filter(p => p.tags.includes('Autos') && p.tags.includes(series))
     .flatMap(p => {
       const photos = p.images.flatMap(({src}) => {
