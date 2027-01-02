@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { AppSettings, defaultTuning, Tuning, TuningSettings, Vehicle } from '../app-settings';
 import { GarageService, I18nAlertService, I18nToastService, LoggingService, TracksService } from '../services';
 import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
-import { carImage } from './car-image';
+import { carImage, localProfileImage } from './car-image';
 import { fromCU, toCU } from './controller-tuning';
 import { loadVehicleCatalog, matchingDetails, Product, requestedNumber, searchProducts } from './catalog';
 import { vehicleHistory } from './vehicle-history';
@@ -290,24 +290,26 @@ export class GaragePage {
   }
 
   private async catalogImage(photos: string[]) {
+    let online: string;
     for (const url of photos) {
+      const local = await localProfileImage(url, this.logger);
+      if (local) {
+        return local;
+      }
+      if (online) {
+        continue;
+      }
       try {
-        if (!url.startsWith('https://cdn.shopify.com/')) {
-          // Retailers allow display but not cross-origin canvas access.
-          const image = new Image();
-          image.referrerPolicy = 'no-referrer';
-          image.src = url;
-          await image.decode();
-          return url;
-        }
-        const response = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer',
-          signal: AbortSignal.timeout(15000)});
-        if (!response.ok) {
-          throw new Error(`Car image: ${response.status}`);
-        }
-        return await carImage(await response.blob());
+        const image = new Image();
+        image.referrerPolicy = 'no-referrer';
+        image.src = url;
+        await image.decode();
+        online = url;
       } catch (error) {
         this.logger.warn('Catalog image unavailable', this.sourceName(url), error);
+      }
+      if (online) {
+        return online;
       }
     }
     throw new Error('No usable catalog image');

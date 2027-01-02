@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { AppSettings, defaultPresets } from '../app-settings';
 import { AppService, I18nToastService, LoggingService, TracksService } from '../services';
 import { canonical } from '../shared/canonical';
-import { describeProfile } from '../tuning/car-image';
+import { describeProfile, localTrackImages, localVehicleImages } from '../tuning/car-image';
 import type { ProfileData, previewProfiles } from './profile-transfer';
 
 @Component({
@@ -162,7 +162,14 @@ export class ProfileTransferPage {
       if (canonical(await this.snapshot()) != canonical(this.before)) {
         throw new Error('Profiles changed during preview');
       }
-      const {drivers, vehicles, tuning, tracks} = this.preview.commit();
+      const {drivers, vehicles: incomingVehicles, tuning, tracks: incomingTracks} = this.preview.commit();
+      const [vehicles, tracks] = await Promise.all([
+        localVehicleImages(incomingVehicles, this.before.vehicles, this.logger),
+        localTrackImages(incomingTracks, this.before.tracks, this.logger)
+      ]);
+      if (canonical(await this.snapshot()) != canonical(this.before)) {
+        throw new Error('Profiles changed during image download');
+      }
       const currentTracks = await firstValueFrom(this.tracks.tracks);
       const driversChanged = canonical(drivers) != canonical(this.before.drivers);
       const tuningChanged = canonical(tuning) != canonical(this.before.tuning);

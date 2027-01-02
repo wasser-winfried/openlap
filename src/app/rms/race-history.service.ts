@@ -7,7 +7,9 @@ import { RaceOptions, TuningSettings } from '../app-settings';
 import { vehicleCodes } from '../vehicle-codes';
 import { legacyVehicleCodes, linkVehicles } from '../vehicle-references';
 import { SettingsService } from '../services/settings.service';
+import { LoggingService } from '../services/logging.service';
 import { canonical } from '../shared/canonical';
+import { localTrackImages, localVehicleImages } from '../tuning/car-image';
 import { applyChampionshipPenalty, Championship, defaultPoints, EventSetup, RaceTemplate } from './championship';
 import type { ProfileState } from './championship-profiles';
 import { nextEventSetup, rotationSize } from './rotation';
@@ -37,7 +39,7 @@ export interface RaceRecord {
 
 @Injectable({ providedIn: 'root' })
 export class RaceHistoryService {
-  constructor(private settings: SettingsService) {}
+  constructor(private settings: SettingsService, private logger: LoggingService) {}
 
   private database = this.open();
   private changed = new Subject<void>();
@@ -173,6 +175,17 @@ export class RaceHistoryService {
 
   async importChampionship(before: Championship[], records: RaceRecord[], after: Championship[], writes: RaceRecord[],
       profiles?: {before: ProfileState, after: ProfileState}, aliases?: Map<string, string>) {
+    if (profiles) {
+      const {tuning, tracks} = profiles.after;
+      const [cars, circuits] = await Promise.all([
+        tuning && localVehicleImages(tuning.profiles, profiles.before.tuning?.profiles ?? [], this.logger),
+        tracks && localTrackImages(tracks.list, profiles.before.tracks?.list ?? [], this.logger)
+      ]);
+      profiles = {before: profiles.before, after: {...profiles.after,
+        ...(cars ? {tuning: {...tuning, profiles: cars}} : {}),
+        ...(circuits ? {tracks: {...tracks, list: circuits}} : {})
+      }};
+    }
     await this.write(async db => {
       const previous = new Map(records.map(record => [record.id, record]));
       if (JSON.stringify(await db.get(CHAMPIONSHIPS) ?? []) != JSON.stringify(before)) {

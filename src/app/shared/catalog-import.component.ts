@@ -5,7 +5,7 @@ import { LoggingService } from '../services/logging.service';
 import { loadVehicleCatalog } from '../tuning/catalog';
 import type { CarMatch, CatalogImport } from '../tuning/catalog-import';
 import { vehicleOption } from '../vehicle-codes';
-import { pickVehicle } from './vehicle-picker.component';
+import { pickVehicle } from './list-picker.component';
 
 @Component({
   selector: 'catalog-import',
