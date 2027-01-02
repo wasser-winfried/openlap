@@ -58,7 +58,7 @@ const archive = z.strictObject({
   format: z.literal('openlap-profiles'), version: z.literal(1), exportedAt: z.iso.datetime(),
   vehicles: z.array(vehicle).refine(unique).optional(),
   tracks: z.array(circuit).optional(),
-  drivers: z.strictObject({names: z.array(name), controllers: z.array(driver).length(8),
+  drivers: z.strictObject({names: z.array(name), controllers: z.array(driver).length(8).optional(),
     profiles: z.array(profile).optional()}).optional(),
   tuning: z.strictObject({
     defaults: values.optional(),
@@ -74,7 +74,38 @@ export interface ProfileData {
   tuning: Omit<TuningSettings, 'profiles'>;
 }
 
-export function profileFile(data: Partial<ProfileData>) {
+export type ProfileExportData = Omit<Partial<ProfileData>, 'drivers'> & {
+  drivers?: Omit<ProfileData['drivers'], 'controllers'> & {controllers?: Driver[]};
+};
+
+export function selectProfiles(data: ProfileData, section: 'tracks' | 'vehicles' | 'drivers', ids: string[]):
+    {entry?: {name: string, code?: string}, data: ProfileExportData} {
+  const selected = new Set(ids);
+  function entries<T>(items: T[], key: (item: T) => string) {
+    const result = items.filter(item => selected.has(key(item)));
+    if (!result.length || result.length != selected.size) {
+      throw new Error('Selected profiles no longer exist or selection is empty');
+    }
+    return result;
+  }
+  switch (section) {
+  case 'tracks': {
+    const tracks = entries(data.tracks, track => track.id);
+    return {entry: tracks.length == 1 ? tracks[0] : undefined, data: {tracks}};
+  }
+  case 'vehicles': {
+    const vehicles = entries(data.vehicles, car => car.code);
+    return {entry: vehicles.length == 1 ? vehicles[0] : undefined, data: {vehicles}};
+  }
+  case 'drivers': {
+    const profiles = entries(data.drivers.profiles, driver => driver.id);
+    return {entry: profiles.length == 1 ? profiles[0] : undefined,
+      data: {drivers: {names: profiles.map(driver => driver.name), profiles}}};
+  }
+  }
+}
+
+export function profileFile(data: ProfileExportData) {
   const {retiredCodes, legacyVehicles, ...tuning} = data.tuning ?? {};
   const file = archive.parse({format: 'openlap-profiles', version: 1, exportedAt: new Date().toISOString(), ...data,
     tuning: data.tuning && tuning});
@@ -197,7 +228,7 @@ export function previewProfiles(text: string, before: ProfileData, sections: (ke
       }
     }
     drivers.names = [...names];
-    file.drivers.controllers.forEach((row, i) => {
+    file.drivers.controllers?.forEach((row, i) => {
       compare('Driver', '#' + (i + 1), drivers.controllers[i], row, () => drivers.controllers[i] = row);
     });
   }

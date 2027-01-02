@@ -1,6 +1,6 @@
 import { newId } from '../rms/championship';
 import { DriverDirectory } from '../driver-directory';
-import type { ProfileData } from './profile-transfer';
+import type { ProfileData, ProfileExportData } from './profile-transfer';
 import { matchVehicle } from '../vehicle-codes';
 
 const carFields = ['manufacturer', 'model', 'article', 'series', 'scale', 'racingNumber', 'team', 'ean', 'decoder'] as const;
@@ -12,7 +12,7 @@ function escapeCell(value: string) {
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
-export function profileCsv(data: Partial<ProfileData>) {
+export function profileCsv(data: ProfileExportData) {
   const header = data.vehicles?.some(car => Object.keys(car.trackTuning ?? {}).length) ?
     [...columns, 'trackTuning'] : columns;
   const lines = [header.join(';')];
@@ -26,7 +26,7 @@ export function profileCsv(data: Partial<ProfileData>) {
     }
     for (const name of data.drivers.names) {
       if (!directory.find(name)) {
-        const controller = data.drivers.controllers.slice(0, 6).find(d => d.name?.trim() == name);
+        const controller = data.drivers.controllers?.slice(0, 6).find(d => d.name?.trim() == name);
         add({type: 'driver', name, code: controller?.code, color: controller?.color});
       }
     }

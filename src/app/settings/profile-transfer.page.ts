@@ -22,6 +22,9 @@ export class ProfileTransferPage {
   ] as const).filter(section => !this.section || section.key == this.section);
   selected = {vehicles: !this.section || this.section == 'vehicles', drivers: !this.section || this.section == 'drivers',
     tracks: !this.section || this.section == 'tracks', tuning: !this.section};
+  entries: {id: string, name: string, code?: string}[] = [];
+  allEntries = true;
+  entryIds: string[] = [];
   busy = false;
   preview: ReturnType<typeof previewProfiles>;
   private before: ProfileData;
@@ -32,6 +35,43 @@ export class ProfileTransferPage {
 
   get keys() {
     return this.sections.map(s => s.key).filter(key => this.selected[key]);
+  }
+
+  get canExport() {
+    return !this.busy && this.keys.length > 0 && (!this.section || this.allEntries || this.entryIds.length > 0);
+  }
+
+  setEntries(entries: {id: string}[]) {
+    this.entryIds = entries.map(entry => entry.id);
+  }
+
+  async ionViewWillEnter() {
+    if (!this.section) {
+      return;
+    }
+    this.allEntries = true;
+    this.entryIds = [];
+    this.entries = [];
+    this.busy = true;
+    try {
+      switch (this.section) {
+      case 'tracks':
+        this.entries = (await firstValueFrom(this.tracks.tracks)).list;
+        break;
+      case 'vehicles':
+        this.entries = (await firstValueFrom(this.settings.getTuning())).profiles
+          .map(({name, code}) => ({id: code, name, code}));
+        break;
+      case 'drivers':
+        this.entries = (await firstValueFrom(this.settings.getDirectory())).profiles;
+        break;
+      }
+    } catch (error) {
+      this.logger.error('Loading export options', error);
+      await this.toast.showLongCenter('Could not load profiles');
+    } finally {
+      this.busy = false;
+    }
   }
 
   private async snapshot(): Promise<ProfileData> {
@@ -53,13 +93,17 @@ export class ProfileTransferPage {
   async exportProfiles(format: 'json' | 'csv' = 'json') {
     this.busy = true;
     try {
-      const {profileFile} = await import('./profile-transfer');
+      const {profileFile, selectProfiles} = await import('./profile-transfer');
       const data = await this.snapshot();
-      const selected = Object.fromEntries(this.keys.map(key => [key, data[key]]));
+      const selection = this.section && !this.allEntries ? selectProfiles(data, this.section, this.entryIds) : undefined;
+      const selected = selection?.data ?? Object.fromEntries(this.keys.map(key => [key, data[key]]));
       const date = new Date().toISOString().replace(/[:.]/g, '-');
       const file = format == 'csv' ? (await import('./profile-csv')).profileCsv(selected) : profileFile(selected);
       const name = this.section == 'vehicles' ? 'garage' : this.section || 'profiles';
-      await this.app.exportFile(`${name}-${date}.openlap.${format}`, file);
+      const entry = selection?.entry;
+      const entryName = entry && [entry.code, entry.name].filter(Boolean).join('-')
+        .replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 60);
+      await this.app.exportFile(`${entryName ? `${name}-${entryName}` : name}-${date}.openlap.${format}`, file);
     } catch (error) {
       this.logger.error('Exporting profiles', error);
       await this.toast.showLongCenter('Could not export profiles');
