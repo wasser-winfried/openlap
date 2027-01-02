@@ -868,7 +868,7 @@ export class RmsPage implements OnDestroy, OnInit {
           ) : of(options))
         );
       default:
-        return of(new RaceOptions('practice'));
+        return this.settings.getPracticeSettings();
     }
   }
 

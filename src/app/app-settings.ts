@@ -203,8 +203,17 @@ export class RaceOptions {
 })
 export class AppSettings {
   private eveningRace = new BehaviorSubject<RaceOptions>(undefined);
+  private practice = new BehaviorSubject(new RaceOptions('practice'));
 
   constructor(private settings: SettingsService) {}
+
+  getPracticeSettings() {
+    return this.practice.asObservable();
+  }
+
+  startPractice() {
+    this.practice.next(new RaceOptions('practice'));
+  }
 
   clear() {
     return this.settings.clear();

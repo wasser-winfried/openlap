@@ -31,7 +31,7 @@
       <ion-button slot="end" fill="clear" [disabled]="starting" (click)="newTrack()">{{'New track' | translate}}</ion-button>
     </ion-item>
   </ng-container>
-  <form [formGroup]="form" [hidden]="loading">
+  <form *ngIf="mode != 'practice'" [formGroup]="form" [hidden]="loading">
     <ng-template #poolList let-field let-label="label">
       <ion-item>
         <ion-label class="ion-text-wrap">

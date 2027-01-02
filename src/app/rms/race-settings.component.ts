@@ -116,7 +116,7 @@ function createRaceForm(fb: FormBuilder, params: RaceSettingsComponent) {
 })
 export class RaceSettingsComponent implements AfterViewInit, OnInit {
 
-  @Input() mode: 'qualifying' | 'race';
+  @Input() mode: 'practice' | 'qualifying' | 'race';
   @Input() laps: number;
   @Input() time: number;
   @Input() pause: boolean;
@@ -173,6 +173,10 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   }
 
   async ngOnInit() {
+    if (this.mode == 'practice') {
+      this.form = this.fb.group({});
+      return;
+    }
     if (this.mode == 'race') {
       if (!this.editingTemplate) {
         this.loading = true;
@@ -418,6 +422,10 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
         this.starting = false;
         return;
       }
+    }
+    if (this.mode == 'practice') {
+      this.mod.dismiss(undefined, 'start');
+      return;
     }
     const assignments: RaceAssignment[] = options.assignments;
     const settings = Object.assign(new RaceOptions(this.mode), {

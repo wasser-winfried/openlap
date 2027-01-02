@@ -86,8 +86,17 @@ export class MenuComponent implements OnChanges {
     }
   }
 
-  startPractice() {
-    return this.nav.navigateRoot('rms/practice');
+  async startPractice() {
+    const modal = await this.mod.create({
+      component: RaceSettingsComponent, cssClass: 'wide-dialog',
+      componentProps: {mode: 'practice'}
+    });
+    await modal.present();
+    const {role} = await modal.onDidDismiss();
+    if (role == 'start') {
+      this.settings.startPractice();
+      await this.nav.navigateRoot('rms/practice');
+    }
   }
 
   startQualifying() {
