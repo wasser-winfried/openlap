@@ -50,6 +50,7 @@ type CatalogId = typeof catalogs[number]['id'];
 export const stores = [
   {name: 'Slot Car-Union', search: 'https://www.slotcar-union.com/en/search?controller=search&s='},
   {name: 'Slot Car Corner', search: 'https://slotcarcorner.com/search?q='},
+  {name: 'Professor Motor', search: 'https://www.professormotor.com/searchresults.php?Search='},
   {name: 'Slot.it', search: 'https://www.slot.it/?s='}
 ];
 

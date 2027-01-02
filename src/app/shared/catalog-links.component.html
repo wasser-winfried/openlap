@@ -3,4 +3,8 @@
   <a *ngFor="let store of stores" [attr.href]="store.search + term" target="_blank" rel="noopener noreferrer">
     {{store.name}} ↗
   </a>
+  <a [attr.href]="'https://www.google.com/search?tbm=isch&amp;q=' + term + '%20slot%20car%20transparent%20background'"
+     target="_blank" rel="noopener noreferrer">
+    Google · {{'Car image' | translate}} ↗
+  </a>
 </p>
