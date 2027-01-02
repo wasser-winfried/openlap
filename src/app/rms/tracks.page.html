@@ -11,7 +11,7 @@
       <ion-button routerLink="/settings/track-transfer">{{'Import' | translate}} / {{'Export' | translate}}</ion-button>
     </ion-buttons>
     <ion-buttons slot="end" *ngIf="draft && tab == 'Details'">
-      <ion-button [disabled]="busy || codeTaken || !draft.name?.trim() || (draft.length != null && !(draft.length > 0))"
+      <ion-button [disabled]="busy || codeTaken || invalidPlan || !draft.name?.trim() || (draft.length != null && !(draft.length > 0))"
                   (click)="save()">{{'Save' | translate}}</ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -30,28 +30,40 @@
         </ion-button>
       </ion-item>
       <ion-item *ngIf="data.list.length">
-        <ion-select [label]="'Active' | translate" [value]="data.active" (ionChange)="tracks.select($event.detail.value)"
-                    [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-          <ion-select-option value="">{{'None' | translate}}</ion-select-option>
-          <ion-select-option *ngFor="let track of data.list | sortTiles" [value]="track.id">{{track.code}} · {{track.name}}</ion-select-option>
-        </ion-select>
+        <filter-select [label]="'Active' | translate" [items]="data.list | sortTiles" itemKey="id" [value]="data.active"
+                       [noneLabel]="'None' | translate" (selectionChange)="tracks.select($event?.id ?? '')"></filter-select>
       </ion-item>
       <div class="profiles">
-        <button type="button" class="profile" *ngFor="let track of data.list | sortTiles" [title]="track.name"
-                (click)="edit(data.list, track)">
+        <div class="profile" *ngFor="let track of data.list | sortTiles" (click)="edit(data.list, track)">
+          <button type="button" class="track-open" [title]="track.name" [attr.aria-label]="track.name"></button>
           <span class="identity">
             <strong>{{track.code}}</strong>
             <ion-badge *ngIf="track.id == data.active" color="success">{{'Active' | translate}}</ion-badge>
             <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
           </span>
           <span class="model">{{track.name}}</span>
-          <img photoPreview *ngIf="track.image" [src]="track.image" alt="" loading="lazy">
-          <span *ngIf="track.length">{{track.length}} m</span>
+          <img *ngIf="(track.image || (trackPlanner(track) == 'softyroyal' && planPreviewUrl(track.softyRoyalId))) as image"
+               class="track-image" [class.plan-preview]="!track.image" [carPhoto]="image"
+               [removeWhite]="!!track.image" [softenEdges]="false" [trimEmpty]="!!track.image"
+               alt="" loading="lazy" referrerpolicy="no-referrer">
+          <div class="track-meta" *ngIf="track.length || trackPlanner(track) != 'none'">
+            <span *ngIf="track.length">{{'Length' | translate}}: {{track.length}} m</span>
+            <ion-button *ngIf="trackPlanner(track) == 'softyroyal'" class="plan-link" fill="clear" [href]="planUrl(track.softyRoyalId)"
+                        target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()"
+                        [title]="'Open in SoftyRoyal' | translate">
+              <span>{{track.softyRoyalId || 'SoftyRoyal'}}</span>
+            </ion-button>
+            <ion-button *ngIf="trackPlanner(track) == 'slotforge'" class="plan-link" fill="clear" [href]="slotForgeUrl"
+                        target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()"
+                        [title]="'Open SlotForge Circuit' | translate">
+              <span>SlotForge</span>
+            </ion-button>
+          </div>
           <ng-container *ngIf="track.records.overall as best">
             <span>{{'Fastest lap' | translate}}: {{best.time | time:'s.sss'}} s</span>
             <span>{{best.driver}}</span>
           </ng-container>
-        </button>
+        </div>
       </div>
     </div>
   </ng-container>
@@ -70,6 +82,39 @@
       </ion-item>
       <ion-note *ngIf="codeTaken" class="ion-padding" color="warning">{{'Short code already used' | translate}}</ion-note>
       <ion-item>
+        <ion-select [label]="'Track planner' | translate" [(ngModel)]="draft.planner" [disabled]="busy">
+          <ion-select-option value="none">{{'None' | translate}}</ion-select-option>
+          <ion-select-option value="softyroyal">SoftyRoyal</ion-select-option>
+          <ion-select-option value="slotforge">SlotForge Circuit</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item *ngIf="draft.planner == 'softyroyal'">
+        <ion-input [(ngModel)]="planInput" (ionChange)="updatePreview()" [disabled]="busy"
+                   autocapitalize="off" [spellcheck]="false">
+          <span slot="label" translate>SoftyRoyal plan ID or link</span>
+        </ion-input>
+      </ion-item>
+      <ion-note *ngIf="invalidPlan" class="ion-padding" color="warning">{{'Enter a SoftyRoyal plan ID or share link' | translate}}</ion-note>
+      <ion-item *ngIf="draft.planner == 'softyroyal'" [href]="plannerUrl" target="_blank" rel="noopener noreferrer">
+        <ion-label>{{'Open in SoftyRoyal' | translate}}</ion-label>
+        <ion-icon name="open-outline" slot="end" aria-hidden="true"></ion-icon>
+      </ion-item>
+      <ion-item *ngIf="draft.planner == 'slotforge'" [href]="slotForgeUrl" target="_blank" rel="noopener noreferrer">
+        <ion-label>{{'Open SlotForge Circuit' | translate}}</ion-label>
+        <ion-icon name="open-outline" slot="end" aria-hidden="true"></ion-icon>
+      </ion-item>
+      <ion-item *ngIf="draft.planner == 'slotforge'">
+        <ion-label class="ion-text-wrap">
+          <p translate>Select the SlotForge JSON and optionally its exported image together.</p>
+          <input hidden type="file" #slotForgeFile multiple accept=".json,.slotforge,application/json,image/png,image/jpeg,image/webp"
+                 (change)="importSlotForge(slotForgeFile)">
+          <ion-button fill="clear" [disabled]="busy" (click)="slotForgeFile.click()">{{'Import SlotForge track' | translate}}</ion-button>
+          <ion-button *ngIf="draft.slotForgePlan" fill="clear" [disabled]="busy" (click)="exportSlotForge()">
+            {{'Export' | translate}} SlotForge
+          </ion-button>
+        </ion-label>
+      </ion-item>
+      <ion-item>
         <ion-input type="number" min="0" step="any" [(ngModel)]="draft.length">
           <span slot="label" translate>Track length (m)</span>
         </ion-input>
@@ -79,6 +124,9 @@
         <input hidden type="file" #file accept="image/jpeg,image/png,image/webp" (change)="picture(file)">
         <div>
           <img photoPreview *ngIf="draft.image" [src]="draft.image" alt="">
+          <img *ngIf="!draft.image && previewUrl && !previewFailed" [src]="previewUrl" width="200" height="200"
+               [alt]="'Track image' | translate" referrerpolicy="no-referrer" (error)="previewFailed = true">
+          <ion-note *ngIf="!draft.image && previewUrl && previewFailed" color="warning">{{'Could not load image' | translate}}</ion-note>
           <ion-button fill="clear" [disabled]="busy" (click)="file.click()">{{'Load' | translate}}</ion-button>
           <ion-button *ngIf="draft.image" fill="clear" color="danger" [disabled]="busy" (click)="draft.image = undefined">
             {{'Delete' | translate}}

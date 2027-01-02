@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 
 import type { RaceOptions } from '../app-settings';
 import { newId } from '../rms/championship';
+import { softyRoyalIdPattern } from '../rms/softyroyal';
 import { trackCode, trackCodeLength, trackCodes } from '../track-codes';
 import { I18nAlertService } from './i18n-alert.service';
 import { I18nToastService } from './i18n-toast.service';
@@ -23,7 +24,14 @@ export interface Track {
   code?: string;
   length?: number;
   image?: string;
+  softyRoyalId?: string;
+  slotForgePlan?: string;
+  planner?: 'softyroyal' | 'slotforge' | 'none';
   records: Partial<Record<RaceOptions['mode'] | 'overall', LapRecord>>;
+}
+
+export function trackPlanner(track?: Track): NonNullable<Track['planner']> {
+  return track?.planner ?? (track?.slotForgePlan ? 'slotforge' : track?.softyRoyalId ? 'softyroyal' : 'none');
 }
 
 export interface Tracks {
@@ -70,7 +78,7 @@ export class TracksService {
   }
 
   async save(track: Omit<Track, 'records'>, activate = true) {
-    const {id, image, length} = track;
+    const {id, image, length, softyRoyalId, slotForgePlan, planner} = track;
     const name = track.name.trim();
     if (!name || (length != null && (!Number.isFinite(length) || length <= 0))) {
       return undefined;
@@ -78,6 +86,9 @@ export class TracksService {
     const savedId = id || newId();
     let saved = false;
     const success = await this.change(before => {
+      if (softyRoyalId != null && !softyRoyalIdPattern.test(softyRoyalId)) {
+        throw new Error('Invalid SoftyRoyal plan ID');
+      }
       const {active, list} = before;
       if (list.some(t => t.id != id && t.name.toLowerCase() == name.toLowerCase())) {
         this.toast.showShortCenter('Name already used');
@@ -97,9 +108,10 @@ export class TracksService {
       }
       saved = true;
       if (id) {
-        return {active, list: list.map(t => t.id == id ? {...t, name, code, length, image} : t)};
+        return {active, list: list.map(t => t.id == id ? {...t, name, code, length, image, softyRoyalId, slotForgePlan, planner} : t)};
       }
-      return {active: activate ? savedId : active, list: [...list, {id: savedId, name, code, length, image, records: {}}]};
+      return {active: activate ? savedId : active,
+        list: [...list, {id: savedId, name, code, length, image, softyRoyalId, slotForgePlan, planner, records: {}}]};
     });
     return success && saved ? savedId : undefined;
   }
@@ -114,6 +126,7 @@ export class TracksService {
       buttons: [{text: 'Cancel', role: 'cancel'}, {
         text: 'Save', handler: async (input: {name: string, length: string}) => {
           saved = await this.save({id: track?.id, name: input.name ?? '', code: track?.code, image: track?.image,
+            softyRoyalId: track?.softyRoyalId, slotForgePlan: track?.slotForgePlan, planner: track?.planner,
             length: input.length ? Number(input.length) : undefined}, activate);
           return !!saved;
         }
@@ -122,6 +135,26 @@ export class TracksService {
     await dialog.present();
     await dialog.onDidDismiss();
     return saved;
+  }
+
+  async chooseSlotForgeLength(lengths: number[]) {
+    const format = new Intl.NumberFormat(this.translate.getCurrentLang(), {maximumFractionDigits: 3});
+    let selected: number;
+    const dialog = await this.alert.create({
+      header: 'Choose a lap length',
+      inputs: lengths.map((length, index) => ({
+        type: 'radio' as const,
+        label: this.translate.instant('Lane {{lane}}: {{length}} m', {lane: index + 1, length: format.format(length)}),
+        value: length
+      })),
+      buttons: [{text: 'Cancel', role: 'cancel'}, {text: 'OK', handler: (length?: number) => {
+        selected = length;
+        return length != null;
+      }}]
+    });
+    await dialog.present();
+    await dialog.onDidDismiss();
+    return selected;
   }
 
   remove(id: string) {

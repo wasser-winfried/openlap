@@ -1,0 +1,71 @@
+.profiles {
+  grid-auto-rows: minmax(var(--tile-height), auto);
+}
+
+.profile {
+  container-type: inline-size;
+  cursor: pointer;
+
+  &:focus-within {
+    background: var(--ion-color-step-150);
+  }
+
+  .track-open {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: transparent;
+    cursor: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--ion-color-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  > span.model {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .track-image {
+    position: relative;
+    flex: 1;
+    height: 3em;
+    min-height: 3em;
+    max-height: 4.5em;
+  }
+
+  .plan-preview {
+    filter: invert(1);
+    mix-blend-mode: screen;
+    opacity: 0.75;
+  }
+
+  .track-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    width: 100%;
+    font-size: 0.8em;
+    white-space: nowrap;
+  }
+
+  .plan-link {
+    position: relative;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    margin-inline-start: auto;
+    --padding-start: 0.35em;
+    --padding-end: 0.35em;
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}

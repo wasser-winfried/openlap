@@ -4,6 +4,8 @@ import type { Driver, TuningSettings } from '../app-settings';
 import { DriverDirectory, DriverProfile } from '../driver-directory';
 import { canonical } from '../shared/canonical';
 import type { Track } from '../services/tracks.service';
+import { softyRoyalIdPattern } from '../rms/softyroyal';
+import { parseSlotForgePlan } from '../rms/slotforge';
 import { parseProfileCsv } from './profile-csv';
 import { importVehicles, vehicleCodeLength } from '../vehicle-codes';
 import { trackCode, trackCodeLength } from '../track-codes';
@@ -12,8 +14,19 @@ import { CatalogImport } from '../tuning/catalog-import';
 const name = z.string().trim().min(1);
 const image = z.union([z.literal(''), z.string().regex(/^data:image\/(?:jpeg;base64,\/9j\/|png;base64,iVBORw0KGgo)[A-Za-z0-9+/]+=*$/)]);
 const lap = z.strictObject({driver: name, date: z.iso.datetime(), time: z.int().positive()}).optional();
+const slotForgePlan = z.string().refine(text => {
+  try {
+    parseSlotForgePlan(text);
+    return true;
+  } catch {
+    return false;
+  }
+}, 'Invalid SlotForge plan');
 export const circuit = z.strictObject({
   id: name, name, length: z.number().positive().optional(), image: image.optional(),
+  softyRoyalId: z.string().regex(softyRoyalIdPattern).optional(),
+  slotForgePlan: slotForgePlan.optional(),
+  planner: z.enum(['none', 'softyroyal', 'slotforge']).optional(),
   code: z.string().trim().toUpperCase().max(trackCodeLength).optional(),
   records: z.strictObject({overall: lap, practice: lap, qualifying: lap, race: lap})
 });
@@ -107,7 +120,9 @@ export function mergeTracks(tracks: Track[], incomingTracks: Track[],
       local?.code || trackCode(incoming.name, reserved);
     used.add(code);
     reserved.add(code);
-    const value = {...incoming, id, code, records, image: incoming.image || local?.image};
+    const value = {...incoming, id, code, records, image: incoming.image || local?.image,
+      softyRoyalId: incoming.softyRoyalId ?? local?.softyRoyalId,
+      slotForgePlan: incoming.slotForgePlan ?? local?.slotForgePlan, planner: incoming.planner ?? local?.planner};
     compare('Track', incoming.name, local, value, () => {
       tracks[local ? tracks.indexOf(local) : tracks.length] = value;
     });
