@@ -15,7 +15,7 @@
                       [class.compact]="compact" [extended]="extended" [clock]="clock"
                       [pitAdvice]="view == 'compactPlus' ? pitAdvice(item) : null"
                       [nameMode]="nameMode" [car]="item.car ? (item.demo ? 'Demo · ' : '') + (carModel(item) || ('Car' | translate)) : null"
-                      [image]="imageSize == 'off' ? null : image(item)"
+                      [showVehiclePhoto]="imageSize != 'off'" [image]="imageSize == 'off' ? null : image(item)"
                       [removeWhite]="removeWhite(item)"
                       [abbreviate]="compactIdentity"
                       [ngClass]="isOddRow ? 'odd' : 'even'"
@@ -68,7 +68,8 @@
                 <ng-container *ngTemplateOutlet="incidents; context: {$implicit: detail}"></ng-container>
             </ng-container>
             <div class="telemetry" *ngIf="detail && !compact">
-                <img *ngIf="display.options().images != 'off' && image(detail) as src" referrerpolicy="no-referrer"
+                <img *ngIf="display.options().images != 'off' && (image(detail) || (detail.demo && 'assets/demo-car.svg')) as src"
+                     referrerpolicy="no-referrer"
                      [carPhoto]="src" [removeWhite]="removeWhite(detail)" [alt]="carModel(detail) || ('Car' | translate)">
                 <span>{{'Controller' | translate}} {{detail.id + 1}}</span>
                 <span *ngIf="detail.car">{{detail.demo ? 'Demo · ' : ''}}{{carModel(detail) || ('Car' | translate)}}</span>

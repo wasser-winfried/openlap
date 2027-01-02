@@ -43,18 +43,12 @@ leaderboard-lap {
     flex-shrink: 0;
 }
 .controller {
-    width: max(2.4em, var(--image-width, 2.4em));
+    width: 2.4em;
     text-align: center;
     padding: 0;
     flex-shrink: 0;
     span {
         font-size: 0.75em;
-    }
-    img {
-        display: block;
-        width: 100%;
-        height: var(--image-height, 1.1em);
-        object-fit: contain;
     }
 }
 .identity {
@@ -73,6 +67,32 @@ leaderboard-lap {
         white-space: normal;
         overflow-wrap: anywhere;
     }
+}
+.identity-content {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+}
+.identity-labels {
+    min-width: 0;
+}
+.vehicle-frame {
+    flex: none;
+    width: var(--image-width, 2.4em);
+    align-self: stretch;
+    position: relative;
+    overflow: hidden;
+}
+.vehicle-photo, .vehicle-placeholder {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: auto;
+    transform: translateY(-50%);
+}
+.vehicle-placeholder {
+    color: var(--ion-color-medium);
 }
 .lap {
     text-align: left;

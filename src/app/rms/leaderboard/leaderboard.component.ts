@@ -164,14 +164,12 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   get imageSize() {
-    const size = this.display.options().images;
-    if (size != 'auto') {
-      return size;
-    }
-    if (this.display.narrow()) {
+    const mode = this.display.mode();
+    if (!this.display.wide() || (mode != 'desktop' && mode != 'tv')) {
       return 'off';
     }
-    return this.display.mode() == 'tv' ? 'large' : this.display.mode() == 'tablet' ? 'small' : 'medium';
+    const size = this.display.options().images;
+    return size == 'auto' ? (mode == 'tv' ? 'large' : 'medium') : size;
   }
 
   get inlineIncidents() {
@@ -193,16 +191,19 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   boardWidth(columns: string[]) {
+    const imageSize = this.imageSize;
+    const photoWidth = columns.includes('identity') && imageSize != 'off' && this.items?.length ?
+      (imageSize == 'large' ? 3.4 : imageSize == 'small' ? 1.9 : 2.4) + 0.25 : 0;
     const widths: Record<string, number> = {
-      number: 2.4, name: 6, code: 3.6, controller: this.imageSize == 'large' ? 3.4 : 2.4,
-      identity: this.compactIdentity ? 5.6 : 8, time: 5.6, laps: 2.5, pits: 2.4, fuel: 4.6, status: 2.4
+      number: 2.4, name: 6, code: 3.6, controller: 2.4,
+      identity: (this.compactIdentity ? 5.6 : 8) + photoWidth, time: 5.6, laps: 2.5, pits: 2.4, fuel: 4.6, status: 2.4
     };
     return columns.reduce((sum, field) => sum + (widths[field] ?? 4.5), 2);
   }
 
   get fields() {
     const vehicles = !this.compact && this.nameMode != 'driver' &&
-      (this.singleQualifying || this.items?.some(item => item.car || (this.imageSize != 'off' && this.image(item))));
+      (this.singleQualifying || (this.imageSize != 'off' && this.items?.length) || this.items?.some(item => item.car));
     const identity = vehicles ? ['controller', 'identity'] :
       this.compactIdentity ? ['code'] : ['number', 'name'];
     const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.sectors ? 1 : 0];
@@ -248,18 +249,22 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   image(item: LeaderboardItem) {
-    return item.demo ? undefined : this.profiles.get(item.car?.trim())?.image || this.images[item.id];
+    return this.carProfile(item)?.image || (item.demo ? undefined : this.images[item.id]);
   }
 
   removeWhite(item: LeaderboardItem) {
-    return this.profiles.get(item.car?.trim())?.removeWhite == true;
+    return this.carProfile(item)?.removeWhite == true;
   }
 
   carModel(item: LeaderboardItem) {
-    const code = item.demo ? item.car?.replace(/^Demo · /, '') : item.car;
-    const profile = this.profiles.get(code?.trim());
+    const profile = this.carProfile(item);
     const model = profile?.model?.trim() || profile?.name?.trim();
-    return model && model != code?.trim() ? model : undefined;
+    return model && model != profile.code ? model : undefined;
+  }
+
+  private carProfile(item: LeaderboardItem) {
+    const code = item.demo ? item.car?.replace(/^Demo · /, '') : item.car;
+    return this.profiles.get(code?.trim());
   }
 
   getLapTimes(item: LeaderboardItem) {

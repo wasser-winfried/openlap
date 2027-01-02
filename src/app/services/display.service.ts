@@ -12,6 +12,7 @@ import { LoggingService } from './logging.service';
 export class DisplayService {
   readonly options = toSignal(this.settings.getDisplay(), {initialValue: new DisplayOptions()});
   private readonly viewport = toSignal(this.platform.resize.pipe(map(() => this.size())), {initialValue: this.size()});
+  readonly wide = computed(() => this.viewport().width >= 1200 && this.viewport().height >= 500);
   readonly mode = computed(() => {
     const {mode} = this.options();
     const {width, height} = this.viewport();
@@ -21,7 +22,7 @@ export class DisplayService {
     if (width < 600 || height < 500) {
       return 'mobile';
     }
-    return width < 1200 ? 'tablet' : 'desktop';
+    return this.wide() ? 'desktop' : 'tablet';
   });
   readonly narrow = computed(() => this.mode() == 'mobile' || this.viewport().width < 600);
   readonly phonePortrait = computed(() => this.viewport().width < 600);

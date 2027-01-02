@@ -23,7 +23,8 @@ export class LeaderboardItemComponent {
   @Input() nameMode: Options['leaderboardName'];
   @Input() car: string;
   @Input() image: string;
-  @Input() removeWhite = true;
+  @Input() showVehiclePhoto = false;
+  @Input() removeWhite = false;
   @Input() ranked: LeaderboardItem[];
   @Input() best: number[];
 

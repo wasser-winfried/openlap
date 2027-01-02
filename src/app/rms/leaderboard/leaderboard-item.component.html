@@ -7,11 +7,38 @@
     </ng-template>
     <ng-template ngSwitchCase="controller">
         <span [title]="'Controller' | translate">{{item.id + 1}}</span>
-        <img *ngIf="image" referrerpolicy="no-referrer" [carPhoto]="image" [removeWhite]="removeWhite" alt="">
     </ng-template>
     <ng-template ngSwitchCase="identity">
-        <span [class.car-model]="carFirst" [title]="primary">{{primary}}</span>
-        <small *ngIf="secondary as label" [class.car-model]="nameMode == 'driverCar'" [title]="label">{{label}}</small>
+        <div class="identity-content">
+            <div *ngIf="showVehiclePhoto" class="vehicle-frame">
+                <img *ngIf="image; else placeholder" class="vehicle-photo" referrerpolicy="no-referrer" [carPhoto]="image"
+                     [removeWhite]="removeWhite" alt="">
+                <ng-template #placeholder>
+                    <svg class="vehicle-placeholder" viewBox="0 0 96 44" [style.color]="item.driver?.color" aria-hidden="true">
+                        <path fill="#17212d" stroke="#a8b6c4" stroke-width="1.2" d="M6 14h19l-3 4h-5l-2 8h-4l2-8H5z"/>
+                        <path fill="currentColor" stroke="#17212d" stroke-width="2"
+                              d="M4 32l3-8 17-3L37 11h19l15 11 17 3 5 6-5 5H8z"/>
+                        <path fill="#203d5a" stroke="#b6d4ee" d="M30 21l9-8h8v8zm21-8h4l12 8H51z"/>
+                        <path fill="#fff" opacity=".45" d="M13 25l12-2h46l14 3-3 2H11z"/>
+                        <path fill="#f5ead4" d="M86 25h3l2 4h-6z"/>
+                        <path fill="#c93043" d="M8 25h6v4H6z"/>
+                        <path fill="#15212c" d="M12 33h74l-3 3H14z"/>
+                        <g fill="#17212d" stroke="#d4dce4" stroke-width="1.5">
+                            <circle cx="24" cy="34" r="7"/>
+                            <circle cx="73" cy="34" r="7"/>
+                        </g>
+                        <g fill="#a8b6c4">
+                            <circle cx="24" cy="34" r="2.5"/>
+                            <circle cx="73" cy="34" r="2.5"/>
+                        </g>
+                    </svg>
+                </ng-template>
+            </div>
+            <div class="identity-labels">
+                <span [class.car-model]="carFirst" [title]="primary">{{primary}}</span>
+                <small *ngIf="secondary as label" [class.car-model]="nameMode == 'driverCar'" [title]="label">{{label}}</small>
+            </div>
+        </div>
     </ng-template>
     <ng-template ngSwitchCase="name">
         {{item.driver?.name}}
