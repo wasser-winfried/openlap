@@ -532,7 +532,8 @@ export class RmsPage implements OnDestroy, OnInit {
       } else if (this.sessionTrack) {
         const current = list.find(t => t.id == this.sessionTrack.id);
         if (current && current.length == this.sessionTrack.length) {
-          this.sessionTrack = {...this.sessionTrack, records: current.records};
+          this.sessionTrack = {...this.sessionTrack, records: current.records, image: current.image,
+            softyRoyalId: current.softyRoyalId, planner: current.planner, slotForgePlan: current.slotForgePlan};
         }
       }
       const trackId = this.sessionTrack?.id || '';

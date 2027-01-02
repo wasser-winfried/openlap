@@ -89,5 +89,6 @@
 </ion-content>
 
 <ion-footer [hidden]="controlsHidden && !controlsRevealed">
-  <race-control [cu]="cu | async" [yellowFlag]="session?.yellowFlag | async" (onYellowFlag)="toggleYellowFlag()"></race-control>
+  <race-control [cu]="cu | async" [track]="sessionTrack" [yellowFlag]="session?.yellowFlag | async"
+                (onYellowFlag)="toggleYellowFlag()"></race-control>
 </ion-footer>

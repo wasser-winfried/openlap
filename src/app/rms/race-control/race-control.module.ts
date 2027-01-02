@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 
 import { IonicModule } from '@ionic/angular';
 
+import { SharedModule } from '../../shared';
 import { RaceControlComponent } from './race-control.component';
 import { StartlightComponent } from './startlight.component';
 import { YellowFlagComponent } from './yellow-flag.component';
@@ -18,7 +19,8 @@ import { YellowFlagComponent } from './yellow-flag.component';
   ], 
   imports: [
     CommonModule,
-    IonicModule
+    IonicModule,
+    SharedModule
   ]
 })
 export class RaceControlModule {}

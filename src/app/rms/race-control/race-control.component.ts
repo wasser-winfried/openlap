@@ -4,6 +4,8 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import { ControlUnit, ControlUnitButton } from '../../carrera';
+import { Track, trackPlanner } from '../../services/tracks.service';
+import { softyRoyalPreviewUrl } from '../softyroyal';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +48,11 @@ export class RaceControlComponent  {
   }
 
   @Input() yellowFlag: boolean;
+  @Input() track?: Track;
+
+  get trackImage() {
+    return this.track?.image || (trackPlanner(this.track) == 'softyroyal' ? softyRoyalPreviewUrl(this.track.softyRoyalId) : undefined);
+  }
 
   @Output() onYellowFlag = new EventEmitter();
 

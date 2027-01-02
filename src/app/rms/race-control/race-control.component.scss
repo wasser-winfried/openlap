@@ -3,6 +3,18 @@ ion-toolbar {
     --min-height: max(44px, 1.2em);
 }
 
+.track-preview {
+    width: clamp(28px, 10vw, 1.65em);
+    height: 1em;
+    margin-inline: 0.15em;
+    object-fit: contain;
+
+    &.online-preview {
+        filter: invert(1);
+        mix-blend-mode: screen;
+    }
+}
+
 ion-button {
     font-size: inherit;
     height: 100%;
