@@ -39,11 +39,40 @@
         <ion-button *ngIf="!profiles.length" slot="end" fill="clear" (click)="tab = 'Controllers'">
           {{'Controllers' | translate}}
         </ion-button>
-        <ion-button slot="end" [disabled]="busy" (click)="edit()">
+        <ion-button slot="end" [disabled]="busy || !!photoScan" (click)="edit()">
           <ion-icon slot="start" name="add"></ion-icon>{{'New car' | translate}}
         </ion-button>
       </ion-item>
-      <div class="profiles">
+      <ion-item *ngIf="profiles.length && !photoScan" lines="none">
+        <ion-button fill="clear" [disabled]="busy" (click)="searchPhotos()">
+          {{'Search transparent photos' | translate}}
+        </ion-button>
+      </ion-item>
+      <ion-list *ngIf="photoScan as scan">
+        <ion-item>
+          <ion-label class="ion-text-wrap">
+            {{'Search transparent photos' | translate}} · {{scan.scanned}} / {{profiles.length}}
+          </ion-label>
+          <ion-button slot="end" fill="clear" [disabled]="busy && scan.complete" (click)="photoScan = undefined">
+            {{'Cancel' | translate}}
+          </ion-button>
+          <ion-button *ngIf="scan.complete && scan.suggestions.length" slot="end"
+                      [disabled]="busy || !hasSelectedPhotos" (click)="savePhotos()">
+            {{'Save' | translate}}
+          </ion-button>
+        </ion-item>
+        <ion-item *ngFor="let warning of index?.warnings">
+          <ion-note>{{warning.source | translate}} · {{warning.message | translate}}</ion-note>
+        </ion-item>
+        <ion-item *ngIf="scan.complete && !scan.suggestions.length">{{'No results' | translate}}</ion-item>
+        <ion-item *ngFor="let photo of scan.suggestions">
+          <ion-checkbox [(ngModel)]="photo.selected" [disabled]="busy">{{photo.car.name}}</ion-checkbox>
+          <ion-thumbnail slot="end">
+            <img photoPreview loading="lazy" [src]="photo.image" [alt]="'Car image' | translate">
+          </ion-thumbnail>
+        </ion-item>
+      </ion-list>
+      <div class="profiles" *ngIf="!photoScan">
         <button type="button" class="profile vehicle" *ngFor="let car of profiles | sortTiles" [title]="car.name" [disabled]="busy" (click)="edit(car)">
           <span class="identity">
             <strong>{{car.code}}</strong>
@@ -113,8 +142,8 @@
           <ion-note>{{warning.source | translate}} · {{warning.message | translate}}</ion-note>
         </ion-item>
       </ng-container>
-      <ion-item *ngIf="query.trim()">
-        <catalog-links [query]="query"></catalog-links>
+      <ion-item *ngIf="photoQuery as terms">
+        <catalog-links [query]="terms"></catalog-links>
       </ion-item>
       <ion-item *ngIf="similar"><ion-note color="warning">{{'Similar models only. Your racing number will be kept.' | translate}}</ion-note></ion-item>
       <ion-item *ngIf="matches?.length == 0 && index.cars.length">{{'No results' | translate}}</ion-item>

@@ -9,9 +9,22 @@ import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { carImage, localProfileImage } from './car-image';
 import { fromCU, toCU } from './controller-tuning';
 import { loadVehicleCatalog, matchingDetails, Product, requestedNumber, searchProducts } from './catalog';
+import { CarMatch } from './catalog-import';
 import { vehicleHistory } from './vehicle-history';
 import { vehicleCode, vehicleCodeLength, vehicleDetails, vehicleName, vehicleOption } from '../vehicle-codes';
 import { pickVehicle } from '../shared/list-picker.component';
+
+interface PhotoSuggestion {
+  car: Vehicle;
+  image: string;
+  selected: boolean;
+}
+
+interface PhotoScan {
+  scanned: number;
+  complete: boolean;
+  suggestions: PhotoSuggestion[];
+}
 
 @Component({
   templateUrl: 'garage.page.html',
@@ -61,6 +74,7 @@ export class GaragePage {
   index?: Awaited<ReturnType<typeof loadVehicleCatalog>>;
   matches: Product[];
   busy = false;
+  photoScan?: PhotoScan;
 
   constructor(public garage: GarageService, private route: ActivatedRoute, private settings: AppSettings,
     private races: RaceHistoryService, private logger: LoggingService, private toast: I18nToastService,
@@ -92,6 +106,10 @@ export class GaragePage {
     this.select(linked || this.find(this.selected) || this.profiles[0]);
   }
 
+  ionViewWillLeave() {
+    this.photoScan = undefined;
+  }
+
   edit(profile?: Vehicle) {
     this.select(profile);
     this.editing = true;
@@ -110,6 +128,7 @@ export class GaragePage {
       ...this.tuning.retiredCodes ?? []]);
     this.draft = profile ? {...profile, values: {...profile.values}} : {name: '', values: defaultTuning(this.tuning)};
     this.history = this.records && vehicleHistory(this.records, this.selected);
+    this.query = '';
     this.matches = undefined;
   }
 
@@ -185,9 +204,10 @@ export class GaragePage {
     return this.validName && !this.codeTaken;
   }
 
-  private persist(change: Partial<TuningSettings>) {
+  private persist(update: Partial<TuningSettings> | ((latest: TuningSettings) => Partial<TuningSettings>)) {
     this.pending = this.pending.then(async () => {
       const latest = await firstValueFrom(this.settings.getTuning());
+      const change = typeof update == 'function' ? update(latest) : update;
       await this.settings.setTuning({...latest, ...change});
       Object.assign(this.tuning, change);
       return true;
@@ -264,6 +284,74 @@ export class GaragePage {
     }
   }
 
+  get photoQuery() {
+    return this.query.trim() || [this.draft.manufacturer, this.draft.model || this.draft.name,
+      this.draft.article || this.draft.ean, this.draft.racingNumber && '#' + this.draft.racingNumber]
+      .filter(Boolean).join(' ').trim();
+  }
+
+  get hasSelectedPhotos() {
+    return this.photoScan?.suggestions.some(suggestion => suggestion.selected);
+  }
+
+  async searchPhotos() {
+    const scan: PhotoScan = {scanned: 0, complete: false, suggestions: []};
+    this.photoScan = scan;
+    this.busy = true;
+    try {
+      if (!this.index?.complete) {
+        this.index = await loadVehicleCatalog(this.logger);
+      }
+      const cars = this.index.cars;
+      for (const car of this.profiles) {
+        if (this.photoScan != scan) {
+          return;
+        }
+        const match = new CarMatch(car);
+        const model = (car.model || car.name).trim();
+        match.search(car.article || car.ean ? cars : cars.filter(product =>
+          product.model.trim().localeCompare(model, undefined, {sensitivity: 'base'}) == 0), true);
+        const photos = [...new Set([...(car.photos ?? []), ...(match.selected?.photos ?? [])])];
+        const image = await this.catalogImage(photos, true);
+        if (this.photoScan != scan) {
+          return;
+        }
+        if (image && image != car.image) {
+          scan.suggestions.push({car, image, selected: !car.image});
+        }
+        scan.scanned++;
+      }
+      scan.complete = true;
+    } catch (error) {
+      if (this.photoScan == scan) {
+        this.logger.error('Searching vehicle photos', error);
+        this.toast.showLongCenter('Catalog unavailable');
+        this.photoScan = undefined;
+      }
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async savePhotos() {
+    const suggestions = new Map(this.photoScan.suggestions.filter(photo => photo.selected)
+      .map(photo => [photo.car.code, photo]));
+    this.busy = true;
+    try {
+      const saved = await this.persist(latest => ({profiles: latest.profiles.map(car => {
+        const photo = suggestions.get(car.code);
+        return photo && photo.car.image == car.image ? {...car, image: photo.image, removeWhite: false} : car;
+      })}));
+      if (saved) {
+        this.photoScan = undefined;
+        this.overview();
+        this.toast.showShortCenter('Saved');
+      }
+    } finally {
+      this.busy = false;
+    }
+  }
+
   get similar() {
     const number = requestedNumber(this.query);
     return number && this.matches?.length && this.matches[0].racingNumber != number;
@@ -276,7 +364,7 @@ export class GaragePage {
     this.suggestName();
     this.matches = undefined;
     if (product.photos?.length) {
-      await this.picture(product.photos);
+      await this.picture(product.photos, true);
     }
   }
 
@@ -289,38 +377,50 @@ export class GaragePage {
     }
   }
 
-  private async catalogImage(photos: string[]) {
-    let online: string;
+  private async catalogImage(photos: string[], transparentOnly = false) {
+    let fallback: string;
+    const online: string[] = [];
     for (const url of photos) {
       const local = await localProfileImage(url, this.logger);
       if (local) {
-        return local;
+        // Local normalization emits PNG only when the decoded image has transparency.
+        if (local.startsWith('data:image/png;')) {
+          return local;
+        }
+        fallback ??= local;
+      } else if (!transparentOnly && !fallback) {
+        online.push(url);
       }
-      if (online) {
-        continue;
-      }
+    }
+    if (transparentOnly) {
+      return undefined;
+    }
+    for (const url of online) {
       try {
         const image = new Image();
         image.referrerPolicy = 'no-referrer';
         image.src = url;
         await image.decode();
-        online = url;
+        return url;
       } catch (error) {
         this.logger.warn('Catalog image unavailable', this.sourceName(url), error);
       }
-      if (online) {
-        return online;
-      }
+    }
+    if (fallback) {
+      return fallback;
     }
     throw new Error('No usable catalog image');
   }
 
-  async picture(source: string[] | HTMLInputElement) {
+  async picture(source: string[] | HTMLInputElement, automatic = false) {
     const draft = this.draft;
     this.busy = true;
     try {
       if (Array.isArray(source)) {
         draft.image = await this.catalogImage(source);
+        if (automatic && draft.image.startsWith('data:image/png;')) {
+          draft.removeWhite = false;
+        }
       } else {
         const file = source.files?.[0];
         source.value = '';

@@ -58,9 +58,15 @@ Control Unit connection, including while selecting a device.
   Check the editable team/driver and racing
   number inferred from the title, scale and series before saving. Source
   links open the original listings. Tap a thumbnail to select another
-  photo before saving. The Garage tries the manufacturer's images first,
-  then retailer images when available. The selected image is stored locally
-  if the image host allows downloads. **Online only** photos are links to external servers and require an
+  photo before saving. The Garage prefers the first catalog photo with verified
+  transparency. If none can be verified, it uses the first usable photo in
+  catalog order. The selected image is stored locally if the image host allows
+  downloads. Each vehicle profile offers a manual Google Images link based on
+  its details, even without a catalog match. In the Garage overview, use
+  **Search for transparent photos** to check saved catalog links and matching
+  catalog entries for all profiles. Review the proposed photos before saving.
+  Profiles that already have a photo are not selected for replacement by default.
+  **Online only** photos are links to external servers and require an
   internet connection in the Garage and leaderboard. Use **Car image**
   to replace one with a local photo. Load an existing car from the catalog
   again to add the new image choices.
