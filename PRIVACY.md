@@ -13,7 +13,7 @@ drivers include nicknames, notes and archived profiles. JSON also includes
 previous names and, when exporting all drivers, controller assignments.
 Track profile JSON includes images,
 SoftyRoyal plan IDs, lap record holders and dates. Track JSON and CSV both
-include track IDs, planner selection, locally saved images, and any saved
+include track IDs, alternative names, planner selection, locally saved images, and any saved
 SlotForge plan, including artwork embedded in that plan. Opening a SoftyRoyal plan or
 downloading or displaying its online preview sends the plan ID to softyroyal.de.
 SlotForge track and image files are read and stored locally. Open Lap does not

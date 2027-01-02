@@ -263,7 +263,10 @@ Control Unit connection, including while selecting a device.
   JSON and CSV include the planner, IDs, locally saved picture and full SlotForge
   plan. JSON also includes lap records and is recommended for backups because
   spreadsheet programs may truncate long CSV fields. Older files still import;
-  omitted planner details and images keep their local values.
+  omitted planner details and images keep their local values. Add former or
+  alternative names under **Track aliases**, one per line. JSON and CSV include
+  these aliases. Imports match track IDs, names and aliases without regard to
+  name casing; ambiguous matches are rejected.
   Open a card to edit its details or view records under **Statistics**
   without changing the active track. Use **Active** to select a track to record the fastest
   completed lap overall and in each session type, with driver and date.

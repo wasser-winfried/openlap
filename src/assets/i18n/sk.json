@@ -113,6 +113,8 @@
   "Open in SoftyRoyal": "Otvoriť v SoftyRoyal",
   "Open SlotForge Circuit": "Otvoriť SlotForge Circuit",
   "Track planner": "Plánovač tratí",
+  "Track aliases": "Alternatívne názvy trate",
+  "One alternative name per line": "Jeden alternatívny názov na riadok",
   "Select the SlotForge JSON and optionally its exported image together.": "Vyberte súbor JSON zo SlotForge a prípadne spolu s ním aj exportovaný obrázok.",
   "Import SlotForge track": "Importovať trať zo SlotForge",
   "Choose a lap length": "Vybrať dĺžku kola",

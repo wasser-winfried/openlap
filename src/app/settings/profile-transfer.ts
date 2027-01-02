@@ -8,7 +8,7 @@ import { softyRoyalIdPattern } from '../rms/softyroyal';
 import { parseSlotForgePlan } from '../rms/slotforge';
 import { parseProfileCsv } from './profile-csv';
 import { importVehicles, vehicleCodeLength } from '../vehicle-codes';
-import { trackCode, trackCodeLength } from '../track-codes';
+import { matchTrack, trackAliases, trackCode, trackCodeLength, trackNames } from '../track-codes';
 import { CatalogImport } from '../tuning/catalog-import';
 
 const name = z.string().trim().min(1);
@@ -24,6 +24,7 @@ const slotForgePlan = z.string().refine(text => {
 }, 'Invalid SlotForge plan');
 export const circuit = z.strictObject({
   id: name, name, length: z.number().positive().optional(), image: image.optional(),
+  aliases: z.array(name).optional(),
   softyRoyalId: z.string().regex(softyRoyalIdPattern).optional(),
   slotForgePlan: slotForgePlan.optional(),
   planner: z.enum(['none', 'softyroyal', 'slotforge']).optional(),
@@ -129,16 +130,14 @@ export function mergeTracks(tracks: Track[], incomingTracks: Track[],
   const used = new Set(tracks.map(t => t.code).filter(Boolean));
   const reserved = new Set([...used, ...incomingTracks.map(t => t.code).filter(Boolean)]);
   for (const incoming of incomingTracks) {
-    const name = incoming.name.toLowerCase();
-    const byId = tracks.find(t => t.id == incoming.id);
-    const named = tracks.find(t => t.name.toLowerCase() == name);
-    const local = byId ?? named;
+    const namesInFile = [...trackNames(incoming)];
+    const local = matchTrack(tracks, incoming);
     const id = local?.id ?? incoming.id;
-    if (ids.has(incoming.id) || names.has(name) || matched.has(id) || (byId && named && byId != named)) {
+    if (ids.has(incoming.id) || namesInFile.some(name => names.has(name)) || matched.has(id)) {
       throw new Error('Ambiguous track identity');
     }
     ids.set(incoming.id, id);
-    names.add(name);
+    namesInFile.forEach(name => names.add(name));
     matched.add(id);
     const records = {...local?.records};
     for (const mode of ['overall', 'practice', 'qualifying', 'race'] as const) {
@@ -151,7 +150,9 @@ export function mergeTracks(tracks: Track[], incomingTracks: Track[],
       local?.code || trackCode(incoming.name, reserved);
     used.add(code);
     reserved.add(code);
-    const value = {...incoming, id, code, records, image: incoming.image || local?.image,
+    const name = local && local.id != incoming.id ? local.name : incoming.name;
+    const aliases = trackAliases(name, [local?.name ?? '', ...(local?.aliases ?? []), incoming.name, ...(incoming.aliases ?? [])]);
+    const value = {...incoming, id, name, aliases: aliases.length ? aliases : undefined, code, records, image: incoming.image || local?.image,
       softyRoyalId: incoming.softyRoyalId ?? local?.softyRoyalId,
       slotForgePlan: incoming.slotForgePlan ?? local?.slotForgePlan, planner: incoming.planner ?? local?.planner};
     compare('Track', incoming.name, local, value, () => {

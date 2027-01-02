@@ -19,7 +19,7 @@ export function profileCsv(data: ProfileExportData) {
     header.push('trackTuning');
   }
   if (data.tracks?.length) {
-    header.push(...trackColumns);
+    header.push(...trackColumns, 'aliases');
   }
   const lines = [header.join(';')];
   function add(values: Record<string, unknown>) {
@@ -39,7 +39,7 @@ export function profileCsv(data: ProfileExportData) {
   }
   data.vehicles?.forEach(car => add({type: 'car', ...car, ...car.values,
     trackTuning: car.trackTuning && JSON.stringify(car.trackTuning)}));
-  data.tracks?.forEach(track => add({type: 'track', ...track}));
+  data.tracks?.forEach(track => add({type: 'track', ...track, aliases: track.aliases && JSON.stringify(track.aliases)}));
   return new Blob(['\ufeff', lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
 }
 
@@ -94,6 +94,9 @@ export function parseProfileCsv(text: string, before: ProfileData): Partial<Prof
   if (extra[0] == 'trackTuning') {
     extra.shift();
   }
+  if (extra.at(-1) == 'aliases' && extra.length == trackColumns.length + 1) {
+    extra.pop();
+  }
   if (!rows.length || columns.some((key, i) => key != header[i]) ||
       (extra.length && (extra.length != trackColumns.length || trackColumns.some((key, i) => key != extra[i])))) {
     throw new Error('Invalid profile CSV header or no data');
@@ -133,7 +136,6 @@ export function parseProfileCsv(text: string, before: ProfileData): Partial<Prof
       break;
     }
     case 'track': {
-      const local = before.tracks.find(t => t.name.toLowerCase() == name.toLowerCase());
       data.tracks ??= [];
       const valuePlanner = fields['planner'];
       const planner = valuePlanner == 'none' || valuePlanner == 'softyroyal' || valuePlanner == 'slotforge' ?
@@ -141,7 +143,8 @@ export function parseProfileCsv(text: string, before: ProfileData): Partial<Prof
       if (valuePlanner && !planner) {
         throw new Error('Invalid track planner');
       }
-      data.tracks.push({id: id || local?.id || newId(), name, code: code || undefined,
+      data.tracks.push({id: id || newId(), name, code: code || undefined,
+        aliases: fields['aliases'] ? JSON.parse(fields['aliases']) : undefined,
         length: value('length') ?? undefined, records: {}, image: fields['image'] || undefined,
         softyRoyalId: fields['softyRoyalId'] || undefined, slotForgePlan: fields['slotForgePlan'] || undefined,
         planner});

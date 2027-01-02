@@ -113,6 +113,8 @@
   "Open in SoftyRoyal": "Abrir en SoftyRoyal",
   "Open SlotForge Circuit": "Abrir SlotForge Circuit",
   "Track planner": "Planificador de trazados",
+  "Track aliases": "Nombres alternativos del trazado",
+  "One alternative name per line": "Un nombre alternativo por línea",
   "Select the SlotForge JSON and optionally its exported image together.": "Selecciona el archivo JSON de SlotForge y, si quieres, la imagen exportada al mismo tiempo.",
   "Import SlotForge track": "Importar trazado de SlotForge",
   "Choose a lap length": "Seleccionar la longitud de vuelta",

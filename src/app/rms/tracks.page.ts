@@ -18,6 +18,7 @@ export class TracksPage {
   readonly modes = ['overall', 'practice', 'qualifying', 'race'] as const;
   readonly labels = {overall: 'Overall', practice: 'Free Practice', qualifying: 'Qualifying', race: 'Race'};
   draft: Track;
+  aliasInput = '';
   planInput = '';
   private previewPlanId: string;
   previewFailed = false;
@@ -72,6 +73,7 @@ export class TracksPage {
     this.usedCodes = new Set(list.filter(t => t.id != track?.id).map(t => t.code));
     this.tab = 'Details';
     this.draft = {...(track ?? {id: '', name: '', records: {}}), planner: trackPlanner(track)};
+    this.aliasInput = track?.aliases?.join('\n') ?? '';
     this.planInput = track?.softyRoyalId ?? '';
     this.updatePreview();
   }
@@ -145,7 +147,8 @@ export class TracksPage {
       const softyRoyalId = this.draft.planner == 'softyroyal' ? this.planId : this.draft.softyRoyalId;
       const url = this.draft.planner == 'softyroyal' && this.planPreviewUrl(softyRoyalId);
       const image = this.draft.image || (url && await localProfileImage(url, this.logger));
-      if (await this.tracks.save({...this.draft, image, length: this.draft.length ?? undefined, softyRoyalId})) {
+      if (await this.tracks.save({...this.draft, aliases: this.aliasInput.split(/\r?\n/), image,
+        length: this.draft.length ?? undefined, softyRoyalId})) {
         this.draft = undefined;
       }
     } finally {

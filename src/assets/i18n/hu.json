@@ -113,6 +113,8 @@
   "Open in SoftyRoyal": "Megnyitás a SoftyRoyalban",
   "Open SlotForge Circuit": "SlotForge Circuit megnyitása",
   "Track planner": "Pályatervező",
+  "Track aliases": "A pálya egyéb nevei",
+  "One alternative name per line": "Soronként egy másik név",
   "Select the SlotForge JSON and optionally its exported image together.": "Válaszd ki a SlotForge JSON-fájlt, és ha szeretnéd, az exportált képet is egyszerre.",
   "Import SlotForge track": "SlotForge-pálya importálása",
   "Choose a lap length": "Körhossz kiválasztása",

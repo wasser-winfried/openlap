@@ -6,7 +6,7 @@ import { map } from 'rxjs/operators';
 import type { RaceOptions } from '../app-settings';
 import { newId } from '../rms/championship';
 import { softyRoyalIdPattern } from '../rms/softyroyal';
-import { trackCode, trackCodeLength, trackCodes } from '../track-codes';
+import { matchTrack, trackAliases, trackCode, trackCodeLength, trackCodes } from '../track-codes';
 import { I18nAlertService } from './i18n-alert.service';
 import { I18nToastService } from './i18n-toast.service';
 import { LoggingService } from './logging.service';
@@ -21,6 +21,7 @@ interface LapRecord {
 export interface Track {
   id: string;
   name: string;
+  aliases?: string[];
   code?: string;
   length?: number;
   image?: string;
@@ -80,6 +81,7 @@ export class TracksService {
   async save(track: Omit<Track, 'records'>, activate = true) {
     const {id, image, length, softyRoyalId, slotForgePlan, planner} = track;
     const name = track.name.trim();
+    const aliases = trackAliases(name, track.aliases ?? []);
     if (!name || (length != null && (!Number.isFinite(length) || length <= 0))) {
       return undefined;
     }
@@ -90,7 +92,7 @@ export class TracksService {
         throw new Error('Invalid SoftyRoyal plan ID');
       }
       const {active, list} = before;
-      if (list.some(t => t.id != id && t.name.toLowerCase() == name.toLowerCase())) {
+      if (matchTrack(list.filter(t => t.id != id), {name, aliases})) {
         this.toast.showShortCenter('Name already used');
         return before;
       }
@@ -107,11 +109,12 @@ export class TracksService {
         return before;
       }
       saved = true;
+      const details = {name, aliases: aliases.length ? aliases : undefined, code, length, image, softyRoyalId, slotForgePlan, planner};
       if (id) {
-        return {active, list: list.map(t => t.id == id ? {...t, name, code, length, image, softyRoyalId, slotForgePlan, planner} : t)};
+        return {active, list: list.map(t => t.id == id ? {...t, ...details} : t)};
       }
       return {active: activate ? savedId : active,
-        list: [...list, {id: savedId, name, code, length, image, softyRoyalId, slotForgePlan, planner, records: {}}]};
+        list: [...list, {id: savedId, ...details, records: {}}]};
     });
     return success && saved ? savedId : undefined;
   }
@@ -125,7 +128,7 @@ export class TracksService {
           attributes: {step: 'any', min: 0}}],
       buttons: [{text: 'Cancel', role: 'cancel'}, {
         text: 'Save', handler: async (input: {name: string, length: string}) => {
-          saved = await this.save({id: track?.id, name: input.name ?? '', code: track?.code, image: track?.image,
+          saved = await this.save({id: track?.id, name: input.name ?? '', aliases: track?.aliases, code: track?.code, image: track?.image,
             softyRoyalId: track?.softyRoyalId, slotForgePlan: track?.slotForgePlan, planner: track?.planner,
             length: input.length ? Number(input.length) : undefined}, activate);
           return !!saved;

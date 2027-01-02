@@ -8,6 +8,7 @@ import { newId } from '../rms/championship';
 import { parseSlotForgePlan, slotForgeFiles } from '../rms/slotforge';
 import { AppService, I18nToastService, LoggingService, TracksService } from '../services';
 import { canonical } from '../shared/canonical';
+import { matchTrack } from '../track-codes';
 import { carImage, describeProfile, localTrackImages, localVehicleImages } from '../tuning/car-image';
 import type { ProfileData, previewProfiles } from './profile-transfer';
 
@@ -128,7 +129,7 @@ export class ProfileTransferPage {
       let text = await file.text();
       if (slotForge) {
         const {title, lengths} = parseSlotForgePlan(text);
-        const local = this.before.tracks.find(track => track.name.toLowerCase() == title.toLowerCase());
+        const local = matchTrack(this.before.tracks, {name: title});
         const image = picture ? await carImage(picture) : local?.image;
         let length = local?.length;
         if (lengths.length) {
@@ -140,7 +141,7 @@ export class ProfileTransferPage {
         } else {
           this.toast.showLongCenter('No closed lap found; track length unchanged');
         }
-        text = await profileFile({tracks: [{...local, id: local?.id ?? newId(), name: title, length, image,
+        text = await profileFile({tracks: [{...local, id: local?.id ?? newId(), name: local?.name ?? title, length, image,
           slotForgePlan: text, planner: 'slotforge', records: local?.records ?? {}}]}).text();
       }
       this.preview = previewProfiles(text, this.before, this.keys, !slotForge && /\.csv$/i.test(file.name));

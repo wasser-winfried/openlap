@@ -75,6 +75,10 @@
         </ion-input>
       </ion-item>
       <ion-item>
+        <ion-textarea [label]="'Track aliases' | translate" labelPlacement="stacked" [autoGrow]="true"
+                      [placeholder]="'One alternative name per line' | translate" [(ngModel)]="aliasInput"></ion-textarea>
+      </ion-item>
+      <ion-item>
         <ion-input [maxlength]="codeLength" [(ngModel)]="draft.code" autocapitalize="characters"
                    [placeholder]="automaticCode || ('Automatic' | translate)">
           <span slot="label" translate>Short code</span>
