@@ -59,15 +59,16 @@ Control Unit connection, including while selecting a device.
   number inferred from the title, scale and series before saving. Source
   links open the original listings. Tap a thumbnail to select another
   photo before saving. The Garage tries the manufacturer's images first,
-  then retailer images when available. Shopify images are stored locally;
-  **Online only** photos are links to external servers and require an
+  then retailer images when available. The selected image is stored locally
+  if the image host allows downloads. **Online only** photos are links to external servers and require an
   internet connection in the Garage and leaderboard. Use **Car image**
   to replace one with a local photo. Load an existing car from the catalog
   again to add the new image choices.
-- **Remove white background** is on by default in Garage. The Garage and
-  leaderboard make near-white areas connected to the image border transparent
-  for display only. Turn it off for a car if white bodywork disappears. The
-  stored image is unchanged. New PNG and WebP uploads retain transparency.
+- **Remove white background** is off by default, including for imported cars
+  without an explicit setting. Enable it per car in the Garage to make near-white
+  areas connected to the image border transparent and lightly soften the
+  resulting edges in the Garage and leaderboard. The stored image is unchanged.
+  New PNG and WebP uploads retain existing transparency.
   Online photos are shown unchanged if their host blocks pixel access.
 - Searches run locally against a merged index: the live Carrera DIGITAL car
   collections, a bundled snapshot of publicly listed DIGITAL 124, DIGITAL 132
@@ -167,11 +168,18 @@ Control Unit connection, including while selecting a device.
 - The live qualifying and race screens show the linked championship and
   Race Event below the track.
   Leaderboard views that show vehicles use the Garage model name in smaller,
-  wrapping text instead of the vehicle code.
+  wrapping text instead of the vehicle code. On desktop and TV layouts with
+  at least a 1200 × 500 CSS-pixel viewport, a small vehicle photo appears to
+  the left of the names when vehicle images are enabled. The photos share a
+  common width. The photo frame follows the height of the adjacent names;
+  taller photos are cropped at the top and bottom without stretching.
+  If no photo is saved, an illustrated car uses the position marker's color
+  for its bodywork.
 - The Demo Control Unit uses the configured controller assignments and shared
   qualifying car first. It fills unassigned drivers and cars from available
   driver profiles and Garage entries, using demo placeholders only when those
-  profiles run out. The selected track (or the Race Event track) determines
+  profiles run out. The leaderboard uses the assigned Garage photo when available.
+  The selected track (or the Race Event track) determines
   which saved vehicle tuning overrides the defaults for the simulation.
   Drivers and cars are marked as **Demo**. After a completed demo qualifying lap,
   **Restart** suggests the next driver in the configured pool.
@@ -179,13 +187,17 @@ Control Unit connection, including while selecting a device.
   until the app reloads. Simulated results do not enter race history,
   track records, official rankings or exports.
 - Open **Import / Export** from the **Garage**, **Drivers** or **Tracks**
-  overview to transfer only that section as JSON or CSV.
+  overview for JSON or CSV export. Leave **All entries** enabled or turn it
+  off and select one or more entries. Exporting selected drivers does not
+  include controller assignments.
+  Use **Search** in long pickers to filter by name or displayed short code.
+  In a multi-select picker, changing the search keeps choices already checked.
   **Settings → Import / Export** transfers selected sections together or
   separately as JSON: Garage profiles (including images, links and tuning),
   driver profiles (including previous names, notes and archived drivers),
   controller assignments with colors, tracks with images, lengths and lap records, and tuning
-  defaults, presets, controller values and controller images. Online-only
-  photos remain links. Select sections before choosing a file. Review new
+  defaults, presets, controller values and controller images. Online images
+  are saved locally on import when the host allows downloads. Select sections before choosing a file. Review new
   entries and choose **Local** or **File** for each conflict, then confirm
   **Import**. Cars match by article number or EAN, then by full model
   designation. Older entries without identifiers can match by name.
@@ -226,14 +238,36 @@ Control Unit connection, including while selecting a device.
   collisions. Enter up to eight characters or clear the field to regenerate it.
   In **Details**, load a JPEG, PNG or WebP image (up to 10 MB) and
   save to show it on the card. Images are resized to fit 320 × 200 pixels.
-  **Tracks → Import / Export** transfers only tracks. Use JSON for images
-  and records or CSV for IDs, names, short codes and lengths. Importing a track without
-  an image keeps its local image.
+  Use **Open in SoftyRoyal** to plan a layout. Paste a shared plan URL or its
+  ID to link the track. Open Lap tries to save the preview locally; when
+  SoftyRoyal blocks the download, the preview remains online. The current
+  track image also appears in the leaderboard footer to the right of **PACE CAR / ESC**.
+  Cards center the image below the track name and trim
+  empty edges from local images without changing the saved image. Below
+  the image, the length appears on the left and the plan ID links directly
+  to SoftyRoyal on the right. To keep
+  an image offline, export a PNG in SoftyRoyal and use **Load**.
+  Copy the lap distance from the planner into **Track length (m)**;
+  the dimensions in SoftyRoyal's track search describe the footprint, not the
+  lap distance.
+  Select the **Track planner** in the editor, or choose **None** to use the
+  track without a planner link. For [SlotForge Circuit](https://slotforge.github.io/circuit/online/),
+  export the **Track file** (`.slotforge.json`) and optionally a PNG, then select
+  both together under **Import SlotForge track**. The image is saved locally.
+  Select a closed lane's length and save the track. If the file has no supported
+  closed lap, the current length is kept. **Export SlotForge** downloads the
+  original plan to reopen in SlotForge; the tile opens the editor, not a shared plan.
+  **Tracks → Import / Export** also accepts SlotForge files directly. Open Lap
+  JSON and CSV include the planner, IDs, locally saved picture and full SlotForge
+  plan. JSON also includes lap records and is recommended for backups because
+  spreadsheet programs may truncate long CSV fields. Older files still import;
+  omitted planner details and images keep their local values.
   Open a card to edit its details or view records under **Statistics**
   without changing the active track. Use **Active** to select a track to record the fastest
   completed lap overall and in each session type, with driver and date.
-  Choose a track directly in **Free Practice** before the first crossing,
-  or in **Qualifying** and **Race** setup before selecting **Start**.
+  Choose a track in the **Free Practice**, **Qualifying** or **Race** setup
+  before selecting **Start**. In Free Practice, you can also change the
+  track directly before the first crossing.
   The selection is remembered. **None** disables track records. A running
   session keeps its track, including the original name and length, until
   restart. Clearing records does not delete saved sessions.
@@ -669,7 +703,7 @@ converts vehicle names to codes. When a car matches a local profile, its
 local code is used throughout the imported grids, templates and results.
 
 1. Finish saving the evening's races. In **Championships**, select the
-   series and choose **Export championship**. Take the `.openlap.json`
+   series and choose **Export championship JSON** under **Details**. Take the `.openlap.json`
    file to the next computer. It contains only this series, its events,
    bonuses, scoring, template and associated races, including assignments,
    incidents, timestamps and sectors. It also includes referenced driver
