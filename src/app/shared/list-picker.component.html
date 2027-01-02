@@ -30,7 +30,7 @@
       <span *ngIf="hasImages" class="choice-frame">
         <img *ngIf="choice.image" loading="lazy" referrerpolicy="no-referrer" alt=""
              [carPhoto]="choice.image" [removeWhite]="choice.removeWhite == true" [trimEmpty]="choice.trimEmpty == true"
-             [softenEdges]="choice.softenEdges !== false" [disablePhotoPreview]="true">
+             [softenEdges]="choice.softenEdges !== false" [removeShadow]="choice.removeShadow !== false" [disablePhotoPreview]="true">
       </span>
     </span>
   </ng-template>

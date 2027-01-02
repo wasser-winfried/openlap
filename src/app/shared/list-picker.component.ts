@@ -7,6 +7,7 @@ interface ListChoice {
   image?: string;
   removeWhite?: boolean;
   softenEdges?: boolean;
+  removeShadow?: boolean;
   trimEmpty?: boolean;
 }
 

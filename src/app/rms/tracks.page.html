@@ -44,7 +44,7 @@
           <span class="model">{{track.name}}</span>
           <img *ngIf="(track.image || (trackPlanner(track) == 'softyroyal' && planPreviewUrl(track.softyRoyalId))) as image"
                class="track-image" [class.plan-preview]="!track.image" [carPhoto]="image"
-               [removeWhite]="!!track.image" [softenEdges]="false" [trimEmpty]="!!track.image"
+               [removeWhite]="!!track.image" [softenEdges]="false" [removeShadow]="false" [trimEmpty]="!!track.image"
                alt="" loading="lazy" referrerpolicy="no-referrer">
           <div class="track-meta" *ngIf="track.length || trackPlanner(track) != 'none'">
             <span *ngIf="track.length">{{'Length' | translate}}: {{track.length}} m</span>

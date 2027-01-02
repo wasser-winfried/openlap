@@ -60,7 +60,7 @@ export class FilterSelectComponent<T extends FilterItem> {
     if (this.pictures == 'track') {
       const image = item.image || (trackPlanner(item) == 'softyroyal' ? softyRoyalPreviewUrl(item.softyRoyalId) : undefined);
       return {label: item.code ? `${item.code}\n${item.name}` : label, image,
-        removeWhite: !!item.image, trimEmpty: !!item.image, softenEdges: false};
+        removeWhite: !!item.image, trimEmpty: !!item.image, softenEdges: false, removeShadow: false};
     }
     return {label: item.code ? `${item.code}\n${item.name}` : label, image: item.image, removeWhite: item.removeWhite};
   }

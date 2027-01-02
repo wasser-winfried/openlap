@@ -2,15 +2,29 @@ import { Directive, ElementRef, HostBinding, HostListener, Input, OnChanges } fr
 import { LoggingService } from '../services/logging.service';
 
 // Flood only from the edges so white decals enclosed by the car stay intact.
-function clearBackground({width, height, data}: ImageData, softenEdges: boolean) {
+// Drop shadows are followed as smooth, neutral gray gradients; sharp car edges stop the flood.
+function clearBackground({width, height, data}: ImageData, softenEdges: boolean, removeShadow: boolean) {
   const queue = new Uint32Array(width * height);
+  const removed = new Uint8Array(queue.length);
   let count = 0;
-  function visit(index: number) {
+  function visit(index: number, from?: number) {
     const i = index * 4;
-    if (data[i + 3] == 255 && Math.min(data[i], data[i + 1], data[i + 2]) >= 245) {
-      data[i + 3] = 0;
-      queue[count++] = index;
+    if (removed[index] || data[i + 3] != 255) {
+      return;
     }
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const min = Math.min(r, g, b);
+    if (min < 245) {
+      if (from === undefined || !removeShadow || Math.max(r, g, b) - min > 4) {
+        return;
+      }
+      const j = from * 4;
+      if (Math.abs(r + g + b - data[j] - data[j + 1] - data[j + 2]) > 12) {
+        return;
+      }
+    }
+    removed[index] = 1;
+    queue[count++] = index;
   }
   for (let x = 0; x < width; x++) {
     visit(x);
@@ -25,25 +39,29 @@ function clearBackground({width, height, data}: ImageData, softenEdges: boolean)
   }
   for (let i = 0; i < count; i++) {
     const index = queue[i];
-    if (index % width) visit(index - 1);
-    if (index % width < width - 1) visit(index + 1);
-    if (index >= width) visit(index - width);
-    if (index < queue.length - width) visit(index + width);
+    if (index % width) visit(index - 1, index);
+    if (index % width < width - 1) visit(index + 1, index);
+    if (index >= width) visit(index - width, index);
+    if (index < queue.length - width) visit(index + width, index);
   }
   if (count == queue.length) {
     return false;
   }
+  // Colors are compared during the flood, so only rewrite removed pixels afterwards.
+  for (let n = 0; n < count; n++) {
+    const i = queue[n] * 4;
+    const min = Math.min(data[i], data[i + 1], data[i + 2]);
+    // A black pixel with this alpha looks identical on white and fades on dark backgrounds.
+    data[i + 3] = min >= 245 ? 0 : 255 - min;
+    data[i] = data[i + 1] = data[i + 2] = 0;
+  }
   if (softenEdges) {
-    const removed = new Uint8Array(queue.length);
-    for (let i = 0; i < count; i++) {
-      removed[queue[i]] = 1;
-    }
     // Feather only the alpha of foreground pixels next to newly removed background.
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const index = y * width + x;
         const alpha = index * 4 + 3;
-        if (!data[alpha]) {
+        if (removed[index] || !data[alpha]) {
           continue;
         }
         let weight = 0;
@@ -82,6 +100,7 @@ export class CarPhotoDirective implements OnChanges {
   @Input() carPhoto: string;
   @Input() removeWhite = false;
   @Input() softenEdges = true;
+  @Input() removeShadow = true;
   @Input() trimEmpty = false;
   @HostBinding('src') src: string;
 
@@ -112,7 +131,7 @@ export class CarPhotoDirective implements OnChanges {
     const context = canvas.getContext('2d');
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const cleared = clearBackground(pixels, this.softenEdges);
+    const cleared = clearBackground(pixels, this.softenEdges, this.removeShadow);
     const bounds = this.trimEmpty && visibleBounds(pixels);
     const cropped = bounds && (bounds.width < canvas.width || bounds.height < canvas.height);
     if (cropped) {
