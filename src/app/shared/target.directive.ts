@@ -1,7 +1,7 @@
 import { Directive, HostListener, Input } from '@angular/core';
 
 @Directive({
-    selector: 'a[target]',
+    selector: 'a[target="_system"]',
     standalone: false
 })
 export class TargetDirective {
