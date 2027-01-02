@@ -126,6 +126,7 @@ export function importVehicles(incoming: Vehicle[], local: Vehicle[], reserved: 
       return {...fresh[next++], trackTuning};
     }
     return {...car, name: existing.name, code: existing.code,
+      removeWhite: car.removeWhite ?? existing.removeWhite,
       trackTuning: trackTuning ? {...existing.trackTuning, ...trackTuning} : existing.trackTuning,
       article: car.article || existing.article, ean: car.ean || existing.ean, model: car.model || existing.model};
   });

@@ -252,7 +252,7 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   removeWhite(item: LeaderboardItem) {
-    return this.profiles.get(item.car?.trim())?.removeWhite !== false;
+    return this.profiles.get(item.car?.trim())?.removeWhite == true;
   }
 
   carModel(item: LeaderboardItem) {

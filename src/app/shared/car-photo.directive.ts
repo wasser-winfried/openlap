@@ -2,7 +2,7 @@ import { Directive, ElementRef, HostBinding, HostListener, Input, OnChanges } fr
 import { LoggingService } from '../services/logging.service';
 
 // Flood only from the edges so white decals enclosed by the car stay intact.
-function clearBackground({width, height, data}: ImageData) {
+function clearBackground({width, height, data}: ImageData, softenEdges: boolean) {
   const queue = new Uint32Array(width * height);
   let count = 0;
   function visit(index: number) {
@@ -30,13 +30,59 @@ function clearBackground({width, height, data}: ImageData) {
     if (index >= width) visit(index - width);
     if (index < queue.length - width) visit(index + width);
   }
-  return count < queue.length;
+  if (count == queue.length) {
+    return false;
+  }
+  if (softenEdges) {
+    const removed = new Uint8Array(queue.length);
+    for (let i = 0; i < count; i++) {
+      removed[queue[i]] = 1;
+    }
+    // Feather only the alpha of foreground pixels next to newly removed background.
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const index = y * width + x;
+        const alpha = index * 4 + 3;
+        if (!data[alpha]) {
+          continue;
+        }
+        let weight = 0;
+        for (let ny = Math.max(0, y - 1); ny <= Math.min(height - 1, y + 1); ny++) {
+          for (let nx = Math.max(0, x - 1); nx <= Math.min(width - 1, x + 1); nx++) {
+            weight += removed[ny * width + nx] * (nx == x || ny == y ? 2 : 1);
+          }
+        }
+        data[alpha] *= 1 - weight / 20;
+      }
+    }
+  }
+  return true;
+}
+
+function visibleBounds({width, height, data}: ImageData) {
+  let left = width, top = height, right = -1, bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3]) {
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
+      }
+    }
+  }
+  if (right >= left && bottom >= top) {
+    return {left, top, width: right - left + 1, height: bottom - top + 1};
+  }
+  return undefined;
 }
 
 @Directive({selector: 'img[carPhoto]', standalone: false})
 export class CarPhotoDirective implements OnChanges {
   @Input() carPhoto: string;
-  @Input() removeWhite = true;
+  @Input() removeWhite = false;
+  @Input() softenEdges = true;
+  @Input() trimEmpty = false;
   @HostBinding('src') src: string;
 
   constructor(private element: ElementRef<HTMLImageElement>, private logger: LoggingService) {}
@@ -66,8 +112,15 @@ export class CarPhotoDirective implements OnChanges {
     const context = canvas.getContext('2d');
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    if (clearBackground(pixels)) {
-      context.putImageData(pixels, 0, 0);
+    const cleared = clearBackground(pixels, this.softenEdges);
+    const bounds = this.trimEmpty && visibleBounds(pixels);
+    const cropped = bounds && (bounds.width < canvas.width || bounds.height < canvas.height);
+    if (cropped) {
+      canvas.width = bounds.width;
+      canvas.height = bounds.height;
+    }
+    if (cleared || cropped) {
+      context.putImageData(pixels, cropped ? -bounds.left : 0, cropped ? -bounds.top : 0);
       this.src = canvas.toDataURL('image/png');
     }
   }

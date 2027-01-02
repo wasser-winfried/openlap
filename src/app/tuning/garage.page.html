@@ -15,7 +15,7 @@
     </ion-buttons>
   </ion-toolbar>
   <ion-item *ngIf="draft && profiles.length && tab != 'Details'" button [disabled]="busy" (click)="chooseProfile()">
-    <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite !== false" alt=""></ion-thumbnail>
+    <ion-thumbnail *ngIf="draft.image" slot="start"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite == true" alt=""></ion-thumbnail>
     <ion-label class="vehicle-summary ion-text-wrap">
       <strong>{{draft.name || ('New' | translate)}}</strong>
       <span *ngIf="vehicleDetails(draft) as details">{{details}}</span>
@@ -51,7 +51,7 @@
           </span>
           <span class="vehicle-name">{{car.name}}</span>
           <img *ngIf="car.image" loading="lazy" referrerpolicy="no-referrer" [carPhoto]="car.image"
-               [removeWhite]="car.removeWhite !== false" alt="">
+               [removeWhite]="car.removeWhite == true" alt="">
           <span *ngIf="car.model" class="vehicle-model">{{car.model}}</span>
           <span class="vehicle-team" *ngIf="tileDetails(car) as details">{{details}}</span>
         </button>
@@ -67,7 +67,7 @@
         <span class="field-label" translate>Car image</span>
         <input hidden type="file" #file accept="image/jpeg,image/png,image/webp" (change)="picture(file)">
         <div>
-          <ion-thumbnail *ngIf="draft.image"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite !== false" alt=""></ion-thumbnail>
+          <ion-thumbnail *ngIf="draft.image"><img referrerpolicy="no-referrer" [carPhoto]="draft.image" [removeWhite]="draft.removeWhite == true" alt=""></ion-thumbnail>
           <ion-button fill="clear" [disabled]="busy" (click)="file.click()">{{'Load' | translate}}</ion-button>
           <ion-button *ngIf="draft.image" [disabled]="busy" fill="clear" color="danger" (click)="draft.image = ''">
             {{'Delete' | translate}}
@@ -75,7 +75,7 @@
         </div>
       </ion-item>
       <ion-item *ngIf="draft.image">
-        <ion-toggle [checked]="draft.removeWhite !== false" (ionChange)="draft.removeWhite = $event.detail.checked">
+        <ion-toggle [checked]="draft.removeWhite == true" (ionChange)="draft.removeWhite = $event.detail.checked">
           {{'Remove white background' | translate}}
         </ion-toggle>
       </ion-item>
