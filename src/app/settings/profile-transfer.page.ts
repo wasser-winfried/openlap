@@ -4,9 +4,11 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AppSettings, defaultPresets } from '../app-settings';
+import { newId } from '../rms/championship';
+import { parseSlotForgePlan, slotForgeFiles } from '../rms/slotforge';
 import { AppService, I18nToastService, LoggingService, TracksService } from '../services';
 import { canonical } from '../shared/canonical';
-import { describeProfile, localTrackImages, localVehicleImages } from '../tuning/car-image';
+import { carImage, describeProfile, localTrackImages, localVehicleImages } from '../tuning/car-image';
 import type { ProfileData, previewProfiles } from './profile-transfer';
 
 @Component({
@@ -112,17 +114,36 @@ export class ProfileTransferPage {
     }
   }
 
-  async readFile(input: HTMLInputElement) {
-    const file = input.files?.[0];
+  async readFile(input: HTMLInputElement, slotForge = false) {
+    const files = Array.from(input.files ?? []);
     input.value = '';
-    if (!file) {
+    if (!files.length) {
       return;
     }
     this.busy = true;
     try {
-      const {previewProfiles} = await import('./profile-transfer');
+      const {previewProfiles, profileFile} = await import('./profile-transfer');
       this.before = await this.snapshot();
-      this.preview = previewProfiles(await file.text(), this.before, this.keys, /\.csv$/i.test(file.name));
+      const {layout: file, picture} = slotForge ? slotForgeFiles(files) : {layout: files[0], picture: undefined};
+      let text = await file.text();
+      if (slotForge) {
+        const {title, lengths} = parseSlotForgePlan(text);
+        const local = this.before.tracks.find(track => track.name.toLowerCase() == title.toLowerCase());
+        const image = picture ? await carImage(picture) : local?.image;
+        let length = local?.length;
+        if (lengths.length) {
+          length = await this.tracks.chooseSlotForgeLength(lengths);
+          if (length == null) {
+            this.cancel();
+            return;
+          }
+        } else {
+          this.toast.showLongCenter('No closed lap found; track length unchanged');
+        }
+        text = await profileFile({tracks: [{...local, id: local?.id ?? newId(), name: title, length, image,
+          slotForgePlan: text, planner: 'slotforge', records: local?.records ?? {}}]}).text();
+      }
+      this.preview = previewProfiles(text, this.before, this.keys, !slotForge && /\.csv$/i.test(file.name));
     } catch (error) {
       this.cancel();
       this.logger.error('Reading profile file', error);

@@ -6,6 +6,7 @@ import { matchVehicle } from '../vehicle-codes';
 const carFields = ['manufacturer', 'model', 'article', 'series', 'scale', 'racingNumber', 'team', 'ean', 'decoder'] as const;
 const columns = ['type', 'id', 'name', 'code', 'color', 'archived', 'nickname', 'notes',
   ...carFields, 'speed', 'brake', 'fuel', 'length'];
+const trackColumns = ['softyRoyalId', 'image', 'slotForgePlan', 'planner'];
 
 function escapeCell(value: string) {
   const safe = value.replace(/^(?='|[\s]*[=+\-@]|\t|\r)/, "'");
@@ -13,8 +14,13 @@ function escapeCell(value: string) {
 }
 
 export function profileCsv(data: ProfileExportData) {
-  const header = data.vehicles?.some(car => Object.keys(car.trackTuning ?? {}).length) ?
-    [...columns, 'trackTuning'] : columns;
+  const header = [...columns];
+  if (data.vehicles?.some(car => Object.keys(car.trackTuning ?? {}).length)) {
+    header.push('trackTuning');
+  }
+  if (data.tracks?.length) {
+    header.push(...trackColumns);
+  }
   const lines = [header.join(';')];
   function add(values: Record<string, unknown>) {
     lines.push(header.map(key => escapeCell(String(values[key] ?? ''))).join(';'));
@@ -40,16 +46,39 @@ export function profileCsv(data: ProfileExportData) {
 // Parse the exported semicolon dialect, including quoted line breaks and doubled quotes.
 function parseRows(text: string) {
   const rows: string[][] = [];
-  const cell = /(?:"((?:[^"]|"")*)"|([^";\r\n]*))(;|\r\n?|\n)/y;
+  const quoted = /"([^"]*)"/y;
+  const unquoted = /[^";\r\n]*/y;
+  const separator = /;|\r\n?|\n/y;
   const source = text.replace(/^\ufeff/, '') + '\n';
   let row: string[] = [];
-  while (cell.lastIndex < source.length) {
-    const match = cell.exec(source);
-    if (!match) {
+  let index = 0;
+  while (index < source.length) {
+    let value: string;
+    if (source[index] == '"') {
+      const parts: string[] = [];
+      do {
+        quoted.lastIndex = index;
+        const part = quoted.exec(source);
+        if (!part) {
+          throw new Error('Unterminated CSV field');
+        }
+        parts.push(part[1]);
+        index = quoted.lastIndex;
+      } while (source[index] == '"');
+      value = parts.join('"');
+    } else {
+      unquoted.lastIndex = index;
+      value = unquoted.exec(source)[0];
+      index = unquoted.lastIndex;
+    }
+    separator.lastIndex = index;
+    const next = separator.exec(source);
+    if (!next) {
       throw new Error('Malformed CSV field');
     }
-    row.push((match[1]?.replace(/""/g, '"') ?? match[2]).replace(/^'(?='|\s*[=+\-@]|\t|\r)/, ''));
-    if (match[3] != ';') {
+    index = separator.lastIndex;
+    row.push(value.replace(/^'(?='|\s*[=+\-@]|\t|\r)/, ''));
+    if (next[0] != ';') {
       if (row.length > 1 || row[0]) {
         rows.push(row);
       }
@@ -61,9 +90,12 @@ function parseRows(text: string) {
 
 export function parseProfileCsv(text: string, before: ProfileData): Partial<ProfileData> {
   const [header, ...rows] = parseRows(text);
-  if (!rows.length || ![columns.length, columns.length + 1].includes(header.length) ||
-      columns.some((key, i) => key != header[i]) ||
-      (header.length > columns.length && header[columns.length] != 'trackTuning')) {
+  const extra = header?.slice(columns.length) ?? [];
+  if (extra[0] == 'trackTuning') {
+    extra.shift();
+  }
+  if (!rows.length || columns.some((key, i) => key != header[i]) ||
+      (extra.length && (extra.length != trackColumns.length || trackColumns.some((key, i) => key != extra[i])))) {
     throw new Error('Invalid profile CSV header or no data');
   }
   const data: Partial<ProfileData> = {};
@@ -103,8 +135,16 @@ export function parseProfileCsv(text: string, before: ProfileData): Partial<Prof
     case 'track': {
       const local = before.tracks.find(t => t.name.toLowerCase() == name.toLowerCase());
       data.tracks ??= [];
+      const valuePlanner = fields['planner'];
+      const planner = valuePlanner == 'none' || valuePlanner == 'softyroyal' || valuePlanner == 'slotforge' ?
+        valuePlanner : undefined;
+      if (valuePlanner && !planner) {
+        throw new Error('Invalid track planner');
+      }
       data.tracks.push({id: id || local?.id || newId(), name, code: code || undefined,
-        length: value('length') ?? undefined, records: {}});
+        length: value('length') ?? undefined, records: {}, image: fields['image'] || undefined,
+        softyRoyalId: fields['softyRoyalId'] || undefined, slotForgePlan: fields['slotForgePlan'] || undefined,
+        planner});
       break;
     }
     default:

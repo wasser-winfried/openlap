@@ -26,10 +26,16 @@
     <div class="ion-padding">
       <input #file hidden type="file" accept=".json,.csv,application/json,text/csv" (change)="readFile(file)">
       <ion-button fill="outline" [disabled]="busy || !keys.length" (click)="file.click()">{{'Import' | translate}} JSON / CSV</ion-button>
+      <ng-container *ngIf="section == 'tracks'">
+        <input #slotForge hidden type="file" multiple accept=".json,.slotforge,application/json,image/png,image/jpeg,image/webp"
+               (change)="readFile(slotForge, true)">
+        <ion-button fill="outline" [disabled]="busy" (click)="slotForge.click()">{{'Import SlotForge track' | translate}}</ion-button>
+      </ng-container>
       <ion-button [disabled]="!canExport" (click)="exportProfiles()">{{'Export' | translate}} JSON</ion-button>
       <ion-button fill="outline" [disabled]="!canExport || !(selected.drivers || selected.vehicles || selected.tracks)"
                   (click)="exportProfiles('csv')">{{'Export' | translate}} CSV</ion-button>
     </div>
+    <ion-note *ngIf="section == 'tracks'" class="ion-padding" translate>Select the SlotForge JSON and optionally its exported image together.</ion-note>
   </ion-list>
   <ion-list *ngIf="preview">
     <ion-item>
