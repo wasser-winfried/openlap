@@ -16,7 +16,7 @@ export class VoicePage implements OnDestroy, OnInit {
 
   options = new Options();
 
-  voices = [];
+  voices: Awaited<ReturnType<SpeechService['getVoices']>> = [];
 
   private subscription: Subscription;
 

@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { AppSettings, defaultTuning, Vehicle } from '../app-settings';
 import { vehicleCode, vehicleOption } from '../vehicle-codes';
-import { pickVehicle } from '../shared/vehicle-picker.component';
+import { pickList, pickVehicle } from '../shared/list-picker.component';
 import { RaceHistoryService, RaceRecord } from '../rms/race-history.service';
 import { I18nAlertService } from './i18n-alert.service';
 import { I18nToastService } from './i18n-toast.service';
@@ -109,26 +109,15 @@ export class AssignmentPickerService {
           return role == 'confirm' ? choices[data] : undefined;
         }
       } else if (choices.length) {
-        const picker = await this.alert.create({
+        const {role, data} = await pickList(this.modal, {
           header: options.qualifying ? 'Qualifying' : 'Driver',
           subHeader: options.subHeader,
-          backdropDismiss: !options.qualifying,
-          inputs: choices.map(name => ({
-            type: 'radio', value: name, checked: name == current,
-            label: name || this.translate.instant('None')
-          })),
-          buttons: [
-            ...(options.qualifying ? [] : [{text: 'Cancel', role: 'cancel'}]),
-            {text: 'New', role: 'new'},
-            {text: 'OK', role: 'confirm', handler: value => value != null}
-          ]
+          required: options.qualifying, allowNew: true, selected: choices.indexOf(current),
+          choices: choices.map(name => ({label: name || this.translate.instant('None')}))
         });
-        await picker.present();
-        const {role, data} = await picker.onWillDismiss<{values: string}>();
         if (role != 'new') {
-          return role == 'confirm' ? data.values : undefined;
+          return role == 'confirm' ? choices[data] : undefined;
         }
-        await picker.onDidDismiss();
       }
       const name = await this.create(field, names, options, options.qualifying && !choices.length);
       if (name || !choices.length) {

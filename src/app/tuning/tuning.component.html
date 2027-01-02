@@ -170,13 +170,9 @@
       <ion-button slot="end" *ngIf="images[controller]" color="danger" fill="clear" (click)="setImage('')">{{'Delete' | translate}}</ion-button>
     </ion-item>
     <ion-item>
-      <ion-select [(ngModel)]="preset" [label]="'Difficulty preset' | translate"
-                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-        <ion-select-option value="">{{'None' | translate}}</ion-select-option>
-        <ion-select-option *ngFor="let p of presets" [value]="p.name">
-          {{p.name}} · {{'Speed' | translate}} {{p.speed}}/15 · {{'Brake' | translate}} {{p.brake}}/15
-        </ion-select-option>
-      </ion-select>
+      <filter-select [label]="'Difficulty preset' | translate" [items]="presets" itemKey="name" [value]="preset"
+                     [noneLabel]="'None' | translate" [format]="presetLabel"
+                     (selectionChange)="preset = $event?.name ?? ''"></filter-select>
     </ion-item>
     <ion-item>
       <ion-buttons slot="end">

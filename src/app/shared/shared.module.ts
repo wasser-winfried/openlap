@@ -15,11 +15,13 @@ import { SortTilesPipe } from './sort-tiles.pipe';
 import { TargetDirective } from './target.directive';
 import { TimePipe } from './time.pipe';
 import { StatsTableComponent } from './stats-table.component';
-import { VehiclePickerComponent } from './vehicle-picker.component';
+import { ListPickerComponent } from './list-picker.component';
+import { FilterSelectComponent } from './filter-select.component';
 
 @NgModule({
   declarations: [
-    VehiclePickerComponent,
+    ListPickerComponent,
+    FilterSelectComponent,
     CarPhotoDirective,
     PhotoPreviewDirective,
     CatalogImportComponent,
@@ -33,6 +35,7 @@ import { VehiclePickerComponent } from './vehicle-picker.component';
     TimePipe
   ],
   exports: [
+    FilterSelectComponent,
     CarPhotoDirective,
     PhotoPreviewDirective,
     CatalogImportComponent,

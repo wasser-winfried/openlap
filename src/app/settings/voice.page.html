@@ -12,10 +12,10 @@
 <ion-content>
   <ion-list>
     <ion-item>
-      <ion-select label="{{'Voice' | translate}}" [disabled]="!options.language || voices.length < 2" [(ngModel)]="options.voice" (ionChange)="update()" cancelText="{{'Cancel' | translate}}" okText="{{'OK' | translate}}">
-        <ion-select-option translate value="">Default</ion-select-option>
-        <ion-select-option *ngFor="let v of voices" value="{{v.identifier}}">{{v.name}}</ion-select-option>
-      </ion-select>
+      <filter-select [label]="'Voice' | translate" [disabled]="!options.language || voices.length < 2"
+                     [items]="voices" itemKey="identifier" [value]="options.voice ?? ''"
+                     [noneLabel]="'Default' | translate"
+                     (selectionChange)="options.voice = $event?.identifier ?? ''; update()"></filter-select>
     </ion-item>
     <ion-item>
       <!-- WebSpeech: 0.1..10-->

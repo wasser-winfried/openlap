@@ -26,12 +26,9 @@
 <ion-content class="race-screen">
   <ng-container *ngIf="mode == 'practice' || (cu | async)">
     <ion-item class="track" *ngIf="tracks.tracks | async as data">
-      <ion-select *ngIf="mode == 'practice' && !trackLocked; else currentTrack"
-                  [label]="'Track' | translate" [value]="data.active" (ionChange)="tracks.select($event.detail.value)"
-                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-        <ion-select-option value="">{{'None' | translate}}</ion-select-option>
-        <ion-select-option *ngFor="let track of data.list" [value]="track.id">{{track.code}} · {{track.name}}</ion-select-option>
-      </ion-select>
+      <filter-select *ngIf="mode == 'practice' && !trackLocked; else currentTrack"
+                     [label]="'Track' | translate" [items]="data.list" itemKey="id" [value]="data.active"
+                     [noneLabel]="'None' | translate" (selectionChange)="tracks.select($event?.id ?? '')"></filter-select>
       <ng-template #currentTrack>
         <ion-label class="ion-text-wrap">
           {{sessionTrack?.name || ('Unknown track' | translate)}}

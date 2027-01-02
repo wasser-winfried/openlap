@@ -1,0 +1,30 @@
+:host {
+  flex: 1;
+  min-width: 0;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  min-height: 2.75em;
+  padding: 0 0.5em 0 0;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  text-align: start;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: end;
+}

@@ -13,6 +13,7 @@ import { DemoPeripheral } from '../backend/demo';
 import { ControlUnit } from '../carrera';
 import { DriverDirectory } from '../driver-directory';
 import { DisplayService } from '../services';
+import { pickList } from '../shared/list-picker.component';
 import { AppService, AssignmentPickerService, ControlUnitService, GarageService, LoggingService, SpeechService, I18nAlertService, I18nToastService, Track, TracksService } from '../services';
 import { assignedCarTuning } from '../tuning/controller-tuning';
 
@@ -678,17 +679,10 @@ export class RmsPage implements OnDestroy, OnInit {
     if (!shared?.drivers.length) {
       return undefined;
     }
-    return this.alert.create({
+    return pickList(this.modalCtrl, {
       header: 'Qualifying', subHeader: `Demo · #${shared.controller + 1} · ${shared.car}`,
-      inputs: shared.drivers.map((name, index) => ({
-        type: 'radio', label: name, value: name, checked: index == 0
-      })),
-      buttons: [{text: 'OK', role: 'confirm'}]
-    }).then(async dialog => {
-      await dialog.present();
-      const {data} = await dialog.onDidDismiss<{values: string}>();
-      return data?.values ?? shared.drivers[0];
-    });
+      selected: 0, choices: shared.drivers.map(name => ({label: name}))
+    }).then(({role, data}) => shared.drivers[role == 'confirm' ? data : 0]);
   }
 
   private async manualRaceEvent() {

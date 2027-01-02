@@ -48,6 +48,8 @@ export class TuningComponent implements OnChanges {
 
   readonly fromCU = fromCU;
   readonly toCU = toCU;
+  readonly presetLabel = ({name, speed, brake}: TuningSettings['presets'][number]) =>
+    `${name} · ${this.translate.instant('Speed')} ${speed}/15 · ${this.translate.instant('Brake')} ${brake}/15`;
 
   constructor(private logger: LoggingService, private cu: ControlUnitService, private popover: PopoverController,
     private alert: I18nAlertService, private toast: I18nToastService, app: AppService, settings: AppSettings,

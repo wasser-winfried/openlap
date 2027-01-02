@@ -11,7 +11,7 @@ import { fromCU, toCU } from './controller-tuning';
 import { loadVehicleCatalog, matchingDetails, Product, requestedNumber, searchProducts } from './catalog';
 import { vehicleHistory } from './vehicle-history';
 import { vehicleCode, vehicleCodeLength, vehicleDetails, vehicleName, vehicleOption } from '../vehicle-codes';
-import { pickVehicle } from '../shared/vehicle-picker.component';
+import { pickVehicle } from '../shared/list-picker.component';
 
 @Component({
   templateUrl: 'garage.page.html',

@@ -60,24 +60,17 @@
       </div>
     </div>
     <ion-item *ngIf="tab == 'history' || tab == 'statistics'">
-      <ion-select [value]="tab != 'statistics' ? draft.id : allDrivers ? '' : draft.name == selectedName ? draft.id : undefined"
-                  [placeholder]="selectedName" [label]="'Driver' | translate"
-                  (ionChange)="$event.detail.value ? select($event.detail.value) : allDrivers = true"
-                  [disabled]="busy" [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-        <ion-select-option *ngIf="tab == 'statistics'" value="">{{'All drivers' | translate}}</ion-select-option>
-        <ion-select-option *ngFor="let p of profiles" [value]="p.id">
-          {{p.name}}{{p.archived ? ' · ' + ('Archived' | translate) : ''}}
-        </ion-select-option>
-      </ion-select>
+      <filter-select [items]="profiles" itemKey="id" [disabled]="busy"
+                     [value]="tab != 'statistics' ? draft.id : allDrivers ? '' : draft.name == selectedName ? draft.id : undefined"
+                     [placeholder]="selectedName" [label]="'Driver' | translate"
+                     [noneLabel]="tab == 'statistics' ? ('All drivers' | translate) : undefined"
+                     (selectionChange)="$event ? select($event.id) : allDrivers = true"></filter-select>
     </ion-item>
     <ng-container *ngIf="tab == 'statistics'">
       <ion-item *ngIf="championships.length">
-        <ion-select [value]="championshipId" [label]="'Championship' | translate"
-                    (ionChange)="filterStatistics($event.detail.value)"
-                    [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-          <ion-select-option value="">{{'All races' | translate}}</ion-select-option>
-          <ion-select-option *ngFor="let c of championships" [value]="c.id">{{c.name}}</ion-select-option>
-        </ion-select>
+        <filter-select [items]="championships" itemKey="id" [value]="championshipId" [label]="'Championship' | translate"
+                       [noneLabel]="'All races' | translate"
+                       (selectionChange)="filterStatistics($event?.id ?? '')"></filter-select>
       </ion-item>
       <ng-container *ngIf="allDrivers ? comparison.length : filteredStats.has(selectedName); else noRaces">
         <stats-table #results [caption]="(allDrivers ? 'All drivers' : 'Results') | translate"

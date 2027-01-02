@@ -1,0 +1,40 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title id="list-picker-title">{{options.header | translate}} {{options.subHeader}}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar [placeholder]="'Search' | translate" [attr.aria-label]="'Search' | translate"
+                   (ionInput)="filter($event.detail.value)"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <p *ngIf="!filtered.length" class="ion-padding-horizontal" role="status">{{'No results' | translate}}</p>
+  <ion-radio-group *ngIf="!multiple; else multi" [value]="selected" (ionChange)="selected = $event.detail.value">
+    <ion-item *ngFor="let choice of (options.sort ? (filtered | sortTiles) : filtered)">
+      <ion-radio [value]="choice.index" labelPlacement="end" justify="start">
+        <span class="choice">
+          <span>{{choice.label}}</span>
+          <img *ngIf="choice.image" loading="lazy" referrerpolicy="no-referrer" alt=""
+               [carPhoto]="choice.image" [removeWhite]="choice.removeWhite == true">
+        </span>
+      </ion-radio>
+    </ion-item>
+  </ion-radio-group>
+  <ng-template #multi>
+    <ion-item *ngFor="let choice of filtered">
+      <ion-checkbox [checked]="checked.has(choice.index)" labelPlacement="end" justify="start"
+                    (ionChange)="check(choice.index, $event.detail.checked)">
+        {{choice.label}}
+      </ion-checkbox>
+    </ion-item>
+  </ng-template>
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <ion-buttons slot="end">
+      <ion-button *ngIf="!options.required" (click)="dismiss('cancel')">{{'Cancel' | translate}}</ion-button>
+      <ion-button *ngIf="options.allowNew" (click)="dismiss('new')">{{'New' | translate}}</ion-button>
+      <ion-button [disabled]="!multiple && selected < 0" (click)="dismiss('confirm')">{{'OK' | translate}}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>

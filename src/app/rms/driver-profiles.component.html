@@ -12,16 +12,12 @@
   <p *ngIf="!first" class="ion-padding">{{'No completed laps' | translate}}</p>
   <ion-list *ngIf="first">
     <ion-item>
-      <ion-select [label]="'Driver' | translate" [value]="first" (ionChange)="select($event.detail.value, true)"
-                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-        <ion-select-option *ngFor="let p of profiles" [value]="p">{{p.name}}</ion-select-option>
-      </ion-select>
+      <filter-select [label]="'Driver' | translate" [items]="profiles" [value]="first"
+                     (selectionChange)="select($event, true)"></filter-select>
     </ion-item>
     <ion-item *ngIf="second">
-      <ion-select [label]="'Head-to-head' | translate" [value]="second" (ionChange)="select($event.detail.value, false)"
-                  [cancelText]="'Cancel' | translate" [okText]="'OK' | translate">
-        <ion-select-option *ngFor="let p of profiles" [value]="p">{{p.name}}</ion-select-option>
-      </ion-select>
+      <filter-select [label]="'Head-to-head' | translate" [items]="profiles" [value]="second"
+                     (selectionChange)="select($event, false)"></filter-select>
     </ion-item>
     <ion-item *ngIf="second">
       <ion-label class="ion-text-wrap">{{'Shared finishes' | translate}}: {{ahead + behind}}</ion-label>

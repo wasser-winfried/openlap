@@ -59,9 +59,9 @@ ion-thumbnail img {
   box-shadow: 0 0.4em 1.2em #0009;
 }
 
-ion-modal.vehicle-picker {
+ion-modal.list-picker {
   --width: min(94vw, 38rem);
-  --height: min(80vh, 30rem, 8rem + var(--choice-height));
+  --height: min(80vh, 30rem, 12rem + var(--choice-height));
   --border-radius: 0.75em;
 }
 
