@@ -1,16 +1,14 @@
-ion-radio::part(label) {
+ion-radio::part(label), ion-checkbox::part(label) {
   flex: 1;
   min-width: 0;
 }
 
 .choice {
   display: flex;
-  align-items: center;
   gap: 0.75em;
   padding-block: 0.6em;
-  container-type: inline-size;
 
-  span {
+  .choice-text {
     flex: 1;
     min-width: 0;
     white-space: pre;
@@ -19,15 +17,18 @@ ion-radio::part(label) {
     line-height: 1.35;
   }
 
-  img {
-    width: 4.5em;
-    height: 2.7em;
-    object-fit: contain;
-  }
+  .choice-frame {
+    position: relative;
+    flex: 0 0 4.5em;
+    overflow: hidden;
 
-  @container (width < 21em) {
     img {
-      display: none;
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: auto;
+      transform: translateY(-50%);
     }
   }
 }

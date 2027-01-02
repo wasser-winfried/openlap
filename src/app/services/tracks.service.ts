@@ -30,7 +30,7 @@ export interface Track {
   records: Partial<Record<RaceOptions['mode'] | 'overall', LapRecord>>;
 }
 
-export function trackPlanner(track?: Track): NonNullable<Track['planner']> {
+export function trackPlanner(track?: Pick<Track, 'planner' | 'slotForgePlan' | 'softyRoyalId'>): NonNullable<Track['planner']> {
   return track?.planner ?? (track?.slotForgePlan ? 'slotforge' : track?.softyRoyalId ? 'softyroyal' : 'none');
 }
 

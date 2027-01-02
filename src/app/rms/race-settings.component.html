@@ -25,7 +25,7 @@
   </ion-item>
   <ng-container *ngIf="configuring || (!editingTemplate && !setup && !qualifyingTrack && !loading)">
     <ion-item *ngIf="tracks.tracks | async as data">
-      <filter-select [label]="'Track' | translate" [items]="data.list" itemKey="id" [value]="trackId ?? data.active"
+      <filter-select [label]="'Track' | translate" [items]="data.list" itemKey="id" pictures="track" [value]="trackId ?? data.active"
                      [noneLabel]="configuring ? undefined : ('None' | translate)" [disabled]="starting"
                      (selectionChange)="trackId = $event?.id ?? ''"></filter-select>
       <ion-button slot="end" fill="clear" [disabled]="starting" (click)="newTrack()">{{'New track' | translate}}</ion-button>

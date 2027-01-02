@@ -30,7 +30,7 @@
         </ion-button>
       </ion-item>
       <ion-item *ngIf="data.list.length">
-        <filter-select [label]="'Active' | translate" [items]="data.list | sortTiles" itemKey="id" [value]="data.active"
+        <filter-select [label]="'Active' | translate" [items]="data.list | sortTiles" itemKey="id" pictures="track" [value]="data.active"
                        [noneLabel]="'None' | translate" (selectionChange)="tracks.select($event?.id ?? '')"></filter-select>
       </ion-item>
       <div class="profiles">

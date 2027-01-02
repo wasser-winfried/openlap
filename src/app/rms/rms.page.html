@@ -27,7 +27,7 @@
   <ng-container *ngIf="mode == 'practice' || (cu | async)">
     <ion-item class="track" *ngIf="tracks.tracks | async as data">
       <filter-select *ngIf="mode == 'practice' && !trackLocked; else currentTrack"
-                     [label]="'Track' | translate" [items]="data.list" itemKey="id" [value]="data.active"
+                     [label]="'Track' | translate" [items]="data.list" itemKey="id" pictures="track" [value]="data.active"
                      [noneLabel]="'None' | translate" (selectionChange)="tracks.select($event?.id ?? '')"></filter-select>
       <ng-template #currentTrack>
         <ion-label class="ion-text-wrap">

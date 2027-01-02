@@ -62,7 +62,7 @@ export class ProfileTransferPage {
         break;
       case 'vehicles':
         this.entries = (await firstValueFrom(this.settings.getTuning())).profiles
-          .map(({name, code}) => ({id: code, name, code}));
+          .map(({name, code, image, removeWhite}) => ({id: code, name, code, image, removeWhite}));
         break;
       case 'drivers':
         this.entries = (await firstValueFrom(this.settings.getDirectory())).profiles;

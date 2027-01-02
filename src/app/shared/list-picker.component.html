@@ -12,11 +12,7 @@
   <ion-radio-group *ngIf="!multiple; else multi" [value]="selected" (ionChange)="selected = $event.detail.value">
     <ion-item *ngFor="let choice of (options.sort ? (filtered | sortTiles) : filtered)">
       <ion-radio [value]="choice.index" labelPlacement="end" justify="start">
-        <span class="choice">
-          <span>{{choice.label}}</span>
-          <img *ngIf="choice.image" loading="lazy" referrerpolicy="no-referrer" alt=""
-               [carPhoto]="choice.image" [removeWhite]="choice.removeWhite == true">
-        </span>
+        <ng-container *ngTemplateOutlet="choiceLabel; context: {$implicit: choice}"></ng-container>
       </ion-radio>
     </ion-item>
   </ion-radio-group>
@@ -24,9 +20,19 @@
     <ion-item *ngFor="let choice of filtered">
       <ion-checkbox [checked]="checked.has(choice.index)" labelPlacement="end" justify="start"
                     (ionChange)="check(choice.index, $event.detail.checked)">
-        {{choice.label}}
+        <ng-container *ngTemplateOutlet="choiceLabel; context: {$implicit: choice}"></ng-container>
       </ion-checkbox>
     </ion-item>
+  </ng-template>
+  <ng-template #choiceLabel let-choice>
+    <span class="choice">
+      <span class="choice-text">{{choice.label}}</span>
+      <span *ngIf="hasImages" class="choice-frame">
+        <img *ngIf="choice.image" loading="lazy" referrerpolicy="no-referrer" alt=""
+             [carPhoto]="choice.image" [removeWhite]="choice.removeWhite == true" [trimEmpty]="choice.trimEmpty == true"
+             [softenEdges]="choice.softenEdges !== false" [disablePhotoPreview]="true">
+      </span>
+    </span>
   </ng-template>
 </ion-content>
 <ion-footer>

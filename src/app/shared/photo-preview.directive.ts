@@ -1,7 +1,8 @@
-import { Directive, ElementRef, HostListener, OnDestroy } from '@angular/core';
+import { Directive, ElementRef, HostListener, Input, OnDestroy } from '@angular/core';
 
 @Directive({selector: 'img[carPhoto], img[photoPreview]', standalone: false})
 export class PhotoPreviewDirective implements OnDestroy {
+  @Input() disablePhotoPreview = false;
   private preview?: HTMLImageElement;
   private listeners?: AbortController;
 
@@ -10,7 +11,7 @@ export class PhotoPreviewDirective implements OnDestroy {
   @HostListener('pointerenter', ['$event'])
   show(event: PointerEvent) {
     const image = this.element.nativeElement;
-    if (event.pointerType != 'mouse' || !image.naturalWidth || this.preview) {
+    if (this.disablePhotoPreview || event.pointerType != 'mouse' || !image.naturalWidth || this.preview) {
       return;
     }
     const rect = image.getBoundingClientRect();

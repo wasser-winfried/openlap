@@ -192,6 +192,8 @@ Control Unit connection, including while selecting a device.
   include controller assignments.
   Use **Search** in long pickers to filter by name or displayed short code.
   In a multi-select picker, changing the search keeps choices already checked.
+  Vehicle and track pickers show available images inline at a common width,
+  cropped to the height of the row's text. Hovering does not open a preview.
   **Settings → Import / Export** transfers selected sections together or
   separately as JSON: Garage profiles (including images, links and tuning),
   driver profiles (including previous names, notes and archived drivers),

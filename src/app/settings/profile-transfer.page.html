@@ -20,6 +20,7 @@
       </ion-item>
       <ion-item *ngIf="!allEntries">
         <filter-select [label]="'Export' | translate" [items]="entries | sortTiles" itemKey="id" [values]="entryIds"
+                       [pictures]="section == 'tracks' ? 'track' : section == 'vehicles' ? 'vehicle' : undefined"
                        [disabled]="busy" (multipleChange)="setEntries($event)"></filter-select>
       </ion-item>
     </ng-container>

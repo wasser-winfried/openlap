@@ -6,6 +6,8 @@ interface ListChoice {
   none?: boolean;
   image?: string;
   removeWhite?: boolean;
+  softenEdges?: boolean;
+  trimEmpty?: boolean;
 }
 
 interface PickerOptions<T extends number | number[]> {
@@ -32,6 +34,7 @@ export class ListPickerComponent implements OnInit {
   choices: (ListChoice & {index: number, name: string, search: string})[];
   filtered: ListPickerComponent['choices'];
   multiple = false;
+  hasImages = false;
   selected = -1;
   checked = new Set<number>();
 
@@ -42,6 +45,7 @@ export class ListPickerComponent implements OnInit {
       ...choice, index, name: choice.none ? '' : choice.label, search: searchText(choice.label)
     }));
     this.multiple = Array.isArray(this.options.selected);
+    this.hasImages = this.choices.some(choice => !!choice.image);
     if (Array.isArray(this.options.selected)) {
       this.checked = new Set(this.options.selected);
     } else {
