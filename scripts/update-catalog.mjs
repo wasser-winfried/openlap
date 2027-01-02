@@ -8,7 +8,9 @@ const historical = [{
   model: 'Aston Martin Vantage GT3 "Heart of Racing, No.23"',
   photos: [
     'https://www.carreraslots.com/Merchant5/graphics/00000001/1/30995.jpg',
-    'https://www.slotcar-union.com/52782-product_main_2x/carrera-digital-132-30995-aston-martin-vantage-gt3-heart-of-racing-no23.jpg'
+    'https://www.slotcar-union.com/52782-product_main_2x/carrera-digital-132-30995-aston-martin-vantage-gt3-heart-of-racing-no23.jpg',
+    // Carrera's Evolution 20027676 photo shows the same 1:32 body and No. 23 livery.
+    'https://cdn.shopify.com/s/files/1/0944/1037/5507/files/82975.webp?v=1754393008&width=320'
   ],
   sources: [
     'https://www.slotcar-union.com/en/digital-132/19760-carrera-digital-132-30995-aston-martin-vantage-gt3-heart-of-racing-no23-4007486309951.html',
